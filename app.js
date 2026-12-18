@@ -871,7 +871,7 @@ async function vidMake(t){if(VD)return;const ty=['video/mp4;codecs=avc1.42E01E',
 
 // ---- Konto und Online-Speicher (Supabase), ohne Bibliothek: nur fetch ----
 // Alles bleibt zuerst auf dem Gerät. Mit Konto wird es zusätzlich online gesichert und auf anderen Geräten wiederhergestellt.
-const SBC=(()=>{try{const o=JSON.parse(localStorage['rg-sb']||'null');if(o?.u)return o}catch(e){}return{u:'',k:''}})();
+const SBC=(()=>{try{const o=JSON.parse(localStorage['rg-sb']||'null');if(o?.u)return o}catch(e){}return{u:'https://lejgghsqlswoxwracuei.supabase.co',k:'sb_publishable_jHtkIkYKDEEYfhpPgL5N8Q_5zjrvAzp'}})();
 let KO=null;try{KO=JSON.parse(localStorage['rg-konto']||'null')}catch(e){}
 let SY={};try{SY=JSON.parse(localStorage['rg-sync']||'{}')}catch(e){}SY.up||={};
 const syS=()=>{try{localStorage['rg-sync']=JSON.stringify(SY)}catch(e){}},koS=()=>{try{KO?localStorage['rg-konto']=JSON.stringify(KO):localStorage.removeItem('rg-konto')}catch(e){}};
