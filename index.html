@@ -297,7 +297,7 @@ nav button{position:relative}
 .qr3 .qn{background:linear-gradient(180deg,#FFF6D6,#E9B949 70%,#B8860B);-webkit-background-clip:text;background-clip:text}
 .qcap{font-size:3.2cqw;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);opacity:.85;margin-top:.6cqw;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qv{width:100%;margin-top:2.6cqw;display:grid;gap:1.25cqw}
-.qrw{position:relative;display:grid;grid-template-columns:6.4cqw 1fr auto;align-items:center;gap:2cqw;padding:.9cqw 1.6cqw 1.5cqw;border-radius:1.8cqw;background:#ffffff0d}
+.qrw{position:relative;text-align:left;display:grid;grid-template-columns:6.4cqw 1fr auto;align-items:center;gap:2cqw;padding:.9cqw 1.6cqw 1.5cqw;border-radius:1.8cqw;background:#ffffff0d}
 .qrw i{width:5.4cqw;height:5.4cqw;color:var(--ac)}.qrw i svg{width:100%;height:100%;display:block}
 .qrw span{font-size:3.6cqw;font-weight:600;opacity:.85}.qrw b{font-size:4.3cqw;font-weight:800;white-space:nowrap}
 .qrw em{position:absolute;left:1.6cqw;right:1.6cqw;bottom:.5cqw;height:.55cqw;border-radius:.3cqw;background:#ffffff1a}
@@ -311,6 +311,35 @@ nav button{position:relative}
 .rkw.tilt::after{content:"";position:absolute;inset:0;border-radius:5cqw;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#ffffff55,#fff0 45%);mix-blend-mode:soft-light}
 .qhl{max-width:340px;text-align:left;font-size:13px;line-height:1.45;opacity:.85!important}.qhl span{display:block;margin-top:6px;opacity:.7}
 @media (prefers-reduced-motion:reduce){.qkk::after,.qsh,.qsp{animation:none}}
+/* Reisepass-Bonus auf der Karte */
+.qpass{position:absolute;right:3cqw;top:18cqw;width:27cqw;height:27cqw;color:#E2574C;transform:rotate(-16deg);z-index:3;filter:drop-shadow(0 .6cqw 1.2cqw #0008);opacity:.92;animation:qstp .5s cubic-bezier(.3,1.6,.5,1) both}
+.qr3 .qpass{color:#FF6B5E}
+@keyframes qstp{from{transform:rotate(-16deg) scale(1.8);opacity:0}}
+.qvis .qi{box-shadow:inset 0 0 0 .5cqw #E2574Caa,inset 0 0 0 1.6cqw #0B1A26,inset 0 0 0 1.9cqw color-mix(in srgb,var(--ac) 35%,#0000),inset 0 0 8cqw #E2574C40}
+.qvis .qft span:first-child{color:#FF8A7E;opacity:1}
+/* Spielen-Knopf in der Sammlung */
+.qplay{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:14px;border-radius:24px;padding:14px 16px;background:linear-gradient(135deg,#120D04,#3A2A08);color:#FFF3D2;box-shadow:0 10px 24px #3a2a0840}
+.qplay b{display:block;font:900 20px "Playfair Display",Georgia,serif;color:#F2CF7E}.qplay small{opacity:.8}
+.qpi{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#F7D873,#B8860B);color:#3A2500;flex:none}.qpi .ic{width:24px;height:24px}
+/* Spieltisch */
+.qgo{align-items:start;padding-top:56px}
+.qgw{width:100%;max-width:440px;margin:0 auto;display:grid;gap:12px;justify-items:center}
+.qgk{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:0 4px}.qgk b{font-size:24px;color:var(--goldl)}.qgr{font-size:13px;opacity:.75}
+.qgt{width:100%;text-align:center;padding:8px 12px;border-radius:14px;background:#ffffff14;font-size:14px}.qgt.on{background:linear-gradient(90deg,#7A1F2B,#B23A48);font-weight:700;animation:qtb .6s ease-in-out 2}
+@keyframes qtb{25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
+.qgg{position:relative;width:100%;display:grid;grid-template-columns:30% 1fr;gap:12px;align-items:start}
+.qgki .rkw{width:100%}.qgki{perspective:900px}.qflip{animation:qfl .6s cubic-bezier(.3,.7,.3,1) both}
+@keyframes qfl{from{transform:rotateY(-180deg) scale(.8);opacity:.3}}
+.qgich .rkw{width:100%}
+.qgich.wahl .qrw{cursor:pointer;transition:transform .15s,background .15s}.qgich.wahl .qrw:active{transform:scale(.97)}
+.qgich.wahl .qrw{background:#ffffff1c;box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--ac) 45%,#0000)}
+.qrw.qwin{background:linear-gradient(90deg,#1E7A44,#2E9E5B)!important;box-shadow:0 0 4cqw #2E9E5B99}.qrw.qlos{background:#7A1F2B!important;opacity:.85}.qrw.qgl{background:#8A6A10!important}
+.qgki .qrw span,.qgki .qrw i{display:none}.qgki .qrw{grid-template-columns:1fr}.qgki .qrw b{font-size:7cqw;text-align:center}
+.qgh{margin:0;font-weight:700;opacity:.9;text-align:center}
+.qgres{width:100%;display:grid;gap:6px;justify-items:center;text-align:center;padding:12px;border-radius:18px;background:#ffffff12}.qgres b{font-size:22px}.qgres.ich b{color:#7BE3A0}.qgres.ki b{color:#FF8A7E}.qgres.gleich b{color:var(--goldl)}
+.qgres em{font-style:normal;color:#FF8A7E;font-weight:700;font-size:13px}.qgres .btn{min-width:180px;margin-top:6px}
+.qge{display:grid;justify-items:center;text-align:center;gap:6px;margin-top:40px}.qge h2{color:#fff;margin:6px 0 0;font:900 30px "Playfair Display",Georgia,serif}.qgp{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:#ffffff18;color:var(--goldl)}.qge.sieg .qgp{background:linear-gradient(135deg,#F7D873,#B8860B);color:#3A2500}.qgp .ic{width:44px;height:44px}.qgpk{color:var(--goldl);font-weight:700}.mut2{opacity:.7}
+.qge .btn{min-width:0}
 </style>
 <main id="pager"><section class="pg" id="p1" aria-label="Planen"></section><section class="pg" id="p2" aria-label="Erinnerungen"></section><section class="pg" id="p3" aria-label="Sammlung"></section>
 <section class="pg" id="p4" aria-label="Weltkarte"><div id="mw"><canvas id="mc" role="img" aria-label="Weltkarte. Länder lassen sich auch über die Suche markieren."></canvas><div class="mt"><div class="seg" id="seg"></div><input id="cs" placeholder="Land suchen" aria-label="Land suchen" autocomplete="off" style="margin:0"><div class="sug" id="csr" style="margin:0"></div></div><div id="fb" hidden></div><div class="zm"><button data-a="zin" aria-label="Vergrößern"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="zout" aria-label="Verkleinern"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div><div id="stats"></div></section></main>
