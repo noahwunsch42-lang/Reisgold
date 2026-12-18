@@ -229,7 +229,81 @@ button.fsp{width:100%;text-align:left;background:none;color:inherit}
 .mmf small{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 4px;background:linear-gradient(transparent,#000c);color:#fff;font-size:11px;font-weight:700;opacity:0;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mmk.auf .mmb{transform:rotateY(180deg)}.mmk.auf .mmf{transform:rotateY(0)}
 .mmk.ok .mmf{box-shadow:0 0 0 3px #4CC38A}.mmk.ok small{opacity:1}
-</style></head><body>
+
+/* Startbildschirm */
+#intro{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 56%,#17406A,#071a29 72%);transition:opacity .6s ease,transform .6s ease;overflow:hidden}
+#intro::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 28% 72%,#fff7,transparent),radial-gradient(1.5px 1.5px at 85% 22%,#fff9,transparent),radial-gradient(1px 1px at 70% 88%,#fff6,transparent),radial-gradient(1px 1px at 52% 10%,#fff8,transparent),radial-gradient(1.5px 1.5px at 92% 64%,#fff7,transparent),radial-gradient(1px 1px at 8% 52%,#fff6,transparent),radial-gradient(1px 1px at 40% 92%,#fff5,transparent);animation:itst 3s ease-in-out infinite alternate}
+@keyframes itst{to{opacity:.5}}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro.weg{opacity:0;transform:scale(1.08);pointer-events:none}
+.itx{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 9vh);text-align:center;pointer-events:none}
+.itx b{display:inline-block;font:900 clamp(50px,15vw,88px)/1.05 "Playfair Display",Georgia,serif;background:linear-gradient(100deg,#B8860B 0%,#F2C14E 28%,#FFF6D0 44%,#F7D873 56%,#B8860B 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px #E9A21B55);animation:itin 1s cubic-bezier(.2,.8,.2,1) both,itsh 2.4s .4s ease-in-out both}
+@keyframes itin{from{opacity:0;transform:translateY(20px) scale(.92);letter-spacing:.18em}}
+@keyframes itsh{from{background-position:100% 0}to{background-position:0 0}}
+.itx small{display:block;margin-top:12px;color:#E6F4FBd0;font:700 13px Figtree,sans-serif;letter-spacing:.3em;text-transform:uppercase;animation:itin 1s .35s both}
+.itx small::before,.itx small::after{content:"";display:inline-block;width:28px;height:1px;background:#F2C14E;vertical-align:middle;margin:0 12px;opacity:.8}
+/* Album: Übergang und Galerie */
+.aflug{position:fixed;z-index:300;margin:0;transform-origin:0 0;pointer-events:none;display:block;overflow:hidden;border-radius:18px}
+.acv{max-width:250px;margin:0 auto}
+.ame{text-align:center;margin:12px 0 0;color:var(--soft);font-weight:600}
+.ame .fg{width:20px;height:14px;vertical-align:-2px;margin-left:2px}
+.apl{display:flex;width:100%;max-width:430px;margin:14px auto 0;min-height:56px;font-size:18px;border-radius:28px}
+.ach{margin:12px -18px 0;padding:2px 18px}
+.ach .chip{min-height:40px;font-size:14px}
+#ov.aon .in>*:not(.acv){animation:afd .5s .28s both}
+#ov.aon .pgr>*{animation:gin .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes afd{from{opacity:0;transform:translateY(14px)}}
+@keyframes gin{from{opacity:0;transform:scale(.86) translateY(16px)}}
+/* Rückblick: ganzes Foto, unscharfer Hintergrund, sanftes Reinzoomen, Wischen */
+.sblur img{filter:blur(26px) brightness(.55) saturate(1.2);transform:scale(1.25)}
+.story .sblur::after{display:none}
+.sfo{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.sfo img{width:100%;height:100%;object-fit:contain;transform:scale(1);transition:transform 6.5s cubic-bezier(.25,.6,.3,1)}
+.sfo img.zm{transform:scale(1.07)}
+.sfo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b355066,#0000 20%,#0000 55%,#0b3550cc);pointer-events:none}
+.stx{z-index:2}
+#ss.svr{animation:svr .38s cubic-bezier(.2,.8,.2,1)}
+#ss.svl{animation:svl .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes svr{from{transform:translateX(38px);opacity:.2}}
+@keyframes svl{from{transform:translateX(-38px);opacity:.2}}
+/* Bildansicht: Vorschau und großes Bild in derselben Größe */
+.fvi img{width:100%;height:100%;max-width:none;max-height:none}
+</style></head><body><div id="intro" aria-hidden="true"><canvas></canvas><div class="itx"><b>Reisegold</b><small></small></div></div>
+<script>
+// Startbildschirm: Globus mit deinen Ländern, ein Flugzeug fliegt einmal herum. Etwa 2,6 Sekunden, Tippen überspringt.
+(()=>{const el=document.getElementById('intro');if(!el)return;
+ const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(navigator.webdriver&&!localStorage.introtest){el.remove();return}
+ let V=new Set(),n=0;try{const s=JSON.parse(localStorage.reisegold1||'{}'),h=new Date().toISOString().slice(0,10);for(const c of s.world?.visited||[])V.add(c);for(const t of Object.values(s.trips||{}))if(!t.del&&t.start<=h)for(const p of t.places||[])if(p.cc)V.add(p.cc)}catch(e){}
+ n=[...V].filter(c=>c&&c[1]!='-').length;el.querySelector('small').textContent=n?`${n} ${n==1?'Land':'Länder'} bereist`:'Deine Reisen. Deine Welt.';
+ const cv=el.querySelector('canvas'),g=cv.getContext('2d');let G=null;fetch('globe.json').then(r=>r.json()).then(j=>G=j).catch(()=>{});
+ const T=ruhig?900:2700,t0=performance.now(),rad=Math.PI/180,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let fertig=false;
+ // Mitte der bereisten Länder, damit sie beim Drehen nach vorne kommen
+ const L0=-20;
+ function zu(){if(fertig)return;fertig=true;el.classList.add('weg');setTimeout(()=>el.remove(),650)}
+ el.addEventListener('pointerdown',zu);setTimeout(zu,T+200);
+ function mal(now){if(fertig&&!el.isConnected)return;const u=Math.min(1,(now-t0)/T),w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2);
+  if(cv.width!=Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  const R=Math.min(w*.36,h*.24),cx=w/2,cy=h*.56,lam0=(L0+ease(u)*150)*rad,phi0=18*rad,sp=Math.sin(phi0),cp=Math.cos(phi0);
+  // Leuchten hinter dem Globus
+  const glow=g.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.6);glow.addColorStop(0,'#E9A21B44');glow.addColorStop(1,'#E9A21B00');g.fillStyle=glow;g.beginPath();g.arc(cx,cy,R*1.6,0,7);g.fill();
+  const sea=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);sea.addColorStop(0,'#3FA3D6');sea.addColorStop(1,'#0B3550');g.fillStyle=sea;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  const P=(lo,la)=>{const l=lo*rad-lam0,f=la*rad,cf=Math.cos(f),x=cf*Math.sin(l),y=cp*Math.sin(f)-sp*cf*Math.cos(l),z=sp*Math.sin(f)+cp*cf*Math.cos(l);if(z<0){const m=Math.hypot(x,y)||1;return[cx+x/m*R,cy-y/m*R,0]}return[cx+x*R,cy-y*R,1]};
+  // Längen- und Breitengrade
+  g.strokeStyle='#ffffff14';g.lineWidth=1;for(let lo=-180;lo<180;lo+=30){g.beginPath();let s=0;for(let la=-90;la<=90;la+=6){const p=P(lo,la);if(!p[2]){s=0;continue}s++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}
+  for(let la=-60;la<=60;la+=30){g.beginPath();let s=0;for(let lo=-180;lo<=180;lo+=6){const p=P(lo,la);if(!p[2]){s=0;continue}s++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}
+  if(G){for(const cc in G){const on=V.has(cc);g.fillStyle=on?'#F2C14E':'#F4EBD6';g.strokeStyle=on?'#FFE7A0':'#0B355033';g.lineWidth=.6;g.beginPath();let any=0;for(const ring of G[cc]){const Q=[];let vis=0;for(let i=0;i<ring.length;i+=2){const p=P(ring[i],ring[i+1]);vis+=p[2];Q.push(p)}if(vis<Q.length*.3)continue;any=1;Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}if(any){g.fill();g.stroke()}}}
+  // Licht von links oben, Schatten rechts unten
+  const sh=g.createRadialGradient(cx-R*.5,cy-R*.5,R*.2,cx,cy,R*1.05);sh.addColorStop(0,'#ffffff22');sh.addColorStop(.6,'#00000000');sh.addColorStop(1,'#00000066');g.fillStyle=sh;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  // Flugzeug auf schräger Umlaufbahn, mit Kondensstreifen
+  const Ro=R*1.17,ti=24*rad,orb=a=>{const x=Ro*Math.sin(a),y=-Ro*Math.cos(a)*Math.sin(ti),z=Ro*Math.cos(a)*Math.cos(ti);return[cx+x,cy+y,z>0||Math.hypot(x,y)>R]};
+  const a1=(-118+ease(u)*236)*rad;g.lineCap='round';for(let k=0;k<40;k++){const a=a1-k*1.6*rad,b=a-1.6*rad,p=orb(a),q=orb(b);if(!p[2]||!q[2])continue;g.strokeStyle=`rgba(255,243,210,${(1-k/40)*.85})`;g.lineWidth=3*(1-k/40)+.5;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+  const p=orb(a1),q=orb(a1+.02);if(p[2]){g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));const s=Math.max(.8,R/150);g.scale(s,s);g.shadowColor='#0008';g.shadowBlur=8;g.fillStyle='#fff';g.beginPath();
+   g.moveTo(14,0);g.lineTo(6,-2);g.lineTo(-1,-12);g.lineTo(-5,-12);g.lineTo(0,-2);g.lineTo(-8,-2);g.lineTo(-11,-6);g.lineTo(-14,-6);g.lineTo(-12,0);g.lineTo(-14,6);g.lineTo(-11,6);g.lineTo(-8,2);g.lineTo(0,2);g.lineTo(-5,12);g.lineTo(-1,12);g.lineTo(6,2);g.closePath();g.fill();g.restore()}
+  if(!fertig||u<1)requestAnimationFrame(mal)}
+ requestAnimationFrame(mal)})();
+</script>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.500" result="d"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.600" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="13" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".05 .22" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .8 0 0 0 -.3"/><feComposite in2="d" operator="in" result="s"/><feMerge><feMergeNode in="d"/><feMergeNode in="s"/></feMerge></filter></svg>
 <style>
 .hero{position:relative;height:clamp(300px,48vh,460px);overflow:hidden;display:block;width:100%;text-align:left;color:#fff}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b355066,#0b355000 34%,#0b355000 50%,#0b3550d0)}.hero>div{position:absolute;z-index:1;inset:auto 0 0;max-width:760px;margin:auto;padding:18px 18px 22px}.hero .brand{inset:0 0 auto;font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px}.hero .brand i{width:18px;height:18px;border-radius:50%;background:var(--goldl)}
