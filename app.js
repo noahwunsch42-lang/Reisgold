@@ -1065,11 +1065,11 @@ function moZeig(id){const m=FR.mo.find(x=>x.id==id);if(!m)return;sheet(`<div cla
 // -- Quartett online gegen Freunde: abwechselnd, gleiche Regeln wie gegen den Computer --
 // Beide Handys rechnen das Spiel aus denselben Zügen nach, gemischt wird mit einem gemeinsamen Startwert.
 const rngS=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const qWertK=(k,i,turb)=>{let x=QW[i][2](QD[k[0]]);if(k[1])x*=turb?.9:1.1;return x};
+const qWertK=(k,i,turb,h)=>{const v=QD[k[0]];let x=i==5&&h?(v[8]==null?0:Math.round(km({lat:h[0],lon:h[1]},{lat:v[8],lon:v[9]}))):QW[i][2](v);if(k[1])x*=turb?.9:1.1;return x};
 function qDeck(n){const pass=visited(),av2=c=>QW.reduce((s,_,i)=>s+qPct(i,QW[i][2](QD[c])),0);return qMeine().sort((a,b)=>QD[b][5]-QD[a][5]||av2(b)-av2(a)).slice(0,n).map(c=>[c,pass.has(c)?1:0])}
 function qSim(d){const R=rngS(d.seed),mis=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
  const s={a:mis(d.da),b:mis(d.db||[]),topf:[],runde:1,dran:R()<.5?'a':'b',turb:3+Math.floor(R()*4),max:d.da.length*3,log:[]};
- for(const w of d.z||[]){const turb=s.runde==s.turb,A=s.a[0],B=s.b[0];if(!A||!B)break;const x=qWertK(A,w,turb),y=qWertK(B,w,turb),gew=x==y?'gleich':(turb?x<y:x>y)?'a':'b';s.log.push({w,A,B,x,y,gew,turb,wer:s.dran});
+ for(const w of d.z||[]){const turb=s.runde==s.turb,A=s.a[0],B=s.b[0];if(!A||!B)break;const x=qWertK(A,w,turb,d.h),y=qWertK(B,w,turb,d.h),gew=x==y?'gleich':(turb?x<y:x>y)?'a':'b';s.log.push({w,A,B,x,y,gew,turb,wer:s.dran});
   const zwei=[s.a.shift(),s.b.shift()];if(gew=='gleich')s.topf.push(...zwei);else{(gew=='a'?s.a:s.b).push(...mis([...zwei,...s.topf]));s.topf=[];s.dran=gew}if(turb)s.turb=s.runde+4+Math.floor(R()*4);s.runde++}
  s.ende=!s.a.length||!s.b.length||s.runde>s.max;return s}
 const qDran=g=>g.status=='laeuft'&&g.data.db&&QN.length?qSim(g.data).dran:null;
@@ -1084,7 +1084,7 @@ function qWahl(neu){if(!QN.length){toast('Die Karten laden noch. Einen Moment �
  sheet(`<div class="frs qws"><h2>Quartett</h2><button type="button" class="btn g" style="width:100%;margin-top:14px" data-a="qcpu">${ic('play')}Gegen den Computer</button>${spListe()}<h3 style="margin-top:20px">Freund herausfordern</h3>${FR.L.length?FR.L.map(f=>`<div class="li fli">${av(f)}<b class="grow">${esc(f.name)}</b><button type="button" class="chip fqb" data-a="fq" data-id="${f.id}">Herausfordern</button></div>`).join(''):`<p class="mut" style="margin-top:6px">${FR.ok?'Noch keine Freunde.':'Lädt …'}</p><button type="button" class="btn s" style="width:100%;margin-top:10px" data-a="freunde">${ic('plus')}Freunde hinzufügen</button>`}<button type="button" class="btn s" style="width:100%;margin-top:18px" data-a="close">Schließen</button></div>`);if(!neu)frLaden(true)}
 async function qFordern(fid){const M=qMeine();if(M.length<5){close();sheet(`<h2>Noch zu wenig Karten</h2><p style="margin-top:8px">Du brauchst mindestens 5 Länderkarten, du hast ${M.length}. In jedem Pack stecken 2.</p><button class="btn g" style="width:100%;margin-top:16px" data-a="close">Alles klar</button>`);return}
  const f=FR.L.find(x=>x.id==fid);if(!f)return;if(FR.sp.some(g=>g.status!='ende'&&(g.a==fid||g.b==fid))){qOeffne(FR.sp.find(g=>g.status!='ende'&&(g.a==fid||g.b==fid)).id);return}
- const row={id:id()+id(),a:KO.uid,b:fid,data:{da:qDeck(10),db:null,an:KO.name||'Freund',bn:f.name,seed:Math.floor(Math.random()*2**31),z:[]},n:0,status:'offen',upd:isoT(Date.now())};
+ const row={id:id()+id(),a:KO.uid,b:fid,data:{da:qDeck(10),db:null,an:KO.name||'Freund',bn:f.name,seed:Math.floor(Math.random()*2**31),z:[],h:(h=>[+h.lat.toFixed(2),+h.lon.toFixed(2)])(S.world.home||{lat:48.76,lon:8.24})},n:0,status:'offen',upd:isoT(Date.now())};
  try{await sbJ('/rest/v1/spiele',{method:'POST',headers:{Prefer:'return=minimal'},json:[row]});FR.sp.unshift(row);close();toast(`Herausforderung an ${vorN(f.name)} geschickt`);qOeffne(row.id)}catch(e){toast('Das hat nicht geklappt. Prüf deine Verbindung.')}}
 // Spielansicht
 let QO=null;const qSeen=()=>{try{return JSON.parse(localStorage['rg-qseen']||'{}')}catch(e){return{}}},qSeenS=(id,n)=>{const s=qSeen();s[id]=n;try{localStorage['rg-qseen']=JSON.stringify(s)}catch(e){}};
