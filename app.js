@@ -1292,7 +1292,7 @@ let lw=0;const rz=new ResizeObserver(()=>{if(cv.clientWidth!=lw){lw=cv.clientWid
 
 nav(0);all();try{navigator.storage?.persist?.()}catch(e){}
 if(!S.world.onb){S.world.onb=1;if(!trips().length&&!localStorage['rg-fcode']&&(!navigator.webdriver||localStorage.onbtest))setTimeout(()=>{if(!$('#dl').open&&!$('#st').open)alleS(1)},900);save(S.world)}
-fetch('world.json').then(r=>r.json()).then(j=>{W=j;for(const c of W)paths[c.cc]=new Path2D(c.d);all();home();setTimeout(()=>{badgeCheck();packCheck()},1500);if(cur)ov()}).catch(()=>toast('Die Karte konnte nicht geladen werden'));
+fetch('world.json').then(r=>r.json()).then(j=>{W=j;for(const c of W)paths[c.cc]=new Path2D(c.d);all();home();requestAnimationFrame(()=>dispatchEvent(new Event('rgbereit')));setTimeout(()=>{badgeCheck();packCheck()},1500);if(cur)ov()}).catch(()=>toast('Die Karte konnte nicht geladen werden'));
 fetch('flags.json').then(r=>r.json()).then(j=>{FG=j;all();if(cur)ov()}).catch(()=>{});
 loadPhotos().then(()=>{if(Object.keys(U).length)all();setTimeout(thumbsNach,2500)});
 async function thumbsNach(){const L=Object.keys(U).filter(k=>!k.endsWith('~t')&&!U[k+'~t']);let n=0;for(const k of L){try{const i=await loadI(U[k]),z=Math.min(1,400/Math.max(i.naturalWidth,i.naturalHeight)),c=cnv(Math.max(1,Math.round(i.naturalWidth*z)),Math.max(1,Math.round(i.naturalHeight*z)));c.getContext('2d').drawImage(i,0,0,c.width,c.height);const b=await toB(c,.74);c.width=c.height=0;await putB(k+'~t',b);U[k+'~t']=URL.createObjectURL(b);n++}catch(e){}await new Promise(r=>setTimeout(r,30))}if(n&&!imp&&!$('#dl').open&&!$('#st').open){const y=$('#ov').scrollTop;all();if(cur){ov();$('#ov').scrollTop=y}}}

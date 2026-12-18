@@ -231,16 +231,21 @@ button.fsp{width:100%;text-align:left;background:none;color:inherit}
 .mmk.ok .mmf{box-shadow:0 0 0 3px #4CC38A}.mmk.ok small{opacity:1}
 
 /* Startbildschirm */
-#intro{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 56%,#17406A,#071a29 72%);transition:opacity .6s ease,transform .6s ease;overflow:hidden}
-#intro::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 28% 72%,#fff7,transparent),radial-gradient(1.5px 1.5px at 85% 22%,#fff9,transparent),radial-gradient(1px 1px at 70% 88%,#fff6,transparent),radial-gradient(1px 1px at 52% 10%,#fff8,transparent),radial-gradient(1.5px 1.5px at 92% 64%,#fff7,transparent),radial-gradient(1px 1px at 8% 52%,#fff6,transparent),radial-gradient(1px 1px at 40% 92%,#fff5,transparent);animation:itst 3s ease-in-out infinite alternate}
-@keyframes itst{to{opacity:.5}}
+html{background:#071a29}
+#intro{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 57%,#17406A,#071a29 72%);transition:opacity .8s cubic-bezier(.4,0,.2,1);overflow:hidden}
+#intro::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 28% 72%,#fff7,transparent),radial-gradient(1.5px 1.5px at 85% 22%,#fff9,transparent),radial-gradient(1px 1px at 70% 88%,#fff6,transparent),radial-gradient(1px 1px at 52% 10%,#fff8,transparent),radial-gradient(1.5px 1.5px at 92% 64%,#fff7,transparent),radial-gradient(1px 1px at 8% 52%,#fff6,transparent),radial-gradient(1px 1px at 40% 92%,#fff5,transparent),radial-gradient(1px 1px at 63% 34%,#fff5,transparent),radial-gradient(1px 1px at 20% 38%,#fff6,transparent);opacity:0;transition:opacity 1.2s ease}
+#intro.an::before{opacity:1}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%}
-#intro.weg{opacity:0;transform:scale(1.08);pointer-events:none}
-.itx{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 9vh);text-align:center;pointer-events:none}
-.itx b{display:inline-block;font:900 clamp(50px,15vw,88px)/1.05 "Playfair Display",Georgia,serif;background:linear-gradient(100deg,#B8860B 0%,#F2C14E 28%,#FFF6D0 44%,#F7D873 56%,#B8860B 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px #E9A21B55);animation:itin 1s cubic-bezier(.2,.8,.2,1) both,itsh 2.4s .4s ease-in-out both}
-@keyframes itin{from{opacity:0;transform:translateY(20px) scale(.92);letter-spacing:.18em}}
+#intro.weg{opacity:0;pointer-events:none}
+.itx{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10vh);text-align:center;pointer-events:none;transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .6s ease}
+#intro.weg .itx{transform:translateY(-22px);opacity:0}
+.itx b{display:inline-block;font:900 clamp(50px,15vw,88px)/1.05 "Playfair Display",Georgia,serif;background:linear-gradient(100deg,#B8860B 0%,#F2C14E 28%,#FFF6D0 44%,#F7D873 56%,#B8860B 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0}
+.itx small{display:block;margin-top:12px;color:#E6F4FBd0;font:700 13px Figtree,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:0}
+#intro.an .itx b{animation:itin 1.1s .15s cubic-bezier(.2,.8,.2,1) both,itsh 2.2s .5s cubic-bezier(.45,0,.25,1) both}
+#intro.an .itx small{animation:itin2 1s .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes itin{from{opacity:0;transform:translateY(16px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes itin2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes itsh{from{background-position:100% 0}to{background-position:0 0}}
-.itx small{display:block;margin-top:12px;color:#E6F4FBd0;font:700 13px Figtree,sans-serif;letter-spacing:.3em;text-transform:uppercase;animation:itin 1s .35s both}
 .itx small::before,.itx small::after{content:"";display:inline-block;width:28px;height:1px;background:#F2C14E;vertical-align:middle;margin:0 12px;opacity:.8}
 /* Album: Übergang und Galerie */
 .aflug{position:fixed;z-index:300;margin:0;transform-origin:0 0;pointer-events:none;display:block;overflow:hidden;border-radius:18px}
@@ -270,38 +275,49 @@ button.fsp{width:100%;text-align:left;background:none;color:inherit}
 .fvi img{width:100%;height:100%;max-width:none;max-height:none}
 </style></head><body><div id="intro" aria-hidden="true"><canvas></canvas><div class="itx"><b>Reisegold</b><small></small></div></div>
 <script>
-// Startbildschirm: Globus mit deinen Ländern, ein Flugzeug fliegt einmal herum. Etwa 2,6 Sekunden, Tippen überspringt.
-(()=>{const el=document.getElementById('intro');if(!el)return;
- const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Startbildschirm: Globus mit deinen Ländern, ein Flugzeug schwingt davor vorbei und hebt nach rechts oben ab.
+// Die Zeit läuft erst, wenn die App geladen ist, damit nichts ruckelt. Tippen überspringt.
+(()=>{const el=document.getElementById('intro');if(!el)return;const D=document.documentElement;
  if(navigator.webdriver&&!localStorage.introtest){el.remove();return}
- let V=new Set(),n=0;try{const s=JSON.parse(localStorage.reisegold1||'{}'),h=new Date().toISOString().slice(0,10);for(const c of s.world?.visited||[])V.add(c);for(const t of Object.values(s.trips||{}))if(!t.del&&t.start<=h)for(const p of t.places||[])if(p.cc)V.add(p.cc)}catch(e){}
- n=[...V].filter(c=>c&&c[1]!='-').length;el.querySelector('small').textContent=n?`${n} ${n==1?'Land':'Länder'} bereist`:'Deine Reisen. Deine Welt.';
- const cv=el.querySelector('canvas'),g=cv.getContext('2d');let G=null;fetch('globe.json').then(r=>r.json()).then(j=>G=j).catch(()=>{});
- const T=ruhig?900:2700,t0=performance.now(),rad=Math.PI/180,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let fertig=false;
- // Mitte der bereisten Länder, damit sie beim Drehen nach vorne kommen
- const L0=-20;
- function zu(){if(fertig)return;fertig=true;el.classList.add('weg');setTimeout(()=>el.remove(),650)}
- el.addEventListener('pointerdown',zu);setTimeout(zu,T+200);
- function mal(now){if(fertig&&!el.isConnected)return;const u=Math.min(1,(now-t0)/T),w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2);
-  if(cv.width!=Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-  const R=Math.min(w*.36,h*.24),cx=w/2,cy=h*.56,lam0=(L0+ease(u)*150)*rad,phi0=18*rad,sp=Math.sin(phi0),cp=Math.cos(phi0);
-  // Leuchten hinter dem Globus
-  const glow=g.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.6);glow.addColorStop(0,'#E9A21B44');glow.addColorStop(1,'#E9A21B00');g.fillStyle=glow;g.beginPath();g.arc(cx,cy,R*1.6,0,7);g.fill();
-  const sea=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);sea.addColorStop(0,'#3FA3D6');sea.addColorStop(1,'#0B3550');g.fillStyle=sea;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
-  const P=(lo,la)=>{const l=lo*rad-lam0,f=la*rad,cf=Math.cos(f),x=cf*Math.sin(l),y=cp*Math.sin(f)-sp*cf*Math.cos(l),z=sp*Math.sin(f)+cp*cf*Math.cos(l);if(z<0){const m=Math.hypot(x,y)||1;return[cx+x/m*R,cy-y/m*R,0]}return[cx+x*R,cy-y*R,1]};
-  // Längen- und Breitengrade
-  g.strokeStyle='#ffffff14';g.lineWidth=1;for(let lo=-180;lo<180;lo+=30){g.beginPath();let s=0;for(let la=-90;la<=90;la+=6){const p=P(lo,la);if(!p[2]){s=0;continue}s++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}
-  for(let la=-60;la<=60;la+=30){g.beginPath();let s=0;for(let lo=-180;lo<=180;lo+=6){const p=P(lo,la);if(!p[2]){s=0;continue}s++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}
-  if(G){for(const cc in G){const on=V.has(cc);g.fillStyle=on?'#F2C14E':'#F4EBD6';g.strokeStyle=on?'#FFE7A0':'#0B355033';g.lineWidth=.6;g.beginPath();let any=0;for(const ring of G[cc]){const Q=[];let vis=0;for(let i=0;i<ring.length;i+=2){const p=P(ring[i],ring[i+1]);vis+=p[2];Q.push(p)}if(vis<Q.length*.3)continue;any=1;Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}if(any){g.fill();g.stroke()}}}
-  // Licht von links oben, Schatten rechts unten
-  const sh=g.createRadialGradient(cx-R*.5,cy-R*.5,R*.2,cx,cy,R*1.05);sh.addColorStop(0,'#ffffff22');sh.addColorStop(.6,'#00000000');sh.addColorStop(1,'#00000066');g.fillStyle=sh;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
-  // Flugzeug auf schräger Umlaufbahn, mit Kondensstreifen
-  const Ro=R*1.17,ti=24*rad,orb=a=>{const x=Ro*Math.sin(a),y=-Ro*Math.cos(a)*Math.sin(ti),z=Ro*Math.cos(a)*Math.cos(ti);return[cx+x,cy+y,z>0||Math.hypot(x,y)>R]};
-  const a1=(-118+ease(u)*236)*rad;g.lineCap='round';for(let k=0;k<40;k++){const a=a1-k*1.6*rad,b=a-1.6*rad,p=orb(a),q=orb(b);if(!p[2]||!q[2])continue;g.strokeStyle=`rgba(255,243,210,${(1-k/40)*.85})`;g.lineWidth=3*(1-k/40)+.5;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
-  const p=orb(a1),q=orb(a1+.02);if(p[2]){g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));const s=Math.max(.8,R/150);g.scale(s,s);g.shadowColor='#0008';g.shadowBlur=8;g.fillStyle='#fff';g.beginPath();
-   g.moveTo(14,0);g.lineTo(6,-2);g.lineTo(-1,-12);g.lineTo(-5,-12);g.lineTo(0,-2);g.lineTo(-8,-2);g.lineTo(-11,-6);g.lineTo(-14,-6);g.lineTo(-12,0);g.lineTo(-14,6);g.lineTo(-11,6);g.lineTo(-8,2);g.lineTo(0,2);g.lineTo(-5,12);g.lineTo(-1,12);g.lineTo(6,2);g.closePath();g.fill();g.restore()}
-  if(!fertig||u<1)requestAnimationFrame(mal)}
- requestAnimationFrame(mal)})();
+ const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let V=new Set();try{const s=JSON.parse(localStorage.reisegold1||'{}'),h=new Date().toISOString().slice(0,10);for(const c of s.world?.visited||[])V.add(c);for(const t of Object.values(s.trips||{}))if(!t.del&&t.start<=h)for(const p of t.places||[])if(p.cc)V.add(p.cc)}catch(e){}
+ const n=[...V].filter(c=>c&&c[1]!='-').length;el.querySelector('small').textContent=n?`${n} ${n==1?'Land':'Länder'} bereist`:'Deine Reisen. Deine Welt.';
+ const cv=el.querySelector('canvas'),g=cv.getContext('2d'),rad=Math.PI/180;let G=null,tG=0;fetch('globe.json').then(r=>r.json()).then(j=>{G=j;tG=performance.now()}).catch(()=>{});
+ const T=ruhig?1400:3300,cl=x=>Math.max(0,Math.min(1,x)),ioS=x=>-(Math.cos(Math.PI*x)-1)/2,oc=x=>1-Math.pow(1-x,3);
+ let t0=0,weg=false,ende=false;const F=[];
+ const AP=()=>['pager','nav','fab'].map(i=>document.getElementById(i)).filter(Boolean);
+ const los=()=>{if(t0)return;t0=performance.now();for(const x of AP())x.style.willChange='opacity,transform';el.classList.add('an');requestAnimationFrame(mal)};
+ // Erst starten, wenn die App ihre Weltkarte geladen hat (spätestens nach 1,5 s)
+ addEventListener('rgbereit',()=>setTimeout(los,40),{once:true});setTimeout(los,1500);
+ const zu=()=>{if(weg)return;weg=true;el.classList.add('weg');for(const x of AP())x.animate([{opacity:0,transform:'scale(.975)'},{opacity:1,transform:'none'}],{duration:1000,delay:120,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});setTimeout(()=>{ende=true;el.remove()},820);setTimeout(()=>{for(const x of AP())x.style.willChange=''},1300)};
+ el.addEventListener('pointerdown',()=>{los();zu()});
+ const bz=(P,s)=>{const m=1-s;return[m*m*m*P[0][0]+3*m*m*s*P[1][0]+3*m*s*s*P[2][0]+s*s*s*P[3][0],m*m*m*P[0][1]+3*m*m*s*P[1][1]+3*m*s*s*P[2][1]+s*s*s*P[3][1]]};
+ function mal(now){if(ende)return;if(localStorage.introtest){F.push(now);window.__if=F}const u=cl((now-t0)/T),w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2);
+  if(cv.width!=Math.round(w*r)||cv.height!=Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  const R=Math.min(w*.36,h*.235),cx=w/2,cy=h*.57;
+  // Globus: weich hinein (erste 22 %), am Ende etwas kleiner und blasser
+  const ein=oc(cl(u/.22)),aus=ioS(cl((u-.68)/.32)),ga=ein*(1-aus),gs=(.88+.12*ein)*(1-.06*aus),gy=cy+14*aus;
+  const lam0=(-25+100*u)*rad,phi0=16*rad,sp=Math.sin(phi0),cp=Math.cos(phi0),RR=R*gs;
+  if(ga>.002){g.save();g.globalAlpha=ga;
+   const glow=g.createRadialGradient(cx,gy,RR*.85,cx,gy,RR*1.7);glow.addColorStop(0,'#E9A21B40');glow.addColorStop(1,'#E9A21B00');g.fillStyle=glow;g.beginPath();g.arc(cx,gy,RR*1.7,0,7);g.fill();
+   const sea=g.createRadialGradient(cx-RR*.35,gy-RR*.4,RR*.1,cx,gy,RR);sea.addColorStop(0,'#3FA3D6');sea.addColorStop(1,'#0B3550');g.fillStyle=sea;g.beginPath();g.arc(cx,gy,RR,0,7);g.fill();
+   const P=(lo,la)=>{const l=lo*rad-lam0,f=la*rad,cf=Math.cos(f),x=cf*Math.sin(l),y=cp*Math.sin(f)-sp*cf*Math.cos(l),z=sp*Math.sin(f)+cp*cf*Math.cos(l);if(z<0){const m=Math.hypot(x,y)||1;return[cx+x/m*RR,gy-y/m*RR,0]}return[cx+x*RR,gy-y*RR,1]};
+   g.strokeStyle='#ffffff12';g.lineWidth=1;for(let lo=-180;lo<180;lo+=30){g.beginPath();let s=0;for(let la=-84;la<=84;la+=6){const p=P(lo,la);if(!p[2]){s=0;continue}s++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}
+   for(let la=-60;la<=60;la+=30){g.beginPath();let s=0;for(let lo=-180;lo<=180;lo+=5){const p=P(lo,la);if(!p[2]){s=0;continue}s++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}
+   if(G){g.globalAlpha=ga*cl((now-tG)/450);for(const cc in G){const on=V.has(cc);g.beginPath();let any=0;for(const ring of G[cc]){const Q=[];let vis=0;for(let i=0;i<ring.length;i+=2){const p=P(ring[i],ring[i+1]);vis+=p[2];Q.push(p)}if(vis<Q.length*.3)continue;any=1;Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}if(any){g.fillStyle=on?'#F2C14E':'#F4EBD6';g.strokeStyle=on?'#FFE7A0':'#0B355030';g.lineWidth=.6;g.fill();g.stroke()}}g.globalAlpha=ga}
+   const sh=g.createRadialGradient(cx-RR*.5,gy-RR*.5,RR*.2,cx,gy,RR*1.05);sh.addColorStop(0,'#ffffff20');sh.addColorStop(.6,'#00000000');sh.addColorStop(1,'#00000070');g.fillStyle=sh;g.beginPath();g.arc(cx,gy,RR,0,7);g.fill();
+   g.lineWidth=1.5;g.strokeStyle='#FFE7A040';g.beginPath();g.arc(cx,gy,RR,0,7);g.stroke();g.restore()}
+  // Flugzeug: kommt von links, schwingt vor dem Globus nach unten und steigt nach rechts oben aus dem Bild.
+  // Es wird gleichmäßig schneller (wie beim Abheben), ohne anzuhalten.
+  const BP=[[-70,cy-R*.2],[cx-R*.6,cy+R*1.8],[cx+R*1.6,cy+R*.9],[w+80,-80]],pu=cl((u-.08)/.84),s=.5*pu+.5*pu*pu;
+  if(pu>0&&s<1){const s0=Math.max(0,s-.24),N=40;g.lineCap='round';let a=bz(BP,s0);for(let k=1;k<=N;k++){const b=bz(BP,s0+(s-s0)*k/N),f=k/N;g.strokeStyle=`rgba(255,246,222,${f*f*.8})`;g.lineWidth=.6+f*3*(1+.6*s);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();a=b}
+   const p=bz(BP,s),q=bz(BP,Math.min(1,s+.003)),ang=Math.atan2(q[1]-p[1],q[0]-p[0]),sc=Math.max(1,R/120)*(1+.8*s*s);
+   g.save();g.translate(p[0],p[1]);g.rotate(ang);g.scale(sc,sc);g.shadowColor='#E9A21B99';g.shadowBlur=14;g.fillStyle='#fff';g.beginPath();
+   g.moveTo(16,0);g.quadraticCurveTo(15,-1.6,11,-1.9);g.lineTo(3,-2);g.lineTo(-3,-13);g.lineTo(-6.5,-13);g.lineTo(-3,-2.2);g.lineTo(-10,-2.2);g.lineTo(-13,-6.5);g.lineTo(-15.5,-6.5);g.lineTo(-14,-1.6);g.lineTo(-15,0);
+   g.lineTo(-14,1.6);g.lineTo(-15.5,6.5);g.lineTo(-13,6.5);g.lineTo(-10,2.2);g.lineTo(-3,2.2);g.lineTo(-6.5,13);g.lineTo(-3,13);g.lineTo(3,2);g.lineTo(11,1.9);g.quadraticCurveTo(15,1.6,16,0);g.closePath();g.fill();g.restore()}
+  if(u>=.74&&!weg)zu();
+  requestAnimationFrame(mal)}
+})();
 </script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.500" result="d"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.600" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="13" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".05 .22" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .8 0 0 0 -.3"/><feComposite in2="d" operator="in" result="s"/><feMerge><feMergeNode in="d"/><feMergeNode in="s"/></feMerge></filter></svg>
