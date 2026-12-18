@@ -1160,7 +1160,7 @@ let RKC=null,RKT=0;async function rkLaden(f){if(!KO)return null;if(!f&&RKC&&Date
 function rkListe(k){const d=RKS[k][1],M=(RKC||[]).filter(x=>x.spiel==k&&(x.owner==KO.uid||FR.L.some(f=>f.id==x.owner))).map(x=>({id:x.owner,w:x.owner==KO.uid&&gsGet(k)?gsGet(k):x.wert}));if(gsGet(k)&&!M.some(x=>x.id==KO.uid))M.push({id:KO.uid,w:gsGet(k)});return M.sort((a,b)=>d*(b.w-a.w))}
 function rkHtml(k){if(!KO)return`<div class="rkl"><b>Rangliste unter Freunden</b><p>Mit einem Konto siehst du hier, wie deine Freunde abschneiden.</p></div>`;const M=rkListe(k);
  if(M.length<2)return`<div class="rkl"><b>Rangliste unter Freunden</b><p>${FR.L.length?'Deine Freunde haben das noch nicht gespielt.':'Lade Freunde ein, dann siehst du hier, wer vorne liegt.'}</p></div>`;
- return`<div class="rkl"><b>Rangliste unter Freunden</b>${M.slice(0,10).map((x,i)=>`<div class="rkr ${x.id==KO.uid?'ich':''}"><span class="rkp">${i+1}</span>${av({id:x.id,name:x.id==KO.uid?KO.name:frN(x.id)},'kl')}<span class="grow">${esc(x.id==KO.uid?'Du':frN(x.id))}</span><b>${Math.round(x.w).toLocaleString('de-DE')}</b><small>${RKS[k][0]}</small></div>`).join('')}</div>`}
+ return`<div class="rkl"><b>Rangliste unter Freunden</b>${M.slice(0,10).map((x,i)=>`<div class="rgr ${x.id==KO.uid?'ich':''}"><span class="rgp">${i+1}</span>${av({id:x.id,name:x.id==KO.uid?KO.name:frN(x.id)},'kl')}<span class="grow">${esc(x.id==KO.uid?'Du':frN(x.id))}</span><b>${Math.round(x.w).toLocaleString('de-DE')}</b><small>${RKS[k][0]}</small></div>`).join('')}</div>`}
 async function rkZeig(el,k){if(!el)return;el.innerHTML=rkHtml(k);if(!KO)return;if(!FR.ok)await frLaden();await rkLaden(1);if(el.isConnected)el.innerHTML=rkHtml(k)}
 const rkPlatz=k=>{if(!KO||!RKC)return'';const M=rkListe(k);if(M.length<2)return'';const i=M.findIndex(x=>x.id==KO.uid);return i<0?'':` · Platz ${i+1} von ${M.length} unter Freunden`};
 function spieleS(){const G=k=>gsGet(k),n=woPool().length;
@@ -1207,7 +1207,7 @@ function woZu(){sgZu();WO=null}
 
 // 2. Wann war das? Runde 1 bis 3 nur das Jahr, danach Jahr und Monat
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],wnDat=f=>f.d||S.trips[f.t]?.start||'';
-function wannStart(){const P=woPool().filter(f=>wnDat(f));if(P.length<5)return sgZuWenig('Für „Wann war das?“ brauchst du mindestens 5 Fotos aus deinen Reisen.');sgAuf('wann');
+function wannStart(){const P=woPool().filter(f=>wnDat(f));if(P.length<5)return sgZuWenig('Für „Wann war das?“ brauchst du mindestens 5 Fotos aus deinen Reisen.');sgAuf('sgwn');
  const y0=Math.min(...P.map(f=>+wnDat(f).slice(0,4))),y1=new Date().getFullYear();SG.J=[];for(let y=Math.min(y0-2,y1-4);y<=y1;y++)SG.J.push(y);SG.L=mischen(P).slice(0,Math.min(10,P.length));SG.r=0;SG.pkt=0;wnRunde()}
 function wnRunde(){const g=SG,f=g.L[g.r];g.y=g.m=null;g.st='frage';g.nurJ=g.r<3;
  sgW().innerHTML=sgKopf(`Runde <b>${g.r+1}</b>/${g.L.length}`,'Wann war das?',`<b>${g.pkt}</b> Pkt`)+`<div class="wof">${bigImg(f.q,'Foto')}</div><div class="wnk"><p class="pnh">${g.nurJ?'Welches Jahr? Ab Runde 4 auch der Monat.':'Jahr und Monat'}</p><div class="wnj">${g.J.map(y=>`<button class="wnc" data-a="wnj" data-v="${y}">${y}</button>`).join('')}</div>${g.nurJ?'':`<div class="wnm">${MON.map((m,i)=>`<button class="wnc" data-a="wnm" data-v="${i}">${m}</button>`).join('')}</div>`}<button class="btn g wnok" data-a="wnok" disabled>Tipp abgeben</button></div>`;
