@@ -273,6 +273,12 @@ nav button{position:relative}
 .onbl li{position:relative;padding-left:30px;font-weight:600}
 .onbl li::before{content:"";position:absolute;left:4px;top:3px;width:14px;height:8px;border-left:3px solid var(--sea);border-bottom:3px solid var(--sea);transform:rotate(-45deg)}
 .onb .tipp{text-align:left}
+
+/* Konto */
+.kto{text-align:center}.kto p{margin:6px 0 0}
+.kav{display:grid;place-items:center;width:72px;height:72px;margin:4px auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--sea),#0B3550);color:#fff;font:800 32px Figtree,sans-serif}.kav .ic{width:34px;height:34px}.kav0{background:linear-gradient(135deg,var(--goldl),var(--gold));color:#3A2500}
+.ksy{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:18px;background:#E3F5EC;text-align:left}.ksy i{width:40px;height:40px;border-radius:14px;background:#2E8B57;color:#fff;display:grid;place-items:center;flex:none}.ksy b{display:block}.ksy.err{background:#FFF1DF}.ksy.err i{background:var(--coral)}
+.kerr{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#FDE3DE;color:#8A2A1A;font-weight:600}
 </style>
 <main id="pager"><section class="pg" id="p1" aria-label="Planen"></section><section class="pg" id="p2" aria-label="Erinnerungen"></section><section class="pg" id="p3" aria-label="Sammlung"></section>
 <section class="pg" id="p4" aria-label="Weltkarte"><div id="mw"><canvas id="mc" role="img" aria-label="Weltkarte. Länder lassen sich auch über die Suche markieren."></canvas><div class="mt"><div class="seg" id="seg"></div><input id="cs" placeholder="Land suchen" aria-label="Land suchen" autocomplete="off" style="margin:0"><div class="sug" id="csr" style="margin:0"></div></div><div id="fb" hidden></div><div class="zm"><button data-a="zin" aria-label="Vergrößern"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="zout" aria-label="Verkleinern"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div><div id="stats"></div></section></main>
