@@ -1,0 +1,51 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reisegold einrichten</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:24px;background:#0B3550;color:#fff}h1{font-size:24px}button{width:100%;font-size:20px;font-weight:700;padding:18px;border:0;border-radius:18px;background:#E9A21B;color:#3A2500;margin:12px 0}textarea{width:100%;height:220px;font:12px monospace;border-radius:12px;padding:10px;box-sizing:border-box}p{line-height:1.45}#ok{color:#7BE3A0;font-weight:700}</style></head><body>
+<h1>Reisegold: Supabase einrichten</h1><p>1. Tippe auf den gelben Knopf.<br>2. Geh zurück zu Supabase in den SQL Editor, lösche alles im Feld, tippe lange ins leere Feld und wähle „Einsetzen“.<br>3. Tippe auf „Run“.</p>
+<button id="b">SQL-Text kopieren</button><p id="ok"></p><textarea id="t" readonly>-- Reisegold: Tabellen, Rechte und Foto-Speicher
+-- Im Supabase-Dashboard unter &quot;SQL Editor&quot; -&gt; &quot;New query&quot; einfügen und auf &quot;Run&quot; tippen.
+
+create table if not exists public.reisen (
+  id text primary key,
+  owner uuid not null default auth.uid() references auth.users on delete cascade,
+  data jsonb not null,
+  upd bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.welt (
+  owner uuid primary key default auth.uid() references auth.users on delete cascade,
+  data jsonb not null,
+  upd bigint not null default 0
+);
+create table if not exists public.profile (
+  id uuid primary key default auth.uid() references auth.users on delete cascade,
+  name text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.reisen enable row level security;
+alter table public.welt enable row level security;
+alter table public.profile enable row level security;
+
+grant select, insert, update, delete on public.reisen, public.welt, public.profile to authenticated;
+
+-- Jeder sieht und ändert nur seine eigenen Reisen (Freunde kommen in Phase 4 dazu)
+create policy &quot;eigene reisen&quot; on public.reisen for all to authenticated
+  using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
+create policy &quot;eigene welt&quot; on public.welt for all to authenticated
+  using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
+create policy &quot;profile lesen&quot; on public.profile for select to authenticated using (true);
+create policy &quot;eigenes profil anlegen&quot; on public.profile for insert to authenticated with check (id = (select auth.uid()));
+create policy &quot;eigenes profil aendern&quot; on public.profile for update to authenticated using (id = (select auth.uid()));
+
+-- Fotos: privater Speicher, jeder nur in seinem eigenen Ordner
+insert into storage.buckets (id, name, public) values (&#x27;fotos&#x27;, &#x27;fotos&#x27;, false) on conflict (id) do nothing;
+create policy &quot;fotos lesen&quot; on storage.objects for select to authenticated
+  using (bucket_id = &#x27;fotos&#x27; and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy &quot;fotos hochladen&quot; on storage.objects for insert to authenticated
+  with check (bucket_id = &#x27;fotos&#x27; and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy &quot;fotos aendern&quot; on storage.objects for update to authenticated
+  using (bucket_id = &#x27;fotos&#x27; and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy &quot;fotos loeschen&quot; on storage.objects for delete to authenticated
+  using (bucket_id = &#x27;fotos&#x27; and (storage.foldername(name))[1] = (select auth.uid())::text);
+</textarea>
+<script>b.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);ok.textContent='Kopiert! Jetzt in Supabase einsetzen.'}catch(e){t.focus();t.select();document.execCommand('copy');ok.textContent='Kopiert! Jetzt in Supabase einsetzen.'}}</script></body></html>
