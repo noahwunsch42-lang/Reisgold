@@ -273,6 +273,64 @@ html{background:#071a29}
 @keyframes svl{from{transform:translateX(-38px);opacity:.2}}
 /* Bildansicht: Vorschau und großes Bild in derselben Größe */
 .fvi img{width:100%;height:100%;max-width:none;max-height:none}
+/* Länder-Würfel */
+.spu{background:linear-gradient(135deg,#2A1640,#8A6A10);color:#FFF3D2}.spu b{color:#FFE08A}
+.wkd{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:10px 14px;border-radius:24px;background:#ffffff12}
+.wkd.puls{animation:wkp .9s ease-out}
+@keyframes wkp{from{box-shadow:0 0 0 0 #F2C14E99}to{box-shadow:0 0 0 16px #F2C14E00}}
+.wkw{width:72px;height:72px;perspective:420px;cursor:pointer;display:grid;place-items:center}
+.wkc{width:56px;height:56px;position:relative;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(32deg)}
+.wkc.roll{animation:wkr 1.5s cubic-bezier(.15,.7,.2,1) forwards}
+@keyframes wkr{from{transform:rotateX(-22deg) rotateY(32deg)}to{transform:rotateX(calc(var(--x) - 22deg)) rotateY(calc(var(--y) + 32deg))}}
+.wkc i{position:absolute;inset:0;border-radius:12px;background:linear-gradient(145deg,#FFF6D6,#F2C14E 60%,#B8860B);box-shadow:inset 0 0 0 2px #FFF3D2;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;padding:8px;backface-visibility:hidden}
+.wkc i b{width:9px;height:9px;border-radius:50%;background:#3A2500}
+.wkc .f1{transform:translateZ(28px)}.wkc .f2{transform:rotateY(90deg) translateZ(28px)}.wkc .f3{transform:rotateY(180deg) translateZ(28px)}.wkc .f4{transform:rotateY(-90deg) translateZ(28px)}.wkc .f5{transform:rotateX(90deg) translateZ(28px)}.wkc .f6{transform:rotateX(-90deg) translateZ(28px)}
+.wkl{display:flex;align-items:center;gap:12px;min-height:56px;color:#fff;min-width:0}
+.wkf .flb{width:62px;height:42px;border-radius:6px;object-fit:cover;box-shadow:0 6px 16px #0008}
+.wkf.spin .flb{opacity:.8}
+.wkf.hit{animation:wkhit .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wkhit{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+.wkx{font:900 21px/1.1 "Playfair Display",Georgia,serif;color:#E6F4FBcc;overflow-wrap:anywhere}
+.wkx.hit{color:var(--goldl);animation:wkx .5s .1s both}
+@keyframes wkx{from{opacity:0;transform:translateX(-10px)}}
+.wkh{color:#E6F4FBaa;font-weight:600}
+.wkk{margin-top:12px;padding:6px 10px;border-radius:24px;background:radial-gradient(120% 60% at 50% 0%,#3A2A08,#120D04 65%);border:2px solid #C9A13A;box-shadow:0 14px 34px #0008,inset 0 0 0 1px #FFF1B833}
+.wkt{display:flex;justify-content:space-between;align-items:baseline;padding:8px 6px;border-bottom:1px solid #F2CF7E33;color:#F2CF7E}
+.wkt>b{font:900 20px "Playfair Display",Georgia,serif}
+.wkt span{font-weight:700}.wkp{font-size:22px;color:var(--goldl)}
+.wkz{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 6px;border-bottom:1px solid #F2CF7E1f;color:#FFF3D2;background:none;min-height:54px;border-radius:12px;transition:background .25s}
+.wkz:last-child{border-bottom:0}
+.wkz[disabled]{opacity:1;cursor:default}
+.wki{width:24px;height:24px;fill:none;stroke:#F2CF7E;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wkn b{display:block;font-size:15px}.wkn small{opacity:.6;font-size:12px}
+.wkv{text-align:right;color:#F2CF7E77;font-weight:700}
+.wkz.frei{background:#F2C14E18;animation:wkfr 1.4s ease-in-out infinite;cursor:pointer}
+.wkz.frei .wkv{color:var(--goldl)}
+@keyframes wkfr{50%{background:#F2C14E33}}
+.wkz.voll{animation:wkin .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes wkin{from{background:#F2C14E66}}
+.wkz.voll .wkv{display:grid;justify-items:end;gap:2px;color:#FFF3D2}
+.wkm{display:flex;align-items:center;gap:6px}.wkm .flb{width:22px;height:15px;border-radius:2px;object-fit:cover}.wkm b{font-size:14px}
+.wks{font-size:12px;opacity:.85}.wks em{font-style:normal;color:var(--goldl);font-weight:800}
+.wkpt{font-weight:800;font-size:12px;padding:1px 8px;border-radius:10px;background:#ffffff1a}
+.wkpt.gut{background:#4CC38A55}.wkpt.top{background:#F2C14E;color:#3A2500}
+.wka{margin-top:12px;display:grid;justify-items:center;gap:6px}
+.wka .btn{margin:0}
+.wka [hidden]{display:none}
+.wke{display:grid;gap:2px;color:#E6F4FB;grid-column:1/-1;text-align:center}
+.wke b{font:900 30px "Playfair Display",Georgia,serif;color:var(--goldl)}
+/* Ranglisten */
+.rkl{margin-top:16px;width:100%;max-width:380px;padding:12px 14px;border-radius:20px;background:#ffffff12;color:#E6F4FB;text-align:left;box-sizing:border-box}
+.rkl>b{display:block;color:var(--goldl);margin-bottom:6px}
+.rkl p{margin:0;font-size:14px;opacity:.8}
+.rkr{display:flex;align-items:center;gap:10px;padding:5px 0}
+.rkr.ich{color:var(--goldl)}
+.rkp{width:18px;font-weight:800;text-align:center}
+.rkr small{opacity:.7;font-size:12px}
+.wore .rkl,.wka .rkl{margin:12px auto 0}
+.rkm{font-style:normal}
+.wo3{display:grid;grid-template-columns:1fr;gap:8px}
+.flb2.aus{opacity:.45}
 </style></head><body><div id="intro" aria-hidden="true"><canvas></canvas><div class="itx"><b>Reisegold</b><small></small></div></div>
 <script>
 // Startbildschirm: Globus mit deinen Ländern, ein Flugzeug schwingt davor vorbei und hebt nach rechts oben ab.
