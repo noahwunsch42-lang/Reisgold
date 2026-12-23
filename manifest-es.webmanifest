@@ -1,0 +1,31 @@
+{
+ "name": "Rutavia",
+ "short_name": "Rutavia",
+ "description": "Planifica tus viajes y guárdalos para siempre",
+ "lang": "es",
+ "dir": "ltr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#071a29",
+ "theme_color": "#0B3550",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

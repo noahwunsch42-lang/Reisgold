@@ -3,6 +3,7 @@
  "short_name": "Rutavia",
  "description": "Reisen planen und für immer festhalten",
  "lang": "de",
+ "dir": "ltr",
  "id": "./",
  "start_url": "./",
  "scope": "./",
