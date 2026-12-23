@@ -229,3 +229,58 @@ SOFTWARE.
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
+
+==== Globus-Recap (lib/globus, wird erst beim Öffnen des Flug-Recaps geladen)
+
+erde/erde_4k.jpg, erde/k/*: Satellitenbild „Blue Marble“ (Shaded Relief + Bathymetrie) der NASA,
+  Layer BlueMarble_ShadedRelief_Bathymetry aus NASA GIBS / NASA Earth Observatory (Blue Marble Next Generation, R. Stöckli u. a.).
+  Werke der US-Bundesbehörde NASA sind gemeinfrei (keine Urheberrechte in den USA); NASA bittet um Nennung:
+  „Satellitenbild: NASA Earth Observatory / NASA GIBS“. NASA-Logos werden nicht verwendet; keine Billigung durch die NASA.
+  Bezogen über das npm-Paket @freetiler/nasa-bluemarble 1.0.17 (MIT-Lizenz, FreeTiler.com; Web-Mercator-Kacheln z0–z7),
+  umgerechnet/zusammengefasst mit build/s6/werkzeug/erde_bauen.py (abstandstreue Grundtextur, 1024-px-Pakete).
+earcut.min.js: earcut 3.0.x (ISC-Lizenz, Copyright (c) 2024, Mapbox).
+mp4-muxer.min.js: mp4-muxer 5.2.2 (MIT-Lizenz, Copyright (c) 2023 Vanilagy), mit esbuild verkleinert.
+Ländergrenzen: world.json der App (bestehende Quelle), Flaggen: flags.json der App (bestehende Quelle).
+
+---- earcut ----
+ISC License
+
+Copyright (c) 2024, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+---- mp4-muxer ----
+MIT License
+
+Copyright (c) 2023 Vanilagy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---- @freetiler/nasa-bluemarble (Paket-Hinweis aus Readme) ----
+License: NASA Open Data Policy – NASA has an open data policy, and you are free to use the imagery from GIBS as you see fit. Citations are not required but are requested. Paket-Lizenzfeld: MIT, Autor FreeTiler.com.
