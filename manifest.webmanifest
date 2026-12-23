@@ -1,6 +1,6 @@
 {
- "name": "Reisegold",
- "short_name": "Reisegold",
+ "name": "Rutavia",
+ "short_name": "Rutavia",
  "description": "Reisen planen und für immer festhalten",
  "lang": "de",
  "id": "./",
@@ -21,7 +21,7 @@
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
