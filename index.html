@@ -997,6 +997,51 @@ html:not([lang=de]) .pzt button{white-space:nowrap;overflow:hidden;text-overflow
 /* Kleinkram Sprint 3: Packliste-Kacheln in EN/ES nicht abschneiden */
 html:not([lang=de]) .pzkat b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15;hyphens:auto;overflow-wrap:anywhere}
 @media (max-width:360px){html:not([lang=de]) .pzkat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- Sprint 4: Kartenstil Gold (Nachtkarte) ---- */
+.zm{justify-items:end}
+.zm .kgst{width:auto;height:40px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 7px;font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 2px 10px #0b35501f}
+.kgst .kgsw{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 54%,#F7D98B 0 30%,#B98121 33%,transparent 36%),radial-gradient(circle at 30% 25%,#24476B,#060D18 75%);box-shadow:0 0 0 1.5px #F2D58A99}
+#p4.kgold .kgst .kgsw{background:radial-gradient(circle at 50% 54%,#EBA51E 0 30%,transparent 33%),radial-gradient(circle at 30% 25%,#E4F3EE,#9FD4EC 70%);box-shadow:0 0 0 1.5px #ffffffcc}
+#p4.kgold #mw{background:#04080F}
+#p4.kgold .seg{background:#0A1728E8;box-shadow:inset 0 0 0 1px #F2D58A3d,0 6px 18px #0006}
+#p4.kgold .seg button{color:#E9DFC6}
+#p4.kgold .seg [aria-pressed=true]{background:linear-gradient(135deg,#F7D98B,#E2AE45 55%,#B98121);color:#2A1A00;box-shadow:0 2px 10px #E2AE4540}
+#p4.kgold .seg.w [aria-pressed=true]{background:linear-gradient(135deg,#F8DCCF,#E9A58E 55%,#C9765F);color:#3A1408}
+#p4.kgold #cs{background:#0A1728E8;color:#F4EAD3;border-color:#F2D58A3d;box-shadow:none}
+#p4.kgold #cs::placeholder{color:#F4EAD38c}
+#p4.kgold .zm button{background:#0A1728E8;color:#F2D58A;box-shadow:inset 0 0 0 1px #F2D58A4d,0 4px 14px #0007}
+#p4.kgold .zm .kgst{color:#F4EAD3}
+#p4.kgold #stats{background:linear-gradient(#081322,#04080F);box-shadow:inset 0 1px 0 #F2D58A2e}
+#p4.kgold #stats .bar i{background:linear-gradient(90deg,#B98121,#F7D98B)}
+#p4.kgold #fb .ib{background:#0A1728;color:#F2D58A;box-shadow:inset 0 0 0 1px #F2D58A4d}
+.wgw{margin-right:8px}
+/* ---- Flug-Recap ---- */
+.pko.fjw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(56px,calc(env(safe-area-inset-top) + 50px)) 12px max(14px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 32%,#10263D,#020509 72%);overflow:hidden}
+.fjb{position:relative;flex:none}
+.fjc{display:block;border-radius:18px;box-shadow:0 24px 60px #000b,0 0 0 1px #F2D58A26;cursor:pointer;background:#04080F;-webkit-tap-highlight-color:transparent}
+.fjl{position:absolute;left:14px;right:14px;top:10px;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden;pointer-events:none}
+.fjl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#B98121,#F7D98B)}
+.fjt{position:absolute;left:50%;top:70%;transform:translateX(-50%);white-space:normal;text-align:center;width:max-content;line-height:1.3;padding:7px 14px;border-radius:16px;background:#04080Fcc;color:#F4EAD3;font-size:13px;font-weight:700;pointer-events:none;transition:opacity .5s;box-shadow:inset 0 0 0 1px #F2D58A33;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.fjw.fjp .fjb::after{content:"";position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#04080Fb3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 6v12M16 6v12' stroke='%23F2D58A' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/34px no-repeat;box-shadow:inset 0 0 0 1px #F2D58A55;pointer-events:none}
+.fju{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:420px;flex:none}
+.fjv{width:100%;background:linear-gradient(135deg,#F7D98B,#E2AE45 55%,#B98121)!important;color:#2A1A00!important}
+.fjy{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
+.fjy button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;color:#F4EAD3;font-weight:700;box-shadow:inset 0 0 0 1px #F2D58A40}
+.fjy [aria-pressed=true]{background:linear-gradient(135deg,#F7D98B,#E2AE45 55%,#B98121);color:#2A1A00;box-shadow:none}
+.fjleer{max-width:360px;text-align:center;display:grid;justify-items:center;gap:10px;color:#F4EAD3;padding:0 8px}
+.fjleer .fjli{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#F2D58A;box-shadow:inset 0 0 0 1.5px #F2D58A80,0 0 30px #E2AE4533;margin-bottom:6px}
+.fjleer .fjli .ic{width:30px;height:30px}
+.fjleer small{font-weight:800;letter-spacing:.24em;color:#D4A23A;font-size:13px}
+.fjleer h2{color:#fff;font-size:26px;margin:0}
+.fjleer p{color:#F4EAD3b8;margin:0 0 8px;line-height:1.45}
+.fjleer .btn{width:100%}
+.fjleer .btn.g{background:linear-gradient(135deg,#F7D98B,#E2AE45 55%,#B98121);color:#2A1A00}
+.pvfj svg{width:62%;margin-bottom:2cqw;overflow:visible}
+.pvfj b{font:900 17cqw/1 'Playfair Display',Georgia,serif;background:linear-gradient(135deg,#FAE7AE,#E2AE45 55%,#B98121);-webkit-background-clip:text;background-clip:text;color:transparent;margin:1cqw 0 2cqw}
+#p4.kgold .wtab{background:linear-gradient(#0B1A2D,#081322);box-shadow:inset 0 -1px 0 #F2D58A2e}
+#p4.kgold .wtab button{color:#F4EAD399}
+#p4.kgold .wtab [aria-pressed=true]{color:#F2D58A;box-shadow:inset 0 -3px 0 #E2AE45}
 </style><script src="i18n.js"></script>
 </head><body><div id="intro" aria-hidden="true"><canvas></canvas><div class="itx"><img class="itz" src="zeichen.svg" alt=""><b>Rutavia</b><small></small></div></div>
 <script>
@@ -1334,6 +1379,6 @@ nav button{position:relative}
 .qge .btn{min-width:0}
 </style>
 <main id="pager"><section class="pg" id="p1" aria-label="Planen"></section><section class="pg" id="p2" aria-label="Erinnerungen"></section><section class="pg" id="p3" aria-label="Posten"></section>
-<section class="pg" id="p4" aria-label="Welt"><div class="wtab" id="wtab"></div><div id="mw"><canvas id="mc" role="img" aria-label="Weltkarte. Länder lassen sich auch über die Suche markieren."></canvas><div class="mt"><div class="seg" id="seg"></div><input id="cs" placeholder="Land suchen" aria-label="Land suchen" autocomplete="off" style="margin:0"><div class="sug" id="csr" style="margin:0"></div></div><div id="fb" hidden></div><div class="zm"><button data-a="zin" aria-label="Vergrößern"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="zout" aria-label="Verkleinern"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div><div id="stats"></div><div id="wsam" class="wbox" hidden></div><div id="wspl" class="wbox" hidden></div></section></main>
+<section class="pg" id="p4" aria-label="Welt"><div class="wtab" id="wtab"></div><div id="mw"><canvas id="mc" role="img" aria-label="Weltkarte. Länder lassen sich auch über die Suche markieren."></canvas><div class="mt"><div class="seg" id="seg"></div><input id="cs" placeholder="Land suchen" aria-label="Land suchen" autocomplete="off" style="margin:0"><div class="sug" id="csr" style="margin:0"></div></div><div id="fb" hidden></div><div class="zm"><button type="button" class="kgst" data-a="kstil" aria-label="Kartenstil wechseln"><i class="kgsw" aria-hidden="true"></i><span id="kstn">Gold</span></button><button data-a="zin" aria-label="Vergrößern"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="zout" aria-label="Verkleinern"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div><div id="stats"></div><div id="wsam" class="wbox" hidden></div><div id="wspl" class="wbox" hidden></div></section></main>
 <nav id="nav" role="tablist"></nav><button id="fab" data-a="plus" aria-label="Etwas festhalten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div id="ov" hidden></div><dialog id="dl"></dialog><dialog id="st" aria-label="Rückblick"></dialog><div id="to" role="status" popover="manual" hidden></div>
 <input type="file" id="bi" accept=".json,application/json" hidden><script src="art.js"></script><script src="orte.js"></script><script src="cover.js"></script><script src="app.js"></script><script>if('serviceWorker'in navigator){const n=navigator.serviceWorker,had=!!n.controller;let neu=false;const go=()=>{if(neu&&!(window.rgBusy&&window.rgBusy())&&!document.querySelector('dialog[open]')&&document.querySelector('#ov').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){try{sessionStorage['rg-still']=1}catch(e){}location.reload()}};n.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden){r?.update?.()?.catch?.(()=>{});go()}})}).catch(()=>{});n.addEventListener('controllerchange',()=>{if(had){neu=true;go()}});setInterval(go,5000)}navigator.storage?.persist?.().catch(()=>{})</script></body></html>
