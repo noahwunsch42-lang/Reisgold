@@ -1759,6 +1759,24 @@ html[data-weg]::view-transition-old(root),html[data-weg]::view-transition-new(ro
 #dl:has(.ersh) .btn.s{background:#ffffff14;color:#F3EEE3;border-color:#ffffff30}
 #dl:has(.ersh) .ermn button{color:#F3EEE3}
 .er8 .fst{margin-left:0;margin-right:0}
+/* W6: „Dein Jahr“ leuchtet, bis es angesehen wurde */
+.erso.dj{position:relative}
+.erso.dj.neu .er8-r{box-shadow:0 0 0 2px #F7D98B,0 0 16px 3px #E2AE4599;animation:erdj 2.2s ease-in-out infinite}
+@keyframes erdj{0%,100%{box-shadow:0 0 0 2px #F7D98B,0 0 10px 1px #E2AE4566}50%{box-shadow:0 0 0 2px #F7D98B,0 0 22px 6px #E2AE45bb}}
+.er8-neu{position:absolute;top:0;right:2px;font:800 9px/1 Figtree;letter-spacing:.06em;text-transform:uppercase;font-style:normal;background:#E2AE45;color:#10283C;border-radius:9px;padding:3px 6px;box-shadow:0 0 0 2px #0A1A2E}
+@media (prefers-reduced-motion:reduce){.erso.dj.neu .er8-r{animation:none}}
+/* W4: Teilen-Blatt aus der Story dunkel */
+#dl.erdk{background:linear-gradient(180deg,#132E4B,#0A1A2E);color:#F3EEE3}
+#dl.erdk h2,#dl.erdk b{color:#F3EEE3}#dl.erdk p,#dl.erdk small,#dl.erdk .mut{color:#A9B8C4}
+#dl.erdk .btn.s{background:#ffffff14;color:#F3EEE3;border-color:#ffffff30}
+#dl.erdk .btn.er8-g{background:#D4A23A;color:#10283C}
+/* Kapsel-Videos im Magazin */
+.er8vg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 18px}.er8vg.eins{grid-template-columns:1fr}
+.er8v{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#132E4B;cursor:pointer}.er8vg.eins .er8v{aspect-ratio:4/5}
+.er8v video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.er8v.da video{opacity:1}
+.er8ton{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;background:#0A1A2Ecc;color:#F7D98B;display:grid;place-items:center;padding:0}
+.er8ton .eri{width:22px;height:22px}.er8ton[aria-pressed=true]{background:#D4A23A;color:#10283C}
+.er8vw{position:absolute;left:8px;bottom:14px;font:700 11px Figtree;color:#fff;text-shadow:0 1px 3px #000a}
 .erso.dj .er8-r span{background:radial-gradient(circle at 35% 30%,#24476B,#0A1A2E);color:#F7D98B}
 
 #ov.er8ob{z-index:61}
