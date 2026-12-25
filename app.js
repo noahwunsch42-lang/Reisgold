@@ -59,7 +59,7 @@ function cover(t){const c=t.cover,k=CV[c.style]?c.style:'magazin';return`class="
 function nav(i){const q=S.world.pk?.q.length||0;$('#nav').innerHTML=[['plan','Planen'],['mem','Erinnerungen'],['post','Posten'],['map','Welt']].map((n,j)=>`<button role="tab" data-a="go" data-i="${j}" aria-selected="${i==j}">${ic(n[0])}${n[1]}${j==3&&q?`<i class="ndot" aria-label="${q} ${q==1?'Pack':'Packs'} bereit">${q}</i>`:''}</button>`).join('');$('#fab').hidden=false}
 // Welt hat drei Bereiche: Karte, Sammlung (Reisepass, Packs, Karten, Abzeichen) und Spiele
 let wv='karte';
-function wTab(){const q=S.world.pk?.q.length||0,e=$('#wtab');if(!e)return;e.innerHTML=[['karte','Karte'],['sam','Sammlung'],['spiele','Spiele']].map(([k,n])=>`<button type="button" data-a="wv" data-v="${k}" aria-pressed="${wv==k}">${n}${k=='sam'&&q?`<i class="wdot" aria-label="${q} ${q==1?'Pack':'Packs'} bereit">${q}</i>`:''}</button>`).join('');$('#p4').classList.toggle('wsv',wv!='karte');$('#wsam').hidden=wv!='sam';$('#wspl').hidden=wv!='spiele'}
+function wTab(){const q=S.world.pk?.q.length||0,e=$('#wtab');if(!e)return;e.innerHTML=[['karte','Karte'],['sam','Sammlung'],['spiele','Spiele']].map(([k,n])=>`<button type="button" data-a="wv" data-v="${k}" aria-pressed="${wv==k}">${n}${k=='sam'&&q?`<i class="wdot" aria-label="${q} ${q==1?'Pack':'Packs'} bereit">${q}</i>`:''}</button>`).join('')+ebAv('wav');$('#p4').classList.toggle('wsv',wv!='karte');$('#wsam').hidden=wv!='sam';$('#wspl').hidden=wv!='spiele'}
 const welt=(v='karte')=>{wv=v;wTab();if(v=='karte')p4();else pSam();go(3)};
 // Startfenster erst zeigen, wenn die Startanimation fertig ist
 const nachIntro=(f,ms=0)=>{const w=()=>document.getElementById('intro')?setTimeout(w,150):setTimeout(f,ms);w()};
@@ -92,7 +92,7 @@ function menuS(){const L=trips(),d=L.some(t=>t.demo);sheet(`<h2>Menü</h2><div c
 let RTB=null;
 function rtS(k,von){const f=$('#dl form'),w={};if(von=='konto'&&f)for(const i of f.querySelectorAll('input[name]'))w[i.name]=i.value;RTB={von,w,neu:!!$('#dl input[name=name]')};
  sheet(`<div class="rgrt" data-nt>${(LANG!='de'&&RTX_I18[LANG]?.[k])||RTX[k]||''}</div><button type="button" class="btn s" style="width:100%;margin-top:16px" data-a="rtzu">${von?'Zurück':'Schließen'}</button>`)}
-function rtZu(){const b=RTB;RTB=null;if(b?.von=='konto'){kontoS(b.neu);for(const[n,v]of Object.entries(b.w)){const i=$(`#dl input[name="${n}"]`);if(i)i.value=v}}else if(b?.von=='menu')menuS();else close()}
+function rtZu(){const b=RTB;RTB=null;if(b?.von=='konto'){kontoS(b.neu);for(const[n,v]of Object.entries(b.w)){const i=$(`#dl input[name="${n}"]`);if(i)i.value=v}}else close()}
 // Jahrestag: ein Tag einer früheren Reise, der heute genau ein oder mehr Jahre her ist
 function jahrestag(){const md=now().slice(5),y=+now().slice(0,4);for(const t of gone())for(const d of days(t))if(d.slice(5)==md&&+d.slice(0,4)<y){const a=t.acts.find(a=>a.day==d&&a.done&&a.photos.length)||t.acts.find(a=>a.day==d&&a.done);return{t,d,a,n:y-+d.slice(0,4)}}return null}
 function p2(){erP2();return;const m=trips().filter(isMem).sort((a,b)=>a.start<b.start?1:-1),j=jahrestag(),L=m.filter(t=>photos(t).length||t.acts.some(a=>a.done)).slice(0,6);
@@ -254,8 +254,8 @@ function albumAuf(id,b){const q0=b?.closest?.('#p2')&&b.querySelector('i');if(!q
   an.finished.then(()=>{tg.style.visibility='';c.remove();setTimeout(()=>o.classList.remove('aon'),1600)}).catch(()=>{tg.style.visibility='';c.remove()})})}
 
 // ---- Formulare ----
-let onS=null;function sheet(h,f){const d=$('#dl');onS=f;d.className=pzDl?'pzdl':'';const fwI=typeof FW!='undefined'&&FW?.inp&&d.contains(FW.inp)?FW.inp:null;d.innerHTML=f?`<form>${h}</form>`:`<div class="f">${h}</div>`;if(fwI)d.append(fwI);if(!d.open)d.showModal();d.scrollTop=0}
-$('#dl').addEventListener('close',()=>{if(!imp?.run)wach(0);wz=null;shB=pdfB=null;if(!$('#dl').open&&imp&&!imp.run)imp=null});$('#dl').addEventListener('cancel',e=>{if(imp?.run)e.preventDefault()});const close=()=>{$('#dl').open&&$('#dl').close()};$('#dl').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const all=n=>new FormData(e.target).getAll(n);const g=onS;if(g&&g(f,all)!==false&&onS===g)close()});$('#dl').onclick=e=>{if(e.target==$('#dl')&&!imp)close()};
+let onS=null;function sheet(h,f){const d=$('#dl');onS=f;d.className=pzDl?'pzdl':'';const fwI=typeof FW!='undefined'&&FW?.inp&&d.contains(FW.inp)?FW.inp:null;d.innerHTML=f?`<form>${h}</form>`:`<div class="f">${h}</div>`;if(fwI)d.append(fwI);if(!d.open)d.showModal();d.scrollTop=0;ebBlatt(d)}
+$('#dl').addEventListener('close',()=>{if(!imp?.run)wach(0);wz=null;shB=pdfB=null;if(!$('#dl').open&&imp&&!imp.run)imp=null});$('#dl').addEventListener('cancel',e=>{if(imp?.run)e.preventDefault()});const close=()=>{$('#dl').open&&$('#dl').close()};$('#dl').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const all=n=>new FormData(e.target).getAll(n);const g=onS;if(g&&g(f,all)!==false&&onS===g)close()});$('#dl').onclick=e=>{if(e.target==$('#dl')&&!imp&&ebDaneben(e))ebZurueck()};
 const acts2='<div class="row" style="margin-top:20px"><button type="button" class="btn s" data-a="close">Abbrechen</button><button class="btn grow">Speichern</button></div>';
 const opts=(n,o,v)=>`<div class="opt">${Object.entries(o).map(([k,l])=>`<label><input type="radio" name="${n}" value="${k}" ${k==v?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
 let dp=[];const drawDp=()=>{$('#dps').innerHTML=dp.map((p,i)=>`<div class="card" style="margin-top:8px;padding:8px 14px 14px"><div class="row"><b class="grow">${esc(p.name)} <span class="sm mut">${esc(cname(p.cc))}</span></b><button type="button" class="ib" data-a="dpx" data-i="${i}" aria-label="${esc(p.name)} entfernen">${ic('x')}</button></div><div class="two"><label style="margin:0">Ankunft<input type="date" data-dp="${i}" data-k="from" value="${p.from}"></label><label style="margin:0">Abreise<input type="date" data-dp="${i}" data-k="to" value="${p.to}"></label></div></div>`).join('')};
@@ -313,7 +313,7 @@ function wzDraw(){const s=wz.step,old=wz.old,L=diff(wz.start,wz.end)+1;if(s==3&&
  const body=s==1?`<h1>${old?'Wo warst du?':'Wohin geht es?'}</h1><div class="picked">${wz.places.map((p,i)=>`<button type="button" class="chip" aria-label="${esc(p.name)} entfernen" data-a="wzx" data-i="${i}">${fl(p.cc)}${esc(p.name)} ${ic('x')}</button>`).join('')}</div><input id="pi" placeholder="${wz.places.length?'Noch ein Ort?':'Stadt, Insel oder Strand'}" aria-label="Ort suchen" autocomplete="off"><div class="sug" id="pir"></div>`
  :s==2?`<h1>${old?'Wann war das?':'Wann geht es los?'}</h1><div class="two"><label>Von<input type="date" id="fs" value="${wz.start}"></label><label>Bis<input type="date" id="fe" value="${wz.end}"></label></div><p class="big" id="wzl"></p>`
  :`<input id="wzt" class="wt" aria-label="Name der Reise" maxlength="40" placeholder="Name der Reise" value="${esc(wz.title)}"><div class="wc" id="wzc"><div ${cover(wzCover())}</div></div>${styPick('wst',wzCover())}<label>Motiv</label>${picker('wsc',wz.places,wz.cover.scene)}<button type="button" class="btn s" style="width:100%;margin:10px 0" data-a="wzr">Überrasch mich</button>`;
- const can=s==1?wz.places.length:true;sheet(`<div class="wh"><button type="button" class="ib" data-a="${s==1?'close':'wzb'}" aria-label="${s==1?'Schließen':'Zurück'}">${ic(s==1?'x':'back')}</button><div class="stp" aria-label="Schritt ${s} von 3">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div></div><div class="wb">${body}</div><button type="button" class="btn ${s==3?'g':''}" style="width:100%" data-a="wzn" ${can?'':'disabled'}>${s==3?(old?'In meine Erinnerungen':'Reise anlegen'):'Weiter'}</button>`);$('#dl').classList.add('full');if(s==2)wzLen();if(s==3)stySee();if(s==1&&innerWidth>700)$('#pi').focus()}
+ const can=s==1?wz.places.length:true;sheet(`<div class="wh"><button type="button" class="ib" data-a="${s==1?'close':'wzb'}" aria-label="Zurück">${ic('back')}</button><div class="stp" aria-label="Schritt ${s} von 3">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div></div><div class="wb">${body}</div><button type="button" class="btn ${s==3?'g':''}" style="width:100%" data-a="wzn" ${can?'':'disabled'}>${s==3?(old?'In meine Erinnerungen':'Reise anlegen'):'Weiter'}</button>`);$('#dl').classList.add('full');if(s==2)wzLen();if(s==3)stySee();if(s==1&&innerWidth>700)$('#pi').focus()}
 const wzLen=()=>{const a=$('#fs').value,b=$('#fe').value;if(a&&b){const n=diff(a,b)+1;$('#wzl').textContent=n<1?'Das Ende liegt vor dem Start':n==1?'Ein Tag':n+' Tage'}};
 function wzNext(){if(wz.step==2){const a=$('#fs').value,b=$('#fe').value;if(!a||!b||b<a||diff(a,b)>365){toast(!a||!b?'Wähle Start und Ende':b<a?'Das Ende liegt vor dem Start':'Eine Reise kann höchstens ein Jahr lang sein');return}if(wz.old&&a>now()){toast('Dieser Start liegt in der Zukunft');return}wz.start=a;wz.end=b}
  if(wz.step<3){wz.step++;wzDraw();return}const n=Math.max(1,wz.places.length),L=diff(wz.start,wz.end),ps=wz.places.map((p,i)=>({...p,from:plus(wz.start,Math.floor(L*i/n)),to:plus(wz.start,i==n-1?L:Math.floor(L*(i+1)/n))}));const before=visited();
@@ -357,7 +357,7 @@ const homeForm=()=>{nachH=null;const h=S.world.home;sheet(`<h2>Dein Heimatort</h
 // Rückblick als Story
 let sy=null;function story(t){const s=[{c:1}],rt=routeOf(t);if(rt.length>1)s.push({rt,len:rLen(rt)});let vor=null;const ort=n=>{const p=n&&rt.find(p=>!p.home&&p.name==n);if(!p||p.name==vor?.name)return;if(vor){const i=rt.indexOf(vor),j=rt.indexOf(p),L=i>=0&&j>i?rt.slice(i,j+1):[vor,p];s.push({rt:L,leg:1,len:(L.length-1)*2900+500})}vor=p};
  for(const d of days(t)){const A=t.acts.filter(x=>x.done&&x.day==d).sort((x,y)=>(x.time||'99')<(y.time||'99')?-1:1);for(const a of A){ort(a.ort||placeOn(t,d)?.name);(a.photos.length?a.photos:[null]).forEach((p,i)=>s.push({d,p,k:a.kind,h:a.title,n:i?'':a.note,r:i?0:a.rating}))}if(t.diary[d]?.trim()){if(!A.length)ort(placeOn(t,d)?.name);s.push({d,q:t.diary[d]})}}t.photos.forEach(p=>s.push({p,h:''}));s.push({e:1});if(!t.rbs&&!t.demo){t.rbs=1;save(t)}playS(t.id,s);sy.full=1}
-function playS(tid,s){sy={t:tid,s,i:0,el:0};const dlg=$('#st');dlg.className='story';dlg.innerHTML=`<div class="sb">${s.map(()=>'<i><b></b></i>').join('')}</div><button class="ib sx" data-a="syx" aria-label="Rückblick schließen">${ic('x')}</button><div id="ss"></div><button class="sl" data-a="syp" data-n="-1" aria-label="Zurück"></button><button class="sr" data-a="syp" data-n="1" aria-label="Weiter"></button>`;dlg.open||dlg.showModal();syDraw();syTick()}
+function playS(tid,s){sy={t:tid,s,i:0,el:0};const dlg=$('#st');dlg.className='story';dlg.innerHTML=`<div class="sb">${s.map(()=>'<i><b></b></i>').join('')}</div><button class="ib sx" data-a="syx" aria-label="Rückblick schließen">${ic('x')}</button><div id="ss"></div><button class="sl" data-a="syp" data-n="-1" aria-label="Vorheriges Bild"></button><button class="sr" data-a="syp" data-n="1" aria-label="Weiter"></button>`;dlg.open||dlg.showModal();syDraw();syTick()}
 function syDraw(){const x=sy.s[sy.i],t=S.trips[x.x||sy.t],dn=t.acts.filter(a=>a.done),w=x.d&&t.wx[x.d];
  if(x.rt){$('#ss').innerHTML=`<canvas class="rtc" role="img" aria-label="${x.leg?'Flug':'Reiseroute'}: ${esc(x.rt.map(p=>p.name).join(', '))}"></canvas>`;x.rt.forEach(p=>flagI(p.cc).then(i=>{if(i)FGI[p.cc]=i}).catch(()=>{}));const q=sy;requestAnimationFrame(()=>{if(sy==q&&$('.rtc'))routeDraw($('.rtc'),t,x.rt,still?1:0,x.leg)})}else $('#ss').innerHTML=x.y?`<div class="sbg kb">${pic(t)}</div><div class="se"><h1>Dein Jahr</h1><b class="yy">${x.y}</b></div>`:x.ye?(q=>`<div class="sbg">${pic(t)}</div><div class="se"><h1>${x.ye}</h1><p><b>${q.c.length}</b> ${q.c.length==1?'Land':'Länder'}</p><p><b>${q.d}</b> Reisetage</p><p><b>${q.m}</b> ${q.m==1?'Moment':'Momente'}</p><p><b>${q.f}</b> ${q.f==1?'Foto':'Fotos'}</p><div class="row wrap flr">${q.c.slice(0,12).map(c=>fl(c)).join('')}</div></div>`)(yStat(x.ye)):x.c?`<div class="sbg">${pic(t)}</div><div class="sc1"><div ${cover(t)}</div></div>`:x.e?`<div class="sbg">${art(t.cover.scene,t.cover.pal)}</div><div class="se"><h1>${esc(t.title)}</h1><p><b>${diff(t.start,t.end)+1}</b> Tage</p><p><b>${dn.length}</b> ${dn.length==1?'Moment':'Momente'}</p><p><b>${photos(t).length}</b> ${photos(t).length==1?'Foto':'Fotos'}</p><div class="row wrap" style="justify-content:center">${[...new Set(t.places.map(p=>p.cc))].filter(cname).slice(0,3).map(c=>`<span class="ms">${stamp(c)}</span>`).join('')}</div>${sy.full&&(photos(t).length||routeOf(t).length>1)?`<button class="btn g vbt" data-a="vid" data-id="${t.id}">${ic('play')}Als Video speichern</button>`:''}</div>`:x.q?`<div class="sbg">${art(t.cover.scene,t.cover.pal)}</div><div class="sq hand"><span>${fd(x.d,{weekday:'long',day:'numeric',month:'long'})}</span>${esc(x.q.slice(0,420))}</div>`:(x.p?`<div class="sbg sblur">${bigImg(x.p)}</div><div class="sfo">${bigImg(x.p,x.h)}</div>`:`<div class="sbg kb">${art(x.k,t.cover.pal)}</div>`)+`<div class="stx">${x.d?`<p>${fd(x.d,{weekday:'long',day:'numeric',month:'long'})}${w?', '+Math.round(w.max)+'°':''}</p>`:''}<h1>${esc(x.h)}</h1>${x.n?`<p class="hand">${esc(x.n)}</p>`:''}${x.r?`<div class="st row">${ic('star').repeat(x.r)}</div>`:''}</div>`;$('#st').querySelectorAll('.sb b').forEach((b,i)=>b.style.width=i<sy.i?'100%':'0');const ss=$('#ss');ss.classList.remove('svr','svl');void ss.offsetWidth;if(sy.dir&&!still)ss.classList.add(sy.dir>0?'svr':'svl');sy.dir=0;const fi=ss.querySelector('.sfo img');if(fi&&!still){const q=sy;setTimeout(()=>{if(sy==q&&fi.isConnected)fi.classList.add('zm')},650)}}
 let syT=0,syL=0,hold=false;function syTick(){cancelAnimationFrame(syT);syL=performance.now();const f=n=>{if(!sy||!$('#st').open)return;const dt=Math.min(100,n-syL);syL=n;if(!hold&&!still&&!document.hidden){sy.el+=dt;const len=sy.s[sy.i].len||(sy.s[sy.i].q||sy.s[sy.i].n?6500:4500);if(sy.s[sy.i].rt&&$('.rtc'))routeDraw($('.rtc'),S.trips[sy.t],sy.s[sy.i].rt,Math.min(1,sy.el/len),sy.s[sy.i].leg);const b=$('#st').querySelectorAll('.sb b')[sy.i];if(b)b.style.width=Math.min(100,sy.el/len*100)+'%';if(sy.el>len){if(sy.i<sy.s.length-1){sy.i++;sy.el=0;sy.dir=1;syDraw()}else hold=true}}syT=requestAnimationFrame(f)};hold=false;syT=requestAnimationFrame(f)}
@@ -1463,7 +1463,7 @@ const trB=()=>$('.trw .trb');
 // Teilen: mehrere Bilder auf einmal
 async function trTeilen(L,titel,k){zaehle('export');const fs=L.map(x=>new File([x.b],x.n,{type:x.b.type}));try{if(navigator.canShare?.({files:fs})){await navigator.share({files:fs,title:titel,text:rgText(k)});return}}catch(e){if(e.name=='AbortError')return}
  if(window.claude?.use||fs.length==1){for(const x of L)await give(x.b,x.n,k);return}for(const[i,x]of L.entries()){setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(x.b);a.download=x.n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)},i*350)}toast(L.length+' Bilder gespeichert')}
-function trVorschau(L,titel,tipp,back,k){const o=trAuf('trv',`<h2>${esc(titel)}</h2><p class="sm">${tipp}</p><div class="trvs">${L.map(x=>{const u=URL.createObjectURL(x.b);return`<img src="${u}" data-u="${u}" alt="">`}).join('')}</div><div class="row" style="gap:10px;width:100%"><button class="btn s grow" data-a="trzur">Zurück</button><button class="btn g grow" data-a="trteil">${ic('share')}${L.length>1?`Alle ${L.length} teilen`:'Teilen'}</button></div>`);TRV={L,titel,back,k}}
+function trVorschau(L,titel,tipp,back,k){const o=trAuf('trv',`<h2>${esc(titel)}</h2><p class="sm">${tipp}</p><div class="trvs">${L.map(x=>{const u=URL.createObjectURL(x.b);return`<img src="${u}" data-u="${u}" alt="">`}).join('')}</div><div class="row" style="gap:10px;width:100%"><button class="btn s grow" data-a="trzur">Andere Vorlage</button><button class="btn g grow" data-a="trteil">${ic('share')}${L.length>1?`Alle ${L.length} teilen`:'Teilen'}</button></div>`);TRV={L,titel,back,k}}
 let TRV=null;
 const trPng=c=>new Promise(r=>c.toBlob(r,'image/png'));
 const trF=(g,w,px,c,f='Figtree, system-ui, sans-serif')=>{g.font=`${w} ${px}px ${f}`;g.fillStyle=c};
@@ -2319,7 +2319,7 @@ function pzKarte(t,i){const ph=pzPh(t),R=pzRoute(t);
  return`<article class="pzc" data-id="${t.id}">${pzTop(t,'BORDKARTE',''+APPNAME.toUpperCase()+'',R)}<div class="pzf3">${pzFd(pzAnr(t)?.type=='flug'||!pzAnr(t)?'ABFLUG':'ABFAHRT',fd(t.start,{day:'numeric',month:'short'}))}${pzFd('DAUER',pzDur(t))}${pzAvF(t)}</div>${pzPerf}<div class="pzlo"><div><small>Noch</small>${(c=>Array.isArray(c)?`<b class="pzcd">${c[0]}</b><small class="pzcs">${c[1]}</small>`:`<b class="pzcd">${c}</b>`)(pzCd(t,ph))}</div><div class="pzpr"><small>${ok} von ${A.length} erledigt</small>${pzBar(ok/A.length*100)}</div></div></article>`}
 function pzStempel(t){const p=t.places.find(p=>!p.x)||t.places[0],land=(cname(p?.cc)||t.title).toUpperCase(),y=t.end.slice(0,4),k='rg-stp-'+t.id,neu=!still&&!localStorage[k];try{localStorage[k]=1}catch(e){}const fs=Math.min(17,150/Math.max(5,land.length));
  const ring=`ANGEKOMMEN · ${APPNAME.toUpperCase()} · ${(p?.name||'').toUpperCase().slice(0,18)} · `;return`<svg class="pzst ${neu?'neu':''}" viewBox="0 0 120 120" role="img" aria-label="Stempel: angekommen, ${esc(land)} ${y}"><defs><path id="pzs${esc(t.id)}" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="60" cy="60" r="35" fill="none" stroke="currentColor" stroke-width="1.6"/><text font-size="8.6" font-weight="800" letter-spacing="1.6" fill="currentColor"><textPath href="#pzs${esc(t.id)}" textLength="276">${esc(ring)}</textPath></text><text x="60" y="62" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="900" font-size="${fs.toFixed(1)}" fill="currentColor">${esc(land.slice(0,14))}</text><text x="60" y="78" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1.5" fill="currentColor">${y}</text></svg>`}
-function pzKopf(t,ph){const m=`<button class="pzrb" data-a="menu" aria-label="Menü">${pzi('more',22,3)}</button>`,h=(e,x)=>`<header class="pzh">${'<div>'+(e?`<div class="pzeb">${e}</div>`:'')+`<h1>${x}</h1></div>`}${m}</header>`;
+function pzKopf(t,ph){const m=`${ebAv('pzrb')}`,h=(e,x)=>`<header class="pzh">${'<div>'+(e?`<div class="pzeb">${e}</div>`:'')+`<h1>${x}</h1></div>`}${m}</header>`;
  if(!t)return h('','Wohin als Nächstes?');if(ph==4)return h('HEUTE · '+(pzAnr(t)&&pzAnr(t).type!='flug'?'ABFAHRT':'ABFLUG'),'Gute Reise!');if(ph==5)return h(esc(t.title),'Unterwegs');if(ph==6)return h(esc(t.title),'Willkommen zurück');return h('',esc(t.title))}
 function pzUnten(t,ph){if(!t){const w=(S.world.wish||[]).filter(c=>cname(c)).slice(0,3);return`<button class="pzgold" data-a="new">${pzi('plus',20,2.2)}Reise anlegen</button>${w.length?`<div class="pzsl">AUS DEINEN WÜNSCHEN</div><div class="pzws">${w.map(c=>`<button data-a="new" aria-label="Reise nach ${esc(cname(c))} anlegen"><b>${esc(c)}</b><span>${esc(cname(c))}</span></button>`).join('')}</div>`:''}${rbCard()}<div class="pzlinks"><button class="pztx" data-a="alle">${pzi('img',17)}Urlaubsfotos importieren</button>${trips().length?'':`<button class="pztx" data-a="demo">${pzi('spark',17)}Beispielreisen ansehen</button>`}</div>`}
  if(ph==4){const f=pzFl(t);if(f)return tkHinweis(t,4)+tkAssist(t,f);
@@ -2598,7 +2598,7 @@ const tkTitel=x=>x.type=='flug'?[x.nr,x.from&&x.to?x.from+' → '+x.to:''].filte
 const TKICO={doc:'M7 3h7l4 4v14H7zM14 3v4h4',pdf:'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13h5M9.5 16.5h5',ok:'M5 12.5l4.5 4.5L19 7.5',sun:'M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',up:'M12 4v10M8 10.5l4 4 4-4M5 19h14',open:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',warn:'M12 4 21 20H3zM12 10v4M12 17h.01'};Object.assign(PZI,TKICO);
 // ---------- Reiter „Tickets“: das Ticket-Fach ----------
 function pzTk(){const t=pzReise();if(!TKH)tkKeys().then(()=>{if(PT=='tk'&&page==0&&!$('#dl').open)pzMal()});
- if(!t)return`<header class="pzh"><div><h1>Ticket-Fach</h1></div><button class="pzrb" data-a="menu" aria-label="Menü">${pzi('more',22,3)}</button></header><div class="pzun"><p class="pzleer gr">Leg zuerst eine Reise an. Dann liegen hier Flug, Unterkunft und Tickets – auch ohne Internet.</p><button class="pzgold" data-a="new">${pzi('plus',20,2.2)}Reise anlegen</button></div>`;
+ if(!t)return`<header class="pzh"><div><h1>Ticket-Fach</h1></div>${ebAv('pzrb')}</header><div class="pzun"><p class="pzleer gr">Leg zuerst eine Reise an. Dann liegen hier Flug, Unterkunft und Tickets – auch ohne Internet.</p><button class="pzgold" data-a="new">${pzi('plus',20,2.2)}Reise anlegen</button></div>`;
  sel=t.id;const B=[...books(t)].sort((a,b)=>(a.day+(a.time||'99'))<(b.day+(b.time||'99'))?-1:1),F=B.filter(tkFlugBk),H=B.filter(b=>b.type=='hotel'),O=B.filter(b=>!tkFlugBk(b)&&b.type!='hotel'),Dk=tkDocs(t),n=B.length+Dk.length,lok=[...B,...Dk].filter(x=>tkHat(x.doc)).length;
  if(F.some(b=>b.code))tkVorlad();
  const sec=(h,L)=>L.length?`<div class="pzsl">${h}</div>${L.join('')}`:'';
@@ -2783,7 +2783,7 @@ function fwInfo(fs){const T={},E={},K=fs.map(f=>f.size||0).sort((a,b)=>a-b),jetz
  return{n:fs.length,typen:T,endungen:E,kb:fs.length?{min:Math.round(K[0]/1024),mitte:Math.round(K[K.length>>1]/1024),max:Math.round(K.at(-1)/1024)}:null,mb:Math.round(K.reduce((a,b)=>a+b,0)/1048576*10)/10,leer:fs.filter(f=>!f.size).length,neuZeit:fs.filter(f=>f.lastModified&&Math.abs(jetzt-f.lastModified)<9e5).length,temp:fs.filter(f=>/^tempImage/i.test(f.name||'')).length}}
 // Was als Foto gilt: Bildtyp, Bild-Endung oder (iOS liefert manchmal keinen Typ) kein Typ und keine fremde Endung
 const fwFoto=f=>/^image\//.test(f.type||'')||/\.(jpe?g|png|webp|heic|heif|gif|avif|tiff?)$/i.test(f.name||'')||!f.type&&!/\.(mov|mp4|m4v|3gp|avi|webm|pdf|txt|zip|docx?|pkpass)$/i.test(f.name||'');
-const fwZweck=r=>r=='check'?'Foto-Check':r?.imp?(r.alle?'Alle Urlaubsfotos':r.day?'Fotos zu einem Tag':r.trip?'Fotos zu einer Reise':'Fotos importieren'):r=='moment'?'Moment':r=='cover'?'Cover':r=='trip'?'Album einer Reise':r?'Fotos zu einer Aktivität':'unbekannt';
+const fwZweck=r=>r?.si15?'Smart-Import':r=='check'?'Foto-Check':r?.imp?(r.alle?'Alle Urlaubsfotos':r.day?'Fotos zu einem Tag':r.trip?'Fotos zu einer Reise':'Fotos importieren'):r=='moment'?'Moment':r=='cover'?'Cover':r=='trip'?'Album einer Reise':r?'Fotos zu einer Aktivität':'unbekannt';
 function fwInp(){if(FW.inp)return FW.inp;const i=document.createElement('input');i.type='file';i.id='fi';i.accept=FW_ACCEPT;i.multiple=true;i.className='vh';i.tabIndex=-1;i.setAttribute('aria-hidden','true');i.setAttribute('aria-label','Fotos auswählen');
  const an=e=>fwDa(e.type);i.addEventListener('change',an);i.addEventListener('input',an);
  i.addEventListener('cancel',e=>{e.stopPropagation();if(!FW.offen)return;fwLog({st:'abgebrochen'});fwEnde();fwWarte(0)});
@@ -3394,7 +3394,7 @@ async function kpMelden(iid,blockWer){const s=KP.st,z=kpLS('ziel')||{},t=S.trips
 // ---- Übersicht (Menü): eigene Kapseln + Einladungen ----
 async function kpUebersicht(){if(!kpAn())return;if(!KO)return kpKonto();let L;try{L=await kpListe()}catch(e){return kpFang(e)}
  kpOv(`${kpKopf()}<div class="kp-top"><div class="kp-eb">Zeitkapseln</div><h1 class="kp-h1">Eure Kapseln</h1></div>
- ${L.length?`<div class="kp-liste">${L.map(k=>{const r=kpRest(k.oeffnet_am);return`<div class="kp-karte kp-zl"><span class="kp-mini">${kpSvg({w:64,glow:0,id:'l'+k.id.slice(0,6),zustand:k.offen?'bruch':'zu'})}</span><div class="kp-t"><b>${esc(k.titel)}</b><small>${k.status=='eingeladen'?tv('{0} lädt dich ein',[vorN(k.owner_name)]):k.offen?tr('Offen'):tr(`öffnet in ${r.z} ${r.e}`)}${k.status=='dabei'?' · '+tr(`${k.gesamt} ${k.gesamt==1?'Erinnerung':'Erinnerungen'}`):''}</small></div>${k.status=='eingeladen'?`<div class="kp-zk"><button type="button" class="btn g" data-a="kpja" data-v="${esc(k.id)}">Mitmachen</button><button type="button" class="btn s" data-a="kpnein" data-v="${esc(k.id)}">Nein danke</button></div>`:`<button type="button" class="kp-rb" data-a="kpauf" data-v="${esc(k.id)}" aria-label="Öffnen">${ic('vor')}</button>`}</div>`}).join('')}</div>`:`<div class="kp-k kp-dim">${kpSvg({w:200,glow:.3,id:'ue'})}</div><div class="kp-leer"><p>Noch keine Zeitkapsel. Leg eine in einer Reise an: Erinnerungen → Zeitkapsel.</p></div>`}`,'kp-zl0')}
+ ${L.length?`<div class="kp-liste">${L.map(k=>{const r=kpRest(k.oeffnet_am);return`<div class="kp-karte kp-zl"><span class="kp-mini">${kpSvg({w:64,glow:0,id:'l'+k.id.slice(0,6),zustand:k.offen?'bruch':'zu'})}</span><div class="kp-t"><b>${esc(k.titel)}</b><small>${k.status=='eingeladen'?tv('{0} lädt dich ein',[vorN(k.owner_name)]):k.offen?tr('Offen'):tr(`öffnet in ${r.z} ${r.e}`)}${k.status=='dabei'?' · '+tr(`${k.gesamt} ${k.gesamt==1?'Erinnerung':'Erinnerungen'}`):''}</small></div>${k.status=='eingeladen'?`<div class="kp-zk"><button type="button" class="btn g" data-a="kpja" data-v="${esc(k.id)}">Mitmachen</button><button type="button" class="btn s" data-a="kpnein" data-v="${esc(k.id)}">Nein danke</button></div>`:`<button type="button" class="kp-rb" data-a="kpauf" data-v="${esc(k.id)}" aria-label="Öffnen">${ic('vor')}</button>`}</div>`}).join('')}</div>`:(typeof kl17Leer=='function'?kl17Leer({konto:true,ort:'menue'}):`<div class="kp-k kp-dim">${kpSvg({w:200,glow:.3,id:'ue'})}</div><div class="kp-leer"><p>Noch keine Zeitkapsel. Leg eine in einer Reise an: Erinnerungen → Zeitkapsel.</p></div>`)}`,'kp-zl0')}
 async function kpJa(k,b){b.disabled=true;try{const r=await kpRpc('kapsel_beitreten',{k});if(!r.ok){toast(kpText(r.grund));b.disabled=false;return}kpZeig(r.id)}catch(e){b.disabled=false;kpFang(e)}}
 async function kpNein(k,b){if(!confirm(tr('Einladung ablehnen?')))return;b.disabled=true;try{await kpRpc('kapsel_austreten',{k});kpUebersicht()}catch(e){b.disabled=false;kpFang(e)}}
 // ---- Einladungslink ?kc=CODE und Push ?kapsel=<id> ----
@@ -3658,7 +3658,7 @@ function psMomBand(t){if(typeof momJetzt!='function')return'';const m=momJetzt()
 // C: Fallblatt-Ziel → Reiseplan (Blätter klappen), Fluginfo → Tickets. Rückweg spiegelt den Übergang. Reduzierte Bewegung = Überblenden.
 let PSWA='blend';
 const PSWEG={a:[['.im','rp','zoom'],['.pa','tk','hoch']],b:[['.bz','rp','zoom'],['.bp','tk','hoch']],c:[['.ps-big','rp','klapp',1],['.lo','rp','klapp'],['.inf','tk','hoch']]};
-const psKopf=()=>{const m=`<button type="button" class="pzmenu" data-a="menu" aria-label="Menü">${pzi('more',20,3)}</button>`;
+const psKopf=()=>{const m=`${ebAv('pzmenu')}`;
  if(PT=='bk')return`<div class="pzkf pzkf0">${m}</div>`;
  if(PT=='rp'&&RPT)return'';                                   // Unterseiten haben ihren eigenen Zurück-Knopf (zur Übersicht)
  return`<div class="pzkf"><button type="button" class="pzrb pzzur" data-a="pszur" aria-label="Zurück zum Start">${pzi('back',22,2.2)}</button><span class="pzkt">${PT=='tk'?tr('Tickets'):tr('Reiseplan')}</span>${m}</div>`};
@@ -3738,7 +3738,7 @@ const erAlben=()=>gone().filter(t=>erFotos(t).length||t.end<now()).sort((a,b)=>a
 function erP2(){ERL&&erLiveAus();const A=erAlben(),gs=erLS('rg-er-gesehen')||{},tf=typeof tagFotos=='function'?tagFotos():[];
  const kreise=A.filter(t=>erFotos(t).length).slice(0,8);
  const jahre=[...new Set(A.map(t=>t.start.slice(0,4)))];
- $('#p2').innerHTML=`<div class="er8"><div class="erk"><h1>${tr('Erinnerungen')}</h1><button class="erib" data-a="fpick" data-any="1" aria-label="${esc(tr('Fotos hinzufügen'))}">${eri('plus')}</button></div>
+ $('#p2').innerHTML=`<div class="er8"><div class="erk"><h1>${tr('Erinnerungen')}</h1><button class="erib" data-a="fpick" data-any="1" aria-label="${esc(tr('Fotos hinzufügen'))}">${eri('plus')}</button>${ebAv('erav')}</div>
  ${tf.length||kreise.length||years()[0]?`<div class="erst" role="list">${tf.length?`<button class="erso dt" data-a="tagplay" role="listitem"><span class="er8-r"><span>${eri('play')}</span></span>${tr('Dein Tag')}</button>`:''}${years()[0]?`<button class="erso dj${erDjNeu(years()[0])?' neu':''}" data-a="wrap" data-v="${years()[0]}" role="listitem"><span class="er8-r"><span>${eri('star')}</span></span>${erDjNeu(years()[0])?`<i class="er8-neu">${tr('neu')}</i>`:''}${tr('Dein Jahr')}</button><button class="erso dj" data-a="year" data-v="${years()[0]}" role="listitem"><span class="er8-r"><span>${eri('play')}</span></span>${tr('Rückblick')}</button>`:''}${kreise.map(t=>{const n=erFotos(t).length,se=gs[t.id]>=n;return`<button class="erso ${se?'seen':''}" data-a="erstory" data-id="${t.id}" role="listitem"><span class="er8-r"><span>${erBild(erTitel(t))}</span></span>${esc(placeOn(t,t.end)?.name||t.title)}</button>`}).join('')}</div>`:''}
  <div id="erfd">${erFuerDichH()}</div>
  ${A.length?jahre.map((y,i)=>{const L=A.filter(t=>t.start.startsWith(y));return`<div class="ersec"><b>${i?y:tr('Deine Alben')}</b><span>${i?'':y+' · '}${tv(L.length==1?'{0} Album':'{0} Alben',[L.length])}</span></div><div class="eralb">${L.map(t=>{const n=erFotos(t).length,d=diff(t.start,t.end)+1;return`<button class="eral" data-a="erauf" data-id="${t.id}">${erCov(t,{live:1})}<span class="cap8">${esc(t.title)}<span>${tv(d==1?'{0} Tag':'{0} Tage',[d])} · ${tv(n==1?'{0} Foto':'{0} Fotos',[n])}</span></span></button>`}).join('')}</div>`}).join('')
@@ -3796,7 +3796,7 @@ function erMag(t,warte){erWeg();const F=erFotos(t),tp=erTitel(t),K=erKapitel(t),
  h+=erKapVid(t);
  h+=`<div class="ermehr"><button data-a="memo" data-id="${t.id}">${tr('Tage & Tagebuch')}</button><button data-a="hmom" data-id="${t.id}">${tr('Moment festhalten')}</button><button data-a="fpick" data-t="${t.id}">${tr('Fotos hinzufügen')}</button></div><div style="height:110px"></div>`;
  o.innerHTML=`<div class="ersc">${h}</div>${n?`<div class="dock"><small>${tr('Teilen als')}</small><button class="er8-o er8-g" data-a="erteilen" data-v="story" data-id="${t.id}">${eri('story')}${tr('Story')}</button><button class="er8-o" data-a="erteilen" data-v="dump" data-id="${t.id}">${eri('grid')}${tr('Foto-Dump')}</button><button class="er8-o" data-a="erteilen" data-v="video" data-id="${t.id}">${eri('film')}${tr('Video')}</button></div>`:''}`;
- document.body.append(o);erVidLaden(o);if(!warte&&!erRuhig())o.animate([{opacity:0},{opacity:1}],{duration:200});if(!history.state?.er8)history.pushState?.({er8:1},'');}
+ document.body.append(o);erVidLaden(o);if(!warte&&!erRuhig())o.animate([{opacity:0},{opacity:1}],{duration:200});}
 function erZu(){erWeg();erStoryZu();erVollZu()}
 function erWeg(){const o=$('#er8');if(!o)return;o.__io?.disconnect();o.querySelectorAll('video').forEach(v=>v.pause());(o.__vu||[]).forEach(u=>URL.revokeObjectURL(u));o.remove()}
 // W3: Zitat aus Tagebuch oder Moment (Notiz, Titel, Sterne)
@@ -3845,7 +3845,7 @@ function erSammlung(k){const s=erSamm().find(x=>x.k==k);if(!s)return;$('#er8')?.
 // Hinweise (Sicherung/Konto) erst ganz unten, als schlanke Zeile
 function erHinweise(){try{if(typeof bakDue!='function'||!bakDue())return'';const k=typeof kontoAn=='function'&&kontoAn()&&!KO;return`<button class="erhw" data-a="${k?'konto':'safe'}">${eri('share')}<span><b>${tr(k?'Erinnerungen online sichern':'Erinnerungen sichern')}</b>${tr(k?'Mit einem Konto sind deine Fotos sicher, auch wenn das Handy weg ist':'Speichere eine Sicherung deiner Reisen und Fotos')}</span></button>`}catch(e){return''}}
 // ---------- Teilen: vorhandene Exporte ----------
-function erTeilen(v,t){if(!t)return;cur=t.id;if(v=='story'){erStoryZu();A.share();$('#dl').classList.add('erdk')}else if(v=='dump'){erStoryZu();typeof tfdS=='function'?tfdS(t.id):A.trends?.()}else if(v=='video'){typeof vidMake=='function'&&vidMake(t)}}
+function erTeilen(v,t){if(!t)return;cur=t.id;if(v=='story'){erStoryZu();A.share();$('#dl').classList.add('erdk')}else if(v=='dump'){erStoryZu();typeof tfdS=='function'?tfdS(t.id):A.trends?.()}else if(v=='video'){typeof ry14Wahl=='function'?ry14Wahl(t.id,()=>vidMake(t)):typeof vidMake=='function'&&vidMake(t)}}
 // ---------- Aktionen ----------
 const erAkt=()=>({
  erauf:(d,b)=>erAuf(d.id,b),erzu:()=>erZu(),erstory:d=>erStory(S.trips[d.id]),erstoryzu:()=>erStoryZu(),ersamm:d=>erSammlung(d.k),
@@ -3865,7 +3865,7 @@ const erAkt=()=>({
  back:()=>{const o=$('#ov'),m=o.classList.contains('er8ob'),id=cur;o.classList.remove('er8ob');closeOv();if(m&&S.trips[id]){if(!$('#er8'))erMag(S.trips[id]);cur=id}}});
 // nach Änderungen: offene Ansichten neu zeichnen (Magazin bleibt an seiner Stelle)
 function erNeu(t){if($('#p2 .er8'))erP2();const m=$('#er8 .ersc');if(m&&cur==t.id&&!$('#er8 .erkh')){const y=m.scrollTop;erMag(t);$('#er8 .ersc').scrollTop=y}}
-window.addEventListener('popstate',()=>{if($('#er8')||ERS||ERV)erZu()});
+
 
 if(navigator.webdriver)window.__fq={F:()=>FQ11,an:()=>FQ11_AN,hat:()=>fq11HatNamen(),L:()=>fq11Laden(),Z:()=>fq11Zahl(),neu:()=>frNeu()};
 if(navigator.webdriver)window.__fd={D:()=>FD10,FA:()=>FD10A,akt:(n,d)=>A[n]?.(d||{},document.body),an:()=>FEED_AN};
@@ -3927,7 +3927,7 @@ function fd10Fotos(){const L=[];for(const t of gone())for(const p of photos(t))L
 const fd10Reise=()=>{const L=gone().filter(t=>photos(t).length).sort((a,b)=>a.start<b.start?1:-1);return(typeof runs=='function'&&runs())||L[0]||null};
 // ---------- Seite #p3 ----------
 function fd10P3(){const tab=FD10.tab||fd10LS('tab')||'freunde';FD10.tab=tab;const T=[['freunde','Freunde'],['kapseln','Kapseln'],['vorlagen','Vorlagen']];
- $('#p3').innerHTML=`<div class="fd10"><div class="fd10-k"><h1>${tr('Posten')}</h1><span>${fd10Feed()&&ge13An()?`<button class="fd10-rb" data-a="ge13liste" aria-label="${esc(tr('Rangliste'))}">🏆</button>`:''}${fd10Feed()?`<button class="fd10-rb" data-a="fd10such" aria-label="${esc(tr('Freunde suchen'))}">${fd10i('search')}</button>`:''}<button class="fd10-rb fd10-g" data-a="fd10neu" aria-label="${esc(tr('Neue Story'))}">${fd10i('plus')}</button></span></div>
+ $('#p3').innerHTML=`<div class="fd10"><div class="fd10-k"><h1>${tr('Posten')}</h1><span>${fd10Feed()&&ge13An()?`<button class="fd10-rb" data-a="ge13liste" aria-label="${esc(tr('Rangliste'))}">🏆</button>`:''}${fd10Feed()?`<button class="fd10-rb" data-a="fd10such" aria-label="${esc(tr('Freunde suchen'))}">${fd10i('search')}</button>`:''}${ebAv('fd10av')}</span></div>
  <div class="fd10-seg" role="tablist">${T.map(([k,n])=>`<button role="tab" aria-selected="${k==tab}" data-a="fd10tab" data-v="${k}">${tr(n)}</button>`).join('')}</div><div id="fd10b" class="fd10-b">${tab=='kapseln'?fd10Kapseln():tab=='vorlagen'?fd10Vorlagen():fd10Freunde()}</div></div>`;
  fd10Nach()}
 function fd10Nach(){const b=$('#fd10b');if(!b)return;if(FD10.tab=='freunde'&&fd10Feed()&&!FD10.daten&&!FD10.lad){FD10.lad=1;FD10.fehl=null;FD10A.liste().then(d=>{FD10.daten=d;FD10.lad=0;if(FD10.tab=='freunde'&&$('#fd10b'))$('#fd10b').innerHTML=fd10Freunde();fd10Flap();fd10Ziel()}).catch(()=>{FD10.lad=0;FD10.fehl=navigator.onLine===false?'offline':'fehler';if(FD10.tab=='freunde'&&$('#fd10b'))$('#fd10b').innerHTML=fd10Freunde()})}
@@ -3982,8 +3982,8 @@ function fd10Uhr(oe){const ms=Math.max(0,Date.parse(oe)-Date.now()),d=Math.floor
 function fd10Uhren(){clearInterval(FD10.uhr);if(!document.querySelector('#p3 .fd10-uhr'))return;FD10.uhr=setInterval(()=>{for(const u of document.querySelectorAll('#p3 .fd10-uhr'))u.outerHTML=fd10Uhr(u.dataset.oe);if(!document.querySelector('#p3 .fd10-uhr'))clearInterval(FD10.uhr)},6e4)}
 const fd10Siegel=(c='')=>`<span class="fd10-sg ${c}"><img src="zeichen.svg" alt=""></span>`;
 function fd10Kapseln(){if(typeof kpAn!='function'||!kpAn())return`<div class="fd10-bald"><div class="fd10-kh fd10-kz">${fd10Siegel()}</div><h2>${tr('Zeitkapseln kommen bald')}</h2><p>${tr('Fotos gemeinsam einwerfen, niemand sieht vorher etwas. Geöffnet wird einen Monat nach der Reise, für alle gleichzeitig.')}</p></div>`;
- if(!KO)return`<div class="fd10-bald"><div class="fd10-kh fd10-kz">${fd10Siegel()}</div><h2>${tr('Eure Zeitkapseln')}</h2><p>${tr('Fotos gemeinsam einwerfen, niemand sieht vorher etwas. Geöffnet wird einen Monat nach der Reise, für alle gleichzeitig.')}</p><button class="fd10-pill fd10-gp" data-a="konto">${tr('Kostenloses Konto anlegen')}</button></div>`;
- const L=FD10.kpL;if(!L)return`<div class="fd10-lade" aria-busy="true"><i></i><i></i><i></i></div>`;
+ if(!KO)return typeof kl17Leer=='function'?kl17Leer({konto:false}):`<div class="fd10-bald"><div class="fd10-kh fd10-kz">${fd10Siegel()}</div><h2>${tr('Eure Zeitkapseln')}</h2><p>${tr('Fotos gemeinsam einwerfen, niemand sieht vorher etwas. Geöffnet wird einen Monat nach der Reise, für alle gleichzeitig.')}</p><button class="fd10-pill fd10-gp" data-a="konto">${tr('Kostenloses Konto anlegen')}</button></div>`;
+ const L=FD10.kpL;if(!L)return`<div class="fd10-lade" aria-busy="true"><i></i><i></i><i></i></div>`;if(!L.length&&typeof kl17Leer=='function')return kl17Leer({konto:true});
  const zu=L.filter(k=>k.status!='eingeladen'&&!k.offen).sort((a,b)=>a.oeffnet_am<b.oeffnet_am?-1:1),ein=L.filter(k=>k.status=='eingeladen'),auf=L.filter(k=>k.offen&&k.status!='eingeladen'),H=zu.find(k=>Date.parse(k.oeffnet_am)-Date.now()<45*864e5&&k.meine)||zu[0],R=zu.filter(k=>k!=H);
  const mini=(k,l,knopf)=>`<div class="fd10-kk"><span class="fd10-lbl">${l}</span><b>${esc(k.titel)}</b><small>${k.status=='eingeladen'?tv('von {0}',[esc(k.owner_name||'')]):tv('noch {0} {1}',[fd10Rest(k.oeffnet_am).z,tr(fd10Rest(k.oeffnet_am).e)])}</small>${knopf}</div>`;
  return`${H?`<button class="fd10-kh" data-a="kpauf" data-v="${esc(H.id)}">${fd10Siegel('gr')}<span class="fd10-lbl">${tr('Versiegelt · öffnet')} ${esc(fd(String(H.oeffnet_am).slice(0,10),{day:'numeric',month:'short'}).toLocaleUpperCase(LOC))}</span><b>${esc(H.titel)}</b>${fd10Uhr(H.oeffnet_am)}<small>${tv(H.gesamt==1?'{0} Ding drin':'{0} Dinge drin',[H.gesamt||0])} · ${tv(H.mitglieder==1?'{0} dabei':'{0} dabei',[H.mitglieder||1])}</small></button>`:''}
@@ -4043,7 +4043,7 @@ function fd10StH(s){const c=['h','d','g'][(s.f||0)%3];if(s.k=='bogen')return`<sp
  if(s.k=='text')return`<span class="fd10-st fd10-s-txt ${c}">${esc(s.v)}</span>`;if(s.k=='emoji')return`<span class="fd10-st fd10-s-emo">${esc(s.v)}</span>`;return`<span class="fd10-st fd10-s-marke ${c}">RUTAVIA</span>`}
 function fd10Editor(){const E=FD10.ed,w=E.wahl[0],u=w.p?fd10FotoG(w.p):w.u;
  fd10Voll(`<div class="fd10-eb" id="fd10eb">${w.video?`<video src="${esc(u)}" autoplay muted loop playsinline></video>`:`<img src="${esc(u)}" alt="">`}<div class="fd10-sts">${E.sticker.map((s,i)=>`<div class="fd10-stw ${E.aktiv==i?'on':''}" data-i="${i}" style="left:${s.x*100}%;top:${s.y*100}%;transform:translate(-50%,-50%) rotate(${s.r}deg) scale(${s.s})">${fd10StH(s)}</div>`).join('')}</div><div class="fd10-ko" aria-hidden="true">${fd10i('trash')}</div></div>
- <div class="fd10-ek"><button class="fd10-rb" data-a="fd10zu" aria-label="${esc(tr('Schließen'))}">${fd10i('x')}</button><button class="fd10-pill fd10-gp" data-a="fd10dialog">${tr('Weiter')}</button></div>
+ <div class="fd10-ek"><button class="fd10-rb" data-a="fd10zu" aria-label="${esc(tr('Zurück'))}">${fd10i('back')}</button><button class="fd10-pill fd10-gp" data-a="fd10dialog">${tr('Weiter')}</button></div>
  <div class="fd10-wz"><button class="fd10-rb" data-a="fd10text" aria-label="${esc(tr('Text'))}"><b>Aa</b></button><button class="fd10-rb" data-a="fd10emo" aria-label="${esc(tr('Emoji'))}">${fd10i('smile')}</button><button class="fd10-rb" data-a="fd10stpal" aria-label="${esc(tr('Sticker'))}">${fd10i('star')}</button><button class="fd10-rb" disabled aria-label="${esc(tr('Musik (kommt später)'))}">${fd10i('music')}</button></div>
  <div class="fd10-pal ${E.pal?'auf':''}"><span class="fd10-lbl" style="margin:0 4px 10px">${tr('Rutavia-Sticker')}</span><div class="fd10-pg">${fd10StickerL().map((s,i)=>`<button data-a="fd10stdazu" data-i="${i}">${fd10StH({...s,f:s.k=='marke'?2:s.k=='tag'?2:0})}</button>`).join('')}</div>
  <div class="fd10-sicht"><button class="on" aria-pressed="true">${fd10i('users')}${tr('Nur Freunde')}</button>${S.trips[E.t]?.end>=now()?`<button class="${E.spaeter?'on':''}" data-a="fd10spaet" aria-pressed="${E.spaeter}">${fd10i('hour')}${tr('Erst nach Rückkehr')}</button>`:''}</div></div>`,'fd10-e');
@@ -4520,7 +4520,7 @@ async function vl12Preis(z){if(!VL12_PREIS_AN||typeof SBC=='undefined'||!SBC?.u)
 // Andockpunkt 05 „Wo bin ich?“ (Backend-Kollege, build/s13): Gibt es eine Funktion vl13Karte(), liefert sie das HTML der Karte; sonst Platzhalter.
 function vl12Raster(){setTimeout(vl12Thumbs,30);
  const geo=typeof vl13Karte=='function'?vl13Karte():`<div class="vl12-k vl12-bald" data-vl12-dock="geo" aria-disabled="true"><span class="vl12-kv vl12-geo"><i>?</i></span><span class="vl12-nr">05</span><b>${tr('Wo bin ich?')}</b><small>${tr('Kommt bald')}</small></div>`;
- return`<div class="vl12-sec"><b>${tr('Spiele & Vorlagen')}</b><span>${tr('Neu')}</span></div><div class="vl12-g">${VL12K.map(([k,nr,n,_,f])=>`<button class="vl12-k" data-a="vl12auf" data-k="${k}"><span class="vl12-kv"><canvas data-vl12-pv="${k}" width="180" height="320" aria-hidden="true"></canvas></span><span class="vl12-nr">${nr}</span><b>${tr(n)}</b><small>${tr(f)}</small></button>`).join('').replace('</button><button class="vl12-k" data-a="vl12auf" data-k="route"',`</button>${geo}<button class="vl12-k" data-a="vl12auf" data-k="route"`)}</div>`}
+ return`<div class="vl12-sec"><b>${tr('Spiele & Vorlagen')}</b><span>${tr('Neu')}</span></div><div class="vl12-g">${typeof ry14Karte=='function'?ry14Karte():''}${VL12K.map(([k,nr,n,_,f])=>`<button class="vl12-k" data-a="vl12auf" data-k="${k}"><span class="vl12-kv"><canvas data-vl12-pv="${k}" width="180" height="320" aria-hidden="true"></canvas></span><span class="vl12-nr">${nr}</span><b>${tr(n)}</b><small>${tr(f)}</small></button>`).join('').replace('</button><button class="vl12-k" data-a="vl12auf" data-k="route"',`</button>${geo}<button class="vl12-k" data-a="vl12auf" data-k="route"`)}</div>`}
 async function vl12Thumbs(){const C=[...document.querySelectorAll('canvas[data-vl12-pv]:not([data-ok])')];if(!C.length)return;
  for(const c of C){c.dataset.ok=1;const k=c.dataset.vl12Pv,d=vl12Daten(k);await VL12G.lade(d.urls.slice(0,4),d.cc);const g=c.getContext('2d');g.setTransform(c.width/1080,0,0,c.width/1080,0,0);VL12G.draw(g,k,VL12G.keys(k,d.D).at(-1),d.D,vl12St(k).farbe||0)}}
 
@@ -4532,11 +4532,11 @@ function vl12Auf(k){if(!VL12G.S[k])return;vl12Zu(1);VL12.k=k;VL12.res=null;VL12.
  <div class="vl12-panel" id="vl12p"></div>
  <div class="vl12-dock"><button class="vl12-ak" data-a="vl12spe"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>${tr('Speichern')}</span></button><button class="vl12-ak" data-a="vl12tei"><svg viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M6 12v8h12v-8"/></svg><span>${tr('Teilen')}</span></button><button class="vl12-gp" data-a="vl12feed">${tr('Im Feed posten')}</button></div>`;
  o.addEventListener('input',vl12Ein);o.addEventListener('change',vl12Ein);
- if(!history.state?.vl12)history.pushState({...(history.state||{}),vl12:1},'');addEventListener('popstate',vl12Pop);
+ 
  requestAnimationFrame(()=>o.classList.add('auf'));vl12Panel();vl12Start()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#vl12v')&&!VL12.raf&&!VL12.exp)vl12Start()});
 function vl12Pop(){if($('#vl12v'))vl12Zu(1)}
-function vl12Zu(still){cancelAnimationFrame(VL12.raf);VL12.raf=0;if(VL12.exp)VL12.exp.ab=1;removeEventListener('popstate',vl12Pop);const o=$('#vl12v');if(!o)return;o.remove();VL12.k=null;if(!still&&history.state?.vl12)history.back()}
+function vl12Zu(still){cancelAnimationFrame(VL12.raf);VL12.raf=0;if(VL12.exp)VL12.exp.ab=1;const o=$('#vl12v');if(!o)return;o.remove();VL12.k=null;}
 async function vl12Start(){const k=VL12.k,c=$('#vl12c');if(!c)return;const g0=++VL12.gen,d=vl12Daten(k);VL12.dat=d;$('#vl12v .vl12-bsp').hidden=!d.bsp;$('#vl12v').classList.toggle('vl12-gesperrt',!d.ok);
  await VL12G.lade(d.urls,d.cc);if(g0!=VL12.gen||!$('#vl12c'))return;const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*dpr)||360;c.height=Math.round(c.width*16/9);
  const g=c.getContext('2d'),sc=c.width/1080,dur=VL12G.dauer(k,d.D);VL12.t0=performance.now();cancelAnimationFrame(VL12.raf);
@@ -4732,7 +4732,7 @@ function ge13Karte(b){const s=GE13.st[b.id];if(!s)return'';const n=+s.tipps||0,e
 function ge13Voll(h,c=''){let o=$('#ge13v');if(!o){o=document.createElement('div');o.id='ge13v';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);o.addEventListener('change',ge13Datei);o.addEventListener('input',ge13Eingabe)}o.className='ge13-voll '+c;o.innerHTML=h;return o}
 function ge13Zu(){cancelAnimationFrame(GE13.tp?.map?.raf);cancelAnimationFrame(GE13.ani);$('#ge13v')?.remove();GE13.ed=null;GE13.tp=null;removeEventListener('resize',ge13Groesse)}
 const ge13Groesse=()=>{const m=GE13.ed?.map||GE13.tp?.map;if(m)m.mal()};
-const ge13Kopf=(t,k='ge13zu')=>`<div class="ge13-kopf"><button class="ge13-rb" data-a="${k}" aria-label="${esc(tr('Schließen'))}">${ge13i('x')}</button><span class="ge13-kt"><span class="ge13-lbl">${tr('Wo bin ich?')}</span><b>${t}</b></span></div>`;
+const ge13Kopf=(t,k='ge13zu')=>`<div class="ge13-kopf"><button class="ge13-rb" data-a="${k}" aria-label="${esc(tr('Zurück'))}"><svg class="ge13-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ge13-kt"><span class="ge13-lbl">${tr('Wo bin ich?')}</span><b>${t}</b></span></div>`;
 
 // ===== Rätsel erstellen =====
 function ge13Neu(){if(!ge13An()){toast(tr('„Wo bin ich?“ kommt bald.'));return}if(!(typeof KO!='undefined'&&KO?.uid)){toast(tr('Melde dich an, um Rätsel zu stellen.'));return}GE13.ed={schritt:1};
@@ -4852,9 +4852,851 @@ function ge13Frage(text,ja,nein){return new Promise(fertig=>{const o=document.cr
 function vl13Karte(){const an=ge13An();return`<button class="vl12-k${an?'':' vl12-bald'}" data-a="ge13neu" data-vl12-dock="geo"><span class="vl12-kv vl12-geo"><i>?</i></span><span class="vl12-nr">05</span><b>${tr('Wo bin ich?')}</b><small>${tr(an?'Rätsel stellen':'Kommt bald')}</small></button>`}
 if(navigator.webdriver)window.__ge={x:s=>eval(s)};
 
+// ---- s16 (Lead, 25.12.): Zurück-System + Einstellungen ----
+// Ebenen-Stapel: Jede offene Ebene (Seite ≠ Planen, Reiseplan/Tickets, Reise, Foto groß, Vollbild-Ebenen am <body>, Blatt #dl, Story #st)
+// bekommt genau EINEN history-Eintrag (pushState {rgE:n}). System-/Browser-Zurück, Android-Taste und Escape schließen NUR die oberste.
+// Erkennung zentral (ebOffen): Ebenen werden beim Öffnen gefunden, egal welche Funktion sie öffnet. Schließt die App eine Ebene selbst
+// (✕, ‹, Speichern), wird ihr Eintrag still wieder abgebaut (history.go). Ungespeicherte Eingaben → dunkle Rückfrage (ebFrage).
+var EB=null;
+const EB_CL=['ein16zu','ry14wz','ry14zu','si15zu','vl12zu','erzu','erstoryzu','ervollzu','fd10svzu','fd10zu','ge13zur','ge13zu','trx','fjx','pkx','sgx','rsx','kpzu','wrx','syx','stx','mcx','qx','qox','wox','vstop','tkx','pax','pgo','close'];
+const EB_NICHT='.pani,.fd10-herz,.fd10-em,.vl12-geist,.vl12-rec,.fww,.kp-datei,.fi,.eb-nicht,[popover]';
+function ebStart(){if(EB)return;EB={L:[],h:+(history.state?.rgE)||0,wart:0,raf:0};
+ new MutationObserver(ebPlan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class']});
+ $('#pager').addEventListener('scroll',ebPlan,{passive:true});
+ addEventListener('popstate',ebPop);
+ addEventListener('keydown',ebTaste,true);
+ for(const id of['dl','st'])$('#'+id).addEventListener('cancel',e=>{if(id=='dl'&&imp?.run)return;e.preventDefault();ebZurueck()});
+ $('#dl').addEventListener('input',e=>{const t=e.target;if(onS&&t.name&&t.closest('form'))$('#dl').__dirty=1});
+ document.addEventListener('input',e=>{const t=e.target;if(!EB||!/^(TEXTAREA|INPUT)$/.test(t.tagName)||/search|checkbox|radio|range|file/.test(t.type)||t.closest('dialog'))return;const e0=EB.L.findLast(x=>x.el&&x.el.contains?.(t));if(e0)e0.el.__dirty=1},true);
+ ebWisch();ebScan()}
+function ebPlan(){if(EB&&!EB.raf)EB.raf=requestAnimationFrame(()=>{EB.raf=0;ebScan()})}
+// Alle gerade offenen Ebenen in natürlicher Tiefe: [schlüssel, element, zu(), dirty()]
+function ebOffen(){const R=[],dl=$('#dl');
+ if(page>0)R.push(['seite',null,()=>go(0)]);
+ if(PT&&PT!='bk')R.push(['pt',null,()=>psGeh('bk')]);
+ if(PT=='rp'&&RPT)R.push(['rpt',null,()=>A.pzrpt({v:''})]);
+ if(!$('#ov').hidden)R.push(['ov',$('#ov'),()=>closeOv()]);
+ for(const el of document.body.children)if(ebIst(el)){const z=EB_ZU[el.id];R.push([el,el,z?()=>z(el):()=>ebKnopf(el),()=>ebDreckig(el)])}
+ const fv=$('#fv');if(fv&&!fv.hidden&&fv.innerHTML)R.push(['fv',fv,()=>fvx()]);
+ if(dl.open)R.push(['dl',dl,ebDlZu,()=>!!dl.__dirty||!!(wz&&wz.step==1&&wz.places?.length)]);
+ if($('#st').open)R.push(['st',$('#st'),()=>{const b=$('#st [data-a=syx],#st [data-a=pgo]');if(b&&b.dataset.a=='syx')syEnd();else $('#st').close()}]);
+ return R}
+// Ebenen mit eigener Schließen-Logik (Runde 2): Rendering-Editor/-Wahl, Smart-Import (System-Zurück = ein Schritt zurück; false = Ebene bleibt)
+const EB_ZU={ry14v:()=>ry14Zu(1),ry14w:()=>ry14WahlZu(1),si15v:()=>{if(typeof SI15=='undefined'||!SI15)return;if(SI15.lauf||SI15.schritt=='anlegen')return false;si15Zurueck(1);if($('#si15v'))return false}};
+function ebIst(el){if(el.__eb!=null&&el.__ebK===el.className)return el.__eb&&!el.hidden&&el.isConnected;
+ let r=false;if(!/^(SCRIPT|STYLE|DIALOG|INPUT|CANVAS|A|TEMPLATE|LINK|NAV|MAIN|VIDEO|IMG)$/.test(el.tagName)&&!/^(pager|nav|fab|ov|dl|st|to|bi|fv|intro)$/.test(el.id)&&!el.hidden&&!el.matches(EB_NICHT)){
+  const cs=getComputedStyle(el);if(cs.display!='none'&&cs.visibility!='hidden'&&/fixed|absolute/.test(cs.position)){const b=el.getBoundingClientRect();r=b.width>=innerWidth*.8&&b.height>=innerHeight*.5}}
+ if(r||el.childElementCount){el.__eb=r;el.__ebK=el.className}return r}
+function ebDreckig(el){if(el.id=='fd10v')return!!(FD10.ed?.wahl?.length&&el.classList.contains('fd10-e'));if(el.id=='ge13v')return(GE13.ed?.schritt||0)>=2;return!!el.__dirty}
+// Ausgang einer Vollbild-Ebene: der oberste bekannte Schließen/Zurück-Knopf (seine Funktion räumt auf), sonst entfernen
+function ebKnopf(el){let best=null,by=1e9;for(const b of el.querySelectorAll('[data-a]')){const i=EB_CL.indexOf(b.dataset.a);if(i<0||b.disabled)continue;const r=b.getBoundingClientRect();if(!r.width)continue;if(r.top<by-1){by=r.top;best=b}}
+ if(best){best.click();return}const l=el.querySelector('[aria-label="Schließen"],[aria-label="Zurück"]');if(l){l.click();return}el.remove()}
+function ebDlZu(){if(imp?.run)return false;if(wz&&wz.step>1){A.wzb();return false}close()}
+function ebScan(){if(!EB)return;ebMark();ebSync()}
+function ebMark(){const R=ebOffen(),k=new Set(R.map(r=>r[0]));
+ for(const e of EB.L)if(!e.tot&&!k.has(e.k))e.tot=1;
+ while(EB.L.length&&EB.L.at(-1).tot)EB.L.pop(); // freie Plätze oben werden von neuen Ebenen wiederverwendet (kein Extra-Eintrag)
+ for(const r of R)if(!EB.L.some(e=>!e.tot&&e.k===r[0])){EB.L.push({k:r[0],el:r[1],zu:r[2],dreck:r[3]});if(r[1]?.classList?.contains('pko')&&r[1].querySelector('.vpv,.vti')&&!r[1].querySelector('.eb-ox'))r[1].insertAdjacentHTML('beforeend',`<button type="button" class="eb-ox" data-a="vstop" aria-label="${esc(tr('Schließen'))}">${ebI('x')}</button>`)}
+ const f=$('#fab');if(f){const l=page==2?tr('Neue Story'):tr('Etwas festhalten');if(f.getAttribute('aria-label')!=l)f.setAttribute('aria-label',l)}
+ }
+function ebSync(){while(EB.L.length&&EB.L.at(-1).tot)EB.L.pop();if(EB.wart)return;const n=EB.L.length;
+ if(EB.h>n){const d=EB.h-n;EB.h=n;EB.wart=1;history.go(-d);return}
+ while(EB.h<n){EB.h++;try{history.pushState({rgE:EB.h},'')}catch(e){}}}
+function ebPop(e){if(!EB)return;const d=+(e.state?.rgE)||0;
+ if(EB.wart){EB.wart=0;EB.h=d;ebSync();return}
+ if(d>EB.h){EB.h=d;ebSync();return}
+ ebMark();EB.h=d;const q=$('#ebq');if(q?.open){q.close('');EB.h=d;ebSync();return}
+ while(EB.L.length>d){const x=EB.L.pop();if(x.tot)continue;if(ebSchliess(x)===false){EB.L.push(x);break}}
+ ebSync()}
+function ebSchliess(x){if(x.k==='dl'&&wz&&wz.step>1&&!imp?.run){A.wzb();return false}if(x.dreck&&x.dreck()){ebFrage(()=>{x.tot=1;if(x.k==='dl')close();else x.zu()});return false}x.tot=1;const r=x.zu();if(r===false){x.tot=0;return false}}
+// Zurück aus der App heraus (✕ im Blatt-Kopf, Wischen, Tippen daneben, Escape): wie System-Zurück
+function ebZurueck(){if(!EB)return;const top=EB.L.findLast(x=>!x.tot);if(!top)return;if(EB.h>=EB.L.length&&!EB.wart)history.back();else{const i=EB.L.lastIndexOf(top);if(ebSchliess(top)!==false){EB.L.splice(i,1);ebSync()}}}
+// ✕/Schließen eines Blatts (data-a=close): mit Rückfrage bei ungespeicherten Eingaben, sonst sofort zu
+function ebBlattZu(){const d=$('#dl');if(!d.open)return;if(d.__dirty||(wz&&wz.step==1&&wz.places?.length)){ebFrage(()=>close());return}close()}
+function ebTaste(e){if(e.key!='Escape'||!EB)return;if($('#ebq')?.open)return;if(typeof GE13!='undefined'&&GE13.frage)return;if(!EB.L.some(x=>!x.tot))return;e.preventDefault();e.stopImmediatePropagation();ebZurueck()}
+function ebDaneben(e){const r=$('#dl').getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
+// Dunkle Rückfrage (eigener Dialog im Top-Layer, liegt über Blättern und Vollbild-Ebenen)
+function ebFrage(weg){let q=$('#ebq');if(q?.open)return;if(!q){q=document.createElement('dialog');q.id='ebq';q.className='ebq';document.body.append(q)}
+ q.innerHTML=`<form method="dialog"><span class="ebq-i" aria-hidden="true">${ebI('warn')}</span><h2>${tr('Änderungen verwerfen?')}</h2><p>${tr('Deine Eingaben sind noch nicht gespeichert.')}</p><button value="weg" class="ebq-r">${tr('Verwerfen')}</button><button value="" class="ebq-b" autofocus>${tr('Weiter bearbeiten')}</button></form>`;
+ q.onclose=()=>{if(q.returnValue=='weg')weg()};q.returnValue='';q.showModal()}
+// ---- Blätter: Griff + ✕ im Kopf, Wischen nach unten, Tippen daneben ----
+function ebBlatt(d){d.__dirty=0;queueMicrotask(()=>{if(!d.open||d.classList.contains('full')||d.classList.contains('imp'))return;const f=d.firstElementChild;if(!f||f.querySelector(':scope>.eb-kopf'))return;
+ const eigen=f.querySelector('[data-a=close]:not(.btn)');
+ for(const b of f.querySelectorAll('.btn[data-a=close],.btn[data-a=menu],.btn[data-a=rtzu]')){const r=b.parentElement;if(b.dataset.a=='close'&&r?.classList.contains('row')&&r.querySelector('.btn.r'))continue;if(b.dataset.a=='rtzu'&&RTB?.von)continue;b.remove();if(r?.classList.contains('row')&&!r.children.length)r.remove()}
+ f.insertAdjacentHTML('afterbegin',`<div class="eb-kopf"><span class="eb-griff" aria-hidden="true"></span>${eigen?'':`<button type="button" class="eb-x" data-a="close" aria-label="${esc(tr('Schließen'))}">${ebI('x')}</button>`}</div>`);
+ const h=f.querySelector(':scope>h2,:scope>.kto h2,:scope>div>h2');if(h&&!eigen)h.classList.add('eb-h')})}
+function ebWisch(){const d=$('#dl');let w=null;const weg=()=>{d.style.transition='transform .2s';d.style.transform='';setTimeout(()=>d.style.transition='',220)};
+ d.addEventListener('touchstart',e=>{w=null;if(e.touches.length!=1||d.classList.contains('full')||imp)return;const t=e.target,k=t.closest('.eb-kopf');if(!k&&(d.scrollTop>2||t.closest('input,textarea,select,canvas,[contenteditable],.eb-nowisch,.sprl,.pzw,.kalb,.tkrs')))return;w={y:e.touches[0].clientY,x:e.touches[0].clientX,t:Date.now(),dy:0,on:0}},{passive:true});
+ d.addEventListener('touchmove',e=>{if(!w)return;const dy=e.touches[0].clientY-w.y,dx=e.touches[0].clientX-w.x;if(!w.on){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){w=null;return}if(dy<-6){w=null;return}if(dy<10)return;if(d.scrollTop>2){w=null;return}w.on=1}w.dy=Math.max(0,dy);d.style.transform=`translateY(${w.dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+ const ende=()=>{if(!w)return;const o=w;w=null;if(!o.on)return;const v=o.dy/Math.max(1,Date.now()-o.t);weg();if(o.dy>100||(v>.6&&o.dy>30))ebZurueck()};
+ d.addEventListener('touchend',ende);d.addEventListener('touchcancel',()=>{if(w?.on)weg();w=null})}
+// ---- Symbole ----
+const EBI={x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+ bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/>',plane:'<path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2.2V19L8.5 20.5V22l3.5-1 3.5 1v-1.5L13.5 19v-4.2L21 17z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',lay:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M9.5 9.5V20"/>',
+ pin:'<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',sync:'<path d="M19.5 8.5A8 8 0 0 0 5 7.5M4.5 15.5A8 8 0 0 0 19 16.5M5 3.5v4h4M19 20.5v-4h-4"/>',
+ cam:'<path d="M4 8h3l1.8-2.5h6.4L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+ chart:'<path d="M4 20h16M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.6.6 2.7 2.2 3 4.7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+ out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',trash:'<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/>',warn:'<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17.2h.01"/>',shield:'<path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/>'};
+const ebI=k=>`<svg class="eb-ic" viewBox="0 0 24 24" aria-hidden="true">${EBI[k]||''}</svg>`;
+// Runder Avatar-Knopf oben rechts auf allen 4 Hauptseiten (öffnet die Einstellungen; data-a=menu bleibt für alte Wege)
+function ebAv(k=''){const n=String((typeof KO!='undefined'&&KO&&(KO.name||KO.mail))||'').trim();return`<button type="button" class="eb-av ${k}" data-a="menu" aria-label="${esc(tr('Einstellungen'))}">${n?`<b>${esc(n[0].toUpperCase())}</b>`:ebI('user')}</button>`}
+// ---- Einstellungen (Richtung A mit Profil-Kopf) ----
+const EIN={von:0,fq:0};
+function einS(){close();let o=$('#ein16');if(!o){o=document.createElement('div');o.id='ein16';o.className='ein16';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o)}
+ EIN.von=page;EIN.fq=0;einMal();o.scrollTop=0;o.querySelector('.eb-zur')?.focus({preventScroll:true})}
+function einZu(){$('#ein16')?.remove()}
+function einMal(){const o=$('#ein16');if(!o)return;const y=o.scrollTop,L=trips(),echt=L.filter(t=>!t.demo),dm=L.some(t=>t.demo),kA=kontoAn(),fq=typeof FQ11_AN!='undefined'&&FQ11_AN&&KO;
+ if(fq&&!FQ11.ok&&!EIN.fq){EIN.fq=1;fq11Laden().then(()=>{if($('#ein16'))einMal()})}
+ const nn=fq&&FQ11.ich?.nutzername,name=KO?(KO.name||String(KO.mail||'').split('@')[0]||tr('Dein Konto')):tr('Dein Profil'),ini=KO?esc(String(name)[0].toUpperCase()):'';
+ const off=KO?Object.keys(upList()).length:0,st=KO?(off?tv('{0} warten auf Sicherung',[off]):tr('Alles gesichert')):tr('Nur auf diesem Handy');
+ const v=[...visited()].filter(c=>c&&c[1]!='-'&&cname(c)).length,tg=echt.reduce((n,t)=>n+(t.start<=now()?diff(t.start,t.end<now()?t.end:now())+1:0),0),fr=KO&&typeof FR!='undefined'&&FR.ok?(FR.L||[]).length:null;
+ const zl=(a,i,t,s,w,x='')=>`<button type="button" class="ein-z${x?' '+x:''}" data-a="${a}"><i>${ebI(i)}</i><span class="ein-t"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${w?`<em>${w}</em>`:''}${ebI('chev')}</button>`;
+ const sz=(id,i,t,s,an)=>`<div class="ein-z ein-sw"><i>${ebI(i)}</i><label class="ein-t" for="${id}"><b>${t}</b><small>${s}</small></label><input type="checkbox" role="switch" id="${id}"${an?' checked':''}></div>`;
+ const gr=(t,h)=>h?`<h3 class="ein-g">${t}</h3><div class="ein-k">${h}</div>`:'';const ps=pushSt();
+ const zur={0:'Planen',1:'Erinnerungen',2:'Posten',3:'Welt'}[EIN.von]||'Planen';
+ o.innerHTML=`<div class="ein-kopf"><button type="button" class="eb-zur" data-a="ein16zu" aria-label="${esc(tr('Zurück'))}">${ebI('back')}</button><span>${tr(zur)}</span></div>
+ <h1>${tr('Einstellungen')}</h1>
+ <button type="button" class="ein-p" data-a="${kA?'konto':'ein16nix'}"${kA?'':' disabled'}><span class="ein-av">${ini?`<b>${ini}</b>`:ebI('user')}</span><span class="ein-pt"><b>${esc(name)}</b><small>${[nn?'@'+esc(nn):'',KO?.mail?esc(KO.mail):kA?tr('Ohne Konto'):''].filter(Boolean).join(' · ')}</small><span class="ein-st ${KO&&!off?'ok':''}">${esc(st)}</span></span>${kA?ebI('chev'):''}</button>
+ <div class="ein-zl"><span><b>${v}</b>${tr(v==1?'Land':'Länder')}</span><span><b>${echt.length}</b>${tr(echt.length==1?'Reise':'Reisen')}</span><span><b>${tg}</b>${tr(tg==1?'Tag':'Tage')}</span>${fr!=null?`<span><b>${fr}</b>${tr(fr==1?'Freund':'Freunde')}</span>`:''}</div>
+ ${!KO&&kA?`<button type="button" class="ein-cta" data-a="konto">${ebI('sync')}<span><b>${tr('Konto anlegen oder anmelden')}</b><small>${tr('Reisen und Fotos sicher in der Cloud')}</small></span></button>`:''}
+ ${gr(tr('Benachrichtigungen'),(kA?zl('mitt','bell',tr('Mitteilungen'),tr('Höchstens eine am Tag'),`<span data-nt>${({de:['An','Aus'],en:['On','Off'],es:['Activadas','Desactivadas']}[LANG]||['An','Aus'])[ps.an?0:1]}</span>`):'')+(FLUG_AN?zl('flug','plane',tr('Billigflug-Alarm'),tr('Günstige Flüge in deine Wunschländer')):''))}
+ ${gr(tr('Darstellung'),zl('sprache','globe',tr('Sprache · Language · Idioma'),'',esc(SPRACHEN[LANG].n))+zl('psstart','lay',tr('Startansicht'),'',esc(psWahlN()))+zl('homef','pin',tr('Heimatort'),'',S.world.home?esc(S.world.home.name):tr('Festlegen')))}
+ ${gr(tr('Daten & Sicherung'),(L.length?zl('safe','sync',tr('Sicherung'),tr('Datei speichern oder laden')):zl('bload','sync',tr('Sicherung laden'),tr('Von einem anderen Gerät')))+zl('fcheck','cam',tr('Foto-Check'),tr('Welches Datum und welchen Ort die App findet'))+zl('implog','list',tr('Import-Protokoll'),tr('Was beim Foto-Import passiert ist'))+(dm?zl('undemo','x',tr('Beispiele entfernen'),tr('Insel-Auszeit und Lissabon sind erfunden')):L.length?'':zl('demo','star',tr('Beispielreisen laden'),tr('Zum Ausprobieren, jederzeit entfernbar'))))}
+ ${gr(tr('Privatsphäre'),sz('ein-zaehl','chart',tr('Anonyme Zählung'),tr('Ohne Namen, ohne Konto'),zaehlAn())+(fq&&FQ11.ok?sz('ein-link','users',tr('Nur über Einladungslink'),tr('Niemand findet dich über @Name'),!!FQ11.ich?.nur_link):''))}
+ ${gr(tr('Hilfe & Rechtliches'),[['impressum','info','Impressum'],['datenschutz','lock','Datenschutz'],['regeln','doc','Nutzungsregeln'],['lizenzen','doc','Quellen und Lizenzen']].map(([k,i,t])=>zl('rt','x',t).replace('data-a="rt"',`data-a="rt" data-v="${k}"`).replace(ebI('x'),ebI(i))).join(''))}
+ ${KO?gr(tr('Konto'),zl('kaus','out',tr('Abmelden'),tr('Reisen bleiben auf dem Handy'))+zl('kloesch','trash',tr('Konto löschen'),tr('Endgültig, mit allen Online-Daten'),'','ein-rot')):''}
+ <div class="ein-fuss"><b>${esc(APPNAME.toUpperCase())}</b><small>${tr('Deine Reisen. Deine Erinnerungen.')}</small></div>`;
+ o.scrollTop=y}
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='ein-zaehl'){try{t.checked?localStorage.removeItem('rg-zaehl'):localStorage['rg-zaehl']='0'}catch(x){}toast(t.checked?'Anonyme Zählung ist an':'Anonyme Zählung ist aus. Es wird nichts mehr gezählt.')}if(t.id=='ein-link'&&typeof fq11Priv=='function')fq11Priv(t.checked)});
+$('#dl').addEventListener('close',()=>{if($('#ein16'))setTimeout(()=>{if(!$('#dl').open)einMal()},0)});
+const ebAkt=()=>({menu:()=>einS(),ein16zu:()=>einZu(),ein16nix:()=>{},close:()=>ebBlattZu(),
+ plus:()=>page==2&&A.fd10neu?A.fd10neu({}):plusMenu()});
+if(navigator.webdriver)window.__eb={L:()=>EB?EB.L.filter(x=>!x.tot).map(x=>typeof x.k=='string'?x.k:(x.k.id||x.k.className.split(' ')[0])):[],h:()=>EB?.h,wart:()=>EB?.wart,scan:()=>ebScan()};
+setTimeout(ebStart,0);
+
+// ---- Smart-Import (Sprint 15), Kern: Metadaten lesen (JPEG/HEIC/MP4/MOV), Land per Punkt-in-Polygon, Reisen gruppieren ----
+// Reine Logik ohne DOM. Läuft im Web Worker (über si15Kern.toString()), im Haupt-Thread (Rückfall) und in Node (Tests).
+function si15Kern(){
+ const K={};
+ // ===== Hilfen =====
+ const p2=n=>String(n).padStart(2,'0');
+ K.tag=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())};
+ // „Wanduhr-Zeit“ als ms (UTC-Felder = Ortszeit der Aufnahme), damit Tage nicht über Zeitzonen springen
+ K.wand=(y,mo,d,h=12,mi=0,s=0)=>Date.UTC(+y,+mo-1,+d,+h,+mi,+s);
+ K.tage=(a,b)=>Math.round((Date.parse(b+'T00:00Z')-Date.parse(a+'T00:00Z'))/864e5);
+ const fourcc=(u,o)=>String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]);
+ const be32=(u,o)=>(u[o]<<24>>>0)+(u[o+1]<<16)+(u[o+2]<<8)+u[o+3];
+ const be16=(u,o)=>(u[o]<<8)|u[o+1];
+ const beN=(u,o,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+u[o+i];return v};
+ // ===== EXIF (TIFF-Block) =====
+ K.tiffAt=(u,von=0,bis=u.length)=>{for(let i=von;i<Math.min(bis,u.length)-12;i++){let t=0;if(u[i]==0x45&&u[i+1]==0x78&&u[i+2]==0x69&&u[i+3]==0x66&&!u[i+4]&&!u[i+5])t=i+6;else if((u[i]==0x49&&u[i+1]==0x49&&u[i+2]==42&&!u[i+3])||(u[i]==0x4D&&u[i+1]==0x4D&&!u[i+2]&&u[i+3]==42))t=i;if(t&&(u[t]==0x49&&u[t+1]==0x49&&u[t+2]==42||u[t]==0x4D&&u[t+1]==0x4D&&u[t+3]==42))return t}return -1};
+ K.exif=(u,t)=>{const o={};if(t<0||t+8>u.length)return o;const le=u[t]==0x49,n=u.length;
+  const u16=q=>{const a=t+q;if(a<0||a+2>n)throw 0;return le?u[a]|u[a+1]<<8:u[a]<<8|u[a+1]},u32=q=>{const a=t+q;if(a<0||a+4>n)throw 0;return le?(u[a]|u[a+1]<<8|u[a+2]<<16|u[a+3]<<24)>>>0:(u[a]<<24>>>0)+(u[a+1]<<16)+(u[a+2]<<8)+u[a+3]};
+  const find=(ifd,tag)=>{const c=u16(ifd);if(c>500)return null;for(let k=0;k<c;k++)if(u16(ifd+2+k*12)==tag)return ifd+2+k*12;return null};
+  const str=(e,len)=>{const c=u32(e+4),a=c>4?u32(e+8):e+8;let s='';for(let k=0;k<Math.min(len||c,c);k++){const b=u[t+a+k];if(!b)break;s+=String.fromCharCode(b)}return s};
+  const zeit=e=>{if(e==null)return null;const m=str(e,19).match(/^(\d{4})[:-](\d\d)[:-](\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/);if(!m||+m[1]<1980||+m[1]>2100||!+m[2]||+m[2]>12||!+m[3]||+m[3]>31)return null;return K.wand(m[1],m[2],m[3],m[4],m[5],m[6]||0)};
+  try{const i0=u32(4);
+   const ex=find(i0,0x8769);let ms=null;if(ex!=null){const E=u32(ex+8);ms=zeit(find(E,0x9003))??zeit(find(E,0x9004))}ms??=zeit(find(i0,0x132));if(ms!=null){o.t=ms;o.ex=1}
+   const gp=find(i0,0x8825);if(gp!=null){const G=u32(gp+8),rd=(tag,ref)=>{const e=find(G,tag),r=find(G,ref);if(e==null)return null;const q=u32(e+8),v=k=>u32(q+k*8)/(u32(q+k*8+4)||1),x=v(0)+v(1)/60+v(2)/3600;const R=r==null?'':String.fromCharCode(u[t+r+8]);return/[SW]/.test(R)?-x:x};
+    const la=rd(2,1),lo=rd(4,3);if(la!=null&&lo!=null&&isFinite(la)&&isFinite(lo)&&(la||lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180){o.lat=+la.toFixed(6);o.lon=+lo.toFixed(6)}}
+  }catch(e){}
+  return o};
+ // ===== JPEG: APP1-Segmente ablaufen =====
+ K.jpeg=u=>{let o=2;while(o+4<u.length){if(u[o]!=0xFF){o++;continue}const m=u[o+1];if(m==0xD8||m==0x01||(m>=0xD0&&m<=0xD7)){o+=2;continue}if(m==0xDA||m==0xD9)break;const L=be16(u,o+2);if(m==0xE1&&fourcc(u,o+4)=='Exif')return K.exif(u,o+10);o+=2+L}const t=K.tiffAt(u,0,Math.min(u.length,131072));return t>=0?K.exif(u,t):{}};
+ // ===== ISO-BMFF (HEIC, MP4, MOV) =====
+ // Boxen in einem Puffer: [{typ,a (Anfang Inhalt),e (Ende)}]
+ const boxen=(u,a,e)=>{const L=[];while(a+8<=e){let s=be32(u,a),h=8;const ty=fourcc(u,a+4);if(s==1){s=beN(u,a+8,8);h=16}else if(s==0)s=e-a;if(s<h||a+s>e+0)break;L.push({typ:ty,a:a+h,e:a+s});a+=s}return L};
+ // Datei-Boxen nur über Kopfzeilen lesen (moov kann am Ende liegen); rd(a,b) liefert Uint8Array
+ K.topBoxen=async(rd,size)=>{const L=[];let a=0;for(let n=0;a+8<=size&&n<64;n++){const h=await rd(a,Math.min(size,a+16));let s=be32(h,0),hl=8;const ty=fourcc(h,4);if(s==1){s=beN(h,8,8);hl=16}else if(s==0)s=size-a;if(s<hl)break;L.push({typ:ty,a:a+hl,e:Math.min(size,a+s)});a+=s}return L};
+ K.heic=async(rd,size)=>{const T=await K.topBoxen(rd,size),mb=T.find(b=>b.typ=='meta');if(!mb||mb.e-mb.a>4e6)return null;const u=await rd(mb.a,mb.e),C=boxen(u,4,u.length);
+  const ii=C.find(b=>b.typ=='iinf'),il=C.find(b=>b.typ=='iloc');if(!ii||!il)return null;
+  let v=u[ii.a],p=ii.a+4,n=v?be32(u,p):be16(u,p);p+=v?4:2;let exId=null;for(const b of boxen(u,p,ii.e)){if(b.typ!='infe')continue;const iv=u[b.a];if(iv<2)continue;const idv=iv==2?be16(u,b.a+4):be32(u,b.a+4),q=b.a+4+(iv==2?2:4)+2;if(fourcc(u,q)=='Exif'){exId=idv;break}}
+  if(exId==null)return null;
+  v=u[il.a];p=il.a+4;const os=u[p]>>4,ls=u[p]&15,bs=u[p+1]>>4,xs=v>=1?u[p+1]&15:0;p+=2;n=v<2?be16(u,p):be32(u,p);p+=v<2?2:4;
+  for(let i=0;i<n;i++){const iid=v<2?be16(u,p):be32(u,p);p+=v<2?2:4;let cm=0;if(v>=1){cm=be16(u,p)&15;p+=2}p+=2;const base=beN(u,p,bs);p+=bs;const ec=be16(u,p);p+=2;const E=[];for(let k=0;k<ec;k++){if(v>=1&&xs)p+=xs;const off=beN(u,p,os);p+=os;const len=beN(u,p,ls);p+=ls;E.push([base+off,len])}
+   if(iid==exId){if(cm!=0||!E.length)return null;const[a,l]=E[0],x=await rd(a,a+Math.min(l||size-a,262144));if(x.length<12)return null;const sk=be32(x,0);let t=4+sk;if(!(t+4<=x.length&&(x[t]==0x49&&x[t+1]==0x49||x[t]==0x4D&&x[t+1]==0x4D)))t=K.tiffAt(x,0,Math.min(x.length,512));return K.exif(x,t)}}
+  return null};
+ // MP4/MOV: Aufnahmezeit (Apple creationdate mit Ortszeit, sonst mvhd in UTC) und Ort (©xyz oder ISO6709)
+ K.iso6709=s=>{const m=String(s||'').match(/([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)/);if(!m)return null;const la=+m[1],lo=+m[2];return Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo)?{lat:la,lon:lo}:null};
+ K.video=async(rd,size,tzMin=0)=>{const T=await K.topBoxen(rd,size),mv=T.find(b=>b.typ=='moov');const o={video:1};if(!mv||mv.e-mv.a>32e6)return o;const u=await rd(mv.a,mv.e);let loc=null,cd=null,mvhd=null,dur=0;
+  const kids=(a,e,tiefe)=>{if(tiefe>6)return;for(const b of boxen(u,a,e)){const ty=b.typ;
+   if(ty=='mvhd'){const v=u[b.a];const c=v==1?beN(u,b.a+4,8):be32(u,b.a+4),ts=v==1?be32(u,b.a+20):be32(u,b.a+12),du=v==1?beN(u,b.a+24,8):be32(u,b.a+16);mvhd=c;if(ts)dur=du/ts}
+   else if(ty=='trak'||ty=='udta')kids(b.a,b.e,tiefe+1);
+   else if(ty=='\xA9xyz'){const L=be16(u,b.a);let s='';for(let k=0;k<L&&b.a+4+k<b.e;k++)s+=String.fromCharCode(u[b.a+4+k]);loc??=K.iso6709(s)}
+   else if(ty=='meta'){const q=fourcc(u,b.a+4)=='hdlr'?b.a:b.a+4;const M=boxen(u,q,b.e),ke=M.find(x=>x.typ=='keys'),il=M.find(x=>x.typ=='ilst');
+    if(ke&&il){const names=[];let p=ke.a+8;const cnt=be32(u,ke.a+4);for(let i=0;i<cnt&&p+8<=ke.e;i++){const s=be32(u,p);let nm='';for(let k=8;k<s;k++)nm+=String.fromCharCode(u[p+k]);names.push(nm);p+=s}
+     for(const it of boxen(u,il.a,il.e)){const idx=be32(u,it.a-4)-1,nm=names[idx];if(!nm)continue;const d=boxen(u,it.a,it.e).find(x=>x.typ=='data');if(!d)continue;let s='';for(let k=d.a+8;k<d.e;k++)s+=String.fromCharCode(u[k]);
+      if(/location\.ISO6709$/.test(nm))loc=K.iso6709(s)||loc;else if(/quicktime\.creationdate$/.test(nm))cd=s}}
+    else kids(q,b.e,tiefe+1)}}};
+  // ilst-Kinder heißen nach dem Index: Typ steht bei a-4
+  kids(0,u.length,0);
+  if(loc){o.lat=+loc.lat.toFixed(6);o.lon=+loc.lon.toFixed(6)}
+  const m=cd&&cd.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?/);
+  if(m&&+m[1]>1980){o.t=K.wand(m[1],m[2],m[3],m[4],m[5],m[6]||0);o.ex=1}
+  else if(mvhd&&mvhd>2082844800+315532800){const utc=(mvhd-2082844800)*1000;o.t=utc-tzMin*6e4;o.ex=1}
+  if(dur)o.dauer=Math.round(dur*10)/10;return o};
+ K.art=(u,name='',type='')=>{if(u[0]==0xFF&&u[1]==0xD8)return'jpeg';if(fourcc(u,4)=='ftyp'){const b=fourcc(u,8),c=String.fromCharCode(...u.subarray(8,Math.min(u.length,64)));if(/heic|heix|heim|heis|hevc|hevx|mif1|msf1|avif/.test(b)||/heic|mif1/.test(c)&&!/qt  |isom|mp4|M4V/.test(b))return'heic';return'video'}if(fourcc(u,4)=='moov'||fourcc(u,4)=='mdat'||fourcc(u,4)=='wide'||fourcc(u,4)=='free')return'video';if(/^video\//.test(type)||/\.(mov|mp4|m4v|3gp)$/i.test(name))return'video';return'bild'};
+ // Eine Datei lesen. f: File/Blob; liefert {t,ex,lat,lon,video,dauer,art}
+ K.lesen=async(f,tzMin)=>{const size=f.size||0,rd=async(a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());let o={};let art='bild';
+  try{const h=await rd(0,Math.min(size,131072));art=K.art(h,f.name,f.type);
+   if(art=='jpeg')o=K.jpeg(h);else if(art=='heic')o=await K.heic(rd,size)||{};else if(art=='video')o=await K.video(rd,size,tzMin);else{const t=K.tiffAt(h,0,h.length);if(t>=0)o=K.exif(h,t)}}catch(e){o.fehler=String(e&&e.message||e).slice(0,80)}
+  if(art=='video')o.video=1;o.art=art;return o};
+ // ===== Länder: world.json (SVG-Pfade M/L/Z in der Projektion der App) =====
+ K.proj=(lat,lon)=>{const l=lon*Math.PI/180,f=lat*Math.PI/180,a=f*f,b=a*a;return[1000+350*l*(.8707-.131979*a+b*(-.013791+b*(.003971*a-.001529*b))),500-350*f*(1.007226+a*(.015085+b*(-.044475+.028874*a-.005916*b)))]};
+ K.welt=L=>{const W=[];for(const c of L){const R=[];let r=null;const z=String(c.d).match(/[MLZ]|-?\d+(?:\.\d+)?/g)||[];let cmd='M';for(let i=0;i<z.length;){const s=z[i];if(s=='M'||s=='L'||s=='Z'){cmd=s;i++;if(s=='Z'){if(r&&r.length>4)R.push(Float64Array.from(r));r=null}continue}const x=+z[i],y=+z[i+1];i+=2;if(cmd=='M'){if(r&&r.length>4)R.push(Float64Array.from(r));r=[x,y];cmd='L'}else (r||=[]).push(x,y)}if(r&&r.length>4)R.push(Float64Array.from(r));
+   let b=c.b;if(!b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of R)for(let i=0;i<q.length;i+=2){x0=Math.min(x0,q[i]);x1=Math.max(x1,q[i]);y0=Math.min(y0,q[i+1]);y1=Math.max(y1,q[i+1])}b=[[x0,y0],[x1,y1]]}W.push({cc:c.cc,b,R})}return K.W=W};
+ const drin=(W,x,y)=>{for(const c of W){if(x<c.b[0][0]||x>c.b[1][0]||y<c.b[0][1]||y>c.b[1][1])continue;let ins=false;for(const q of c.R){for(let i=0,j=q.length-2;i<q.length;j=i,i+=2){const yi=q[i+1],yj=q[j+1];if((yi>y)!=(yj>y)&&x<(q[j]-q[i])*(y-yi)/(yj-yi)+q[i])ins=!ins}}if(ins)return c.cc}return''};
+ K.land0=(la,lo,W=K.W)=>{if(!W)return'';const[x,y]=K.proj(la,lo);return drin(W,x,y)};
+ // Küsten-Toleranz wie geo13: in Ringen 5–30 km und 16 Richtungen suchen (Strand, Hafen, Fähre)
+ const LC=new Map();
+ K.land=(la,lo,W=K.W)=>{if(la==null||lo==null)return'';const key=la.toFixed(2)+','+lo.toFixed(2);if(LC.has(key))return LC.get(key);let c=K.land0(la,lo,W);if(!c){const k=Math.max(.2,Math.cos(la*Math.PI/180));for(const R of[5,10,15,20,30]){const N={};for(let i=0;i<16;i++){const a=i*Math.PI/8,cc=K.land0(la+R/111*Math.cos(a),lo+R/(111*k)*Math.sin(a),W);if(cc)N[cc]=(N[cc]||0)+1}const b=Object.entries(N).sort((x,y)=>y[1]-x[1])[0];if(b){c=b[0];break}}}if(LC.size>5e4)LC.clear();LC.set(key,c);return c};
+ K.km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+ // ===== Reisen bilden =====
+ // X: [{i,t,ex,nd,lat,lon,cc,video,dup}] (t = Wanduhr-ms). o: {heim, luecke (Tage), alt:[{id,title,start,end}]}
+ K.gruppen=(X,o={})=>{const luecke=o.luecke??2,R={reisen:[],ohne:[],zuhause:0,ohneDatum:0,dup:0,heim:'',heimQuelle:''};
+  const D=[];for(const x of X){if(x.dup){R.dup++;continue}if(x.t==null||x.nd){R.ohneDatum++;continue}x.d=K.tag(x.t);D.push(x)}
+  D.sort((a,b)=>a.t-b.t||a.i-b.i);
+  // Heimatland: Einstellung, sonst das Land mit den meisten verschiedenen Tagen
+  if(o.heim){R.heim=o.heim;R.heimQuelle='einstellung'}else{const T={};for(const x of D)if(x.cc)(T[x.cc]||=new Set()).add(x.d);const b=Object.entries(T).sort((a,b)=>b[1].size-a[1].size)[0];if(b){R.heim=b[0];R.heimQuelle='haeufig'}}
+  const heim=R.heim,mitOrt=D.filter(x=>x.cc),heimTage=new Set(mitOrt.filter(x=>x.cc==heim).map(x=>x.d));
+  let r=null,h0=null,h1=null;
+  for(const x of mitOrt){if(x.cc==heim){if(r&&x.t>r.t1){h0??=x.t;h1=x.t}R.zuhause++;x.zu=1;continue}
+   const bruch=!r||K.tage(r.e,x.d)>luecke||(h0!=null&&h1-h0>864e5);
+   if(bruch){r={id:'r'+R.reisen.length,ph:[],s:x.d,e:x.d,t0:x.t,t1:x.t};R.reisen.push(r)}r.ph.push(x);r.e=x.d;r.t1=x.t;h0=h1=null}
+  // Fotos ohne Ort: in den Zeitraum einer Reise → dazu; Tag mit Fotos von zu Hause → zu Hause; sonst „Ohne Ort“
+  // Nachbarn mit Ort (davor/danach): beide zu Hause und höchstens „luecke“ Tage entfernt → auch zu Hause
+  const MT=mitOrt.map(x=>x.t),nb=t=>{let a=0,b=MT.length;while(a<b){const m=(a+b)>>1;if(MT[m]<t)a=m+1;else b=m}return[mitOrt[a-1],mitOrt[a]]},nah=(y,x)=>y&&Math.abs(K.tage(y.d,x.d))<=luecke;
+  const Z=[];for(const x of D){if(x.cc)continue;const t=R.reisen.find(r=>x.d>=r.s&&x.d<=r.e);if(t){t.ph.push(x);x.perDatum=1;continue}const[v,n]=nb(x.t);
+   if(heimTage.has(x.d)||heim&&(nah(v,x)&&v.cc==heim&&(!n||n.cc==heim||!nah(n,x))||nah(n,x)&&n.cc==heim&&(!v||v.cc==heim||!nah(v,x)))){R.zuhause++;x.zu=1;continue}const z=Z.at(-1);if(z&&K.tage(z.e,x.d)<=luecke&&K.tage(z.s,x.d)<(o.maxOhne||21)){z.ph.push(x);z.e=x.d}else Z.push({id:'o'+Z.length,ph:[x],s:x.d,e:x.d,ohne:1})}
+  for(const t of R.reisen){t.ph.sort((a,b)=>a.t-b.t||a.i-b.i);K.info(t,o)}for(const z of Z)K.info(z,o);R.ohne=Z;return R};
+ K.info=(r,o={})=>{const L={},T=new Set();let v=0,g=0;for(const x of r.ph){T.add(x.d);if(x.cc)L[x.cc]=(L[x.cc]||0)+1;if(x.video)v++;if(x.lat!=null)g++}
+  r.laender=Object.entries(L).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);r.n=r.ph.length;r.videos=v;r.fotos=r.n-v;r.mitGps=g;r.tage=T.size;r.dauer=K.tage(r.s,r.e)+1;
+  r.ausflug=!r.ohne&&r.tage<2;r.an=!r.ohne&&!r.ausflug;
+  const alt=(o.alt||[]).find(t=>t.start&&t.end&&t.start<=r.e&&t.end>=r.s);r.ziel=alt?alt.id:'';r.zielTitel=alt?alt.title:'';return r};
+ // Zusammenführen / Teilen (für die Vorschau)
+ K.merge=(A,o)=>{const a=A[0];for(const b of A.slice(1))a.ph.push(...b.ph);a.ph.sort((x,y)=>x.t-y.t||x.i-y.i);a.s=a.ph[0].d;a.e=a.ph.at(-1).d;a.ohne=A.every(x=>x.ohne)?1:0;delete a.titel;delete a.cover;K.info(a,o);a.an=true;return a};
+ K.teilen=(r,tag,o)=>{const A=r.ph.filter(x=>x.d<tag),B=r.ph.filter(x=>x.d>=tag);if(!A.length||!B.length)return null;const b={...r,id:r.id+'b',ph:B,s:B[0].d,e:B.at(-1).d};delete b.titel;delete b.cover;r.ph=A;r.s=A[0].d;r.e=A.at(-1).d;delete r.titel;delete r.cover;K.info(r,o);K.info(b,o);r.an=b.an=true;return b};
+ // Orte grob: Koordinaten auf ~11 km bündeln, die größten Bündel zuerst
+ K.buendel=r=>{const C={};for(const x of r.ph){if(x.lat==null)continue;const k=Math.round(x.lat*10)+'_'+Math.round(x.lon*10),c=C[k]||={k,n:0,la:0,lo:0,t:x.t,cc:x.cc};c.t=Math.min(c.t,x.t);c.n++;c.la+=x.lat;c.lo+=x.lon}return Object.values(C).map(c=>({...c,la:c.la/c.n,lo:c.lo/c.n})).sort((a,b)=>b.n-a.n)};
+ return K}
+// ---- Smart-Import (Sprint 15): „Alle Urlaubsfotos importieren“ – alle Fotos/Videos in einem Rutsch, Reisen automatisch ----
+// Braucht si15_kern.js davor. Nutzt aus der App, wenn vorhanden: $, esc, tr, tv, LOC, LANG, S, save, putPhoto, id, cname, fl, FG, toast,
+// trips, nextSty, motifs, PAL, hash, kindOf, ortAt, ortDazu, wach, zaehle, go, askF/fwInp/FW/fref (robuste iOS-Fotoauswahl), APPNAME.
+// Klassen/IDs/Funktionen: si15-, Zustand SI15. Alles bleibt auf dem Gerät.
+const SI15_WELT=typeof SI15_WELT_URL!='undefined'?SI15_WELT_URL:'world.json',SI15_NAH=typeof SI15_NAH_URL!='undefined'?SI15_NAH_URL:'nah/';
+const SI15_MB_FOTO=.32,SI15_MB_VIDEO=.18,SI15_PRO_TAG=25;
+let SI15=null;const SI15K=si15Kern();
+const si15t=(s,v)=>{const x=typeof tv=='function'&&v?tv(s,v):typeof tr=='function'?tr(v?String(s).replace(/\{(\d+)\}/g,(z,n)=>v[n]??''):s):String(s).replace(/\{(\d+)\}/g,(z,n)=>v?.[n]??'');return x};
+const si15e=s=>typeof esc=='function'?esc(s):String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const si15N=n=>Number(n||0).toLocaleString(typeof LOC!='undefined'?LOC:'de-DE');
+const si15Loc=()=>typeof LOC!='undefined'?LOC:'de-DE',si15Lang=()=>typeof LANG!='undefined'?LANG:'de';
+const si15Id=()=>typeof id=='function'?id():Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const si15Apple=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function si15Land(cc){if(!cc)return'';try{if(si15Lang()!='de'||typeof cname!='function'){const n=new Intl.DisplayNames([si15Lang()],{type:'region'}).of(cc);if(n&&n!=cc)return n}}catch(e){}return(typeof cname=='function'&&cname(cc))||cc}
+function si15Flagge(cc,k=''){if(!cc)return`<span class="si15-fl si15-fl0 ${k}">${si15i('pin')}</span>`;if(typeof fl=='function'&&typeof FG!='undefined'&&FG[cc])return`<span class="si15-fl ${k}">${fl(cc)}</span>`;return`<span class="si15-fl si15-fle ${k}" aria-label="${si15e(si15Land(cc))}">${String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0)))}</span>`}
+const SI15I={back:'<path d="M15 5l-7 7 7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',pin:'<path d="M12 21s7-6.2 7-11.2a7 7 0 10-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 4"/><circle cx="15.5" cy="8.5" r="1.5"/>',vid:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',merge:'<path d="M7 4v5c0 3 5 4 5 7v4M17 4v5c0 3-5 4-5 7"/>',cut:'<circle cx="6" cy="17" r="3"/><circle cx="6" cy="7" r="3"/><path d="M8.5 8.5L20 18M8.5 15.5L20 6"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',spark:'<path d="M12 3l2 6.5L20.5 12 14 14l-2 7-2-7-6.5-2L10 9.5z"/>',ed:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4.5 4.8 4.5 13.2 0 18M12 3c-4.5 4.8-4.5 13.2 0 18"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'};
+const si15i=(k,s=20)=>`<svg class="si15-ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${SI15I[k]||''}</svg>`;
+
+// ===== Öffnen / Schließen / Zurück =====
+function si15Auf(){if(SI15?.o)return;const o=document.createElement('div');o.id='si15v';o.className='si15';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',si15t('Alle Urlaubsfotos importieren'));document.body.append(o);
+ SI15={o,schritt:'start',X:[],F:[],R:null,mz:null,th:{},thL:{},heim:si15HeimEinst(),wahl:new Set()};o.addEventListener('click',si15Klick);o.addEventListener('change',si15Aend);o.addEventListener('input',si15Eing);
+ si15Mal();requestAnimationFrame(()=>o.classList.add('si15-da'))}
+function si15Zu(still){const S0=SI15;if(!S0)return;si15AccZurueck();S0.stop=1;try{S0.wk?.terminate()}catch(e){}for(const u of Object.values(S0.th))if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);S0.o.remove();SI15=null;if(typeof wach=='function')wach(0);}
+
+// „Zurück“ geht immer einen Schritt zurück, nie ins Leere
+function si15Zurueck(pop){const s=SI15;if(!s)return;if(s.det){s.det=null;si15Mal();if(pop)si15Hist();return}if(s.mz){s.mz=null;si15Mal();if(pop)si15Hist();return}
+ if(s.schritt=='lesen'){si15Abbruch();if(pop)si15Hist();return}if(s.schritt=='liste'){if(!confirm(si15t('Zurück zum Anfang? Die gefundenen Reisen werden verworfen.'))){if(pop)si15Hist();return}si15Neu();if(pop)si15Hist();return}
+ if(s.schritt=='anlegen')return;si15Zu(pop)}
+const si15Hist=()=>{};
+function si15Neu(){const s=SI15;s.schritt='start';s.X=[];s.F=[];s.R=null;s.det=null;s.mz=null;si15Mal()}
+function si15Abbruch(){const s=SI15;s.stop=1;try{s.wk?.terminate()}catch(e){}s.wk=null;s.stop=0;si15Neu()}
+
+// ===== Heimatland =====
+function si15HeimEinst(){try{const w=S.world;return w.heimLand||w.home?.cc||''}catch(e){return''}}
+function si15HeimSetzen(cc){if(typeof S=='undefined'||!S.world)return;S.world.heimLand=cc;if(typeof save=='function')save(S.world)}
+
+// ===== Zeichnen =====
+function si15Mal(){const s=SI15;if(!s)return;const y=s.o.querySelector('.si15-in')?.scrollTop||0;let h='';
+ if(s.det)h=si15MalDetail();else if(s.schritt=='start')h=si15MalStart();else if(s.schritt=='lesen')h=si15MalLesen();else if(s.schritt=='liste')h=si15MalListe();else if(s.schritt=='anlegen')h=si15MalAnlegen();else if(s.schritt=='fertig')h=si15MalFertig();
+ s.o.innerHTML=h;const inn=s.o.querySelector('.si15-in');if(inn&&s.bleib)inn.scrollTop=y;s.bleib=0;if(s.schritt=='liste'&&!s.det)si15Vorschauen()}
+const si15Kopf=(titel,o={})=>`<header class="si15-k"><button class="si15-rb" data-si15="zurueck" aria-label="${si15t('Zurück')}" ${o.ohneZ?'hidden':''}>${si15i('back',22)}</button><b class="si15-kt">${si15e(titel||'')}</b>${o.rechts||'<span class="si15-rb0"></span>'}</header>`;
+function si15MalStart(){const s=SI15,cc=s.heim,ios=si15Apple(),fan=['#E8A15A,#F7D98B','#4E8FC9,#BFE3F2','#C7647A,#F6C9B8','#3E8E7E,#C9E9C9','#8C6BC2,#E3D3F5'];
+ return`${si15Kopf(si15t('Alle Urlaubsfotos importieren'))}<div class="si15-in">
+ <div class="si15-held"><div class="si15-fan">${fan.map((g,i)=>`<i style="--r:${[-16,-8,0,8,16][i]}deg;--x:${(i-2)*44}px;--g:linear-gradient(160deg,${g})"></i>`).join('')}<span class="si15-glob">${si15i('globe',30)}</span></div>
+ <p class="si15-lbl">${si15t('Smart-Import')}</p><h1 class="si15-h1">${si15t('Deine Urlaube.')}<br><em>${si15t('Ganz von allein.')}</em></h1>
+ <p class="si15-tx">${si15t('Wähle einfach alle Fotos und Videos aus. Wir finden, wo und wann du verreist warst, und legen jede Reise mit Cover an.')}</p></div>
+ <ol class="si15-schritte"><li><b>1</b><span>${si15t('Alle Fotos auswählen')}</span></li><li><b>2</b><span>${si15t('Wir finden deine Reisen')}</span></li><li><b>3</b><span>${si15t('Abhaken, fertig')}</span></li></ol>
+ ${ios?`<div class="si15-tipp"><p class="si15-lbl">${si15t('So geht’s auf dem iPhone')}</p><ol><li>${si15t('In der Auswahl oben auf „Optionen“ tippen und <b>„Standort“ einschalten</b>. Sonst schickt das iPhone keine Ortsdaten mit.')}</li><li>${si15t('Mit einem Finger über die Fotos <b>wischen</b>: so markierst du Hunderte auf einmal. Oder ein Album öffnen und „Alle auswählen“.')}</li><li>${si15t('Bei sehr vielen Fotos braucht das iPhone kurz. Einfach warten.')}</li></ol></div>`
+ :`<div class="si15-tipp"><p class="si15-lbl">${si15t('Gut zu wissen')}</p><ol><li>${si15t('Halte ein Foto gedrückt und wische, um viele auf einmal zu markieren.')}</li><li>${si15t('Manche Handys entfernen beim Auswählen den Ort. Dann ordnen wir nach Datum und du wählst das Land.')}</li></ol></div>`}
+ <button class="si15-zeile" data-si15="heim">${si15i('home')}<span><small>${si15t('Zuhause')}</small><b>${cc?si15Flagge(cc)+' '+si15e(si15Land(cc)):si15t('Erkennen wir selbst')}</b></span><em>${si15t('Ändern')}</em></button>
+ ${s.heimWahl?si15HeimListe():''}
+ <p class="si15-klein">${si15i('lock',16)}<span>${si15t('Alles bleibt auf deinem Handy. Fotos werden nirgends hochgeladen.')}</span></p></div>
+ <footer class="si15-fuss"><button class="si15-gold si15-breit" data-si15="waehlen">${si15i('img',22)}${si15t('Fotos und Videos auswählen')}</button></footer>`}
+let SI15CC=null;
+function si15LaenderAlle(){const Q=typeof W!='undefined'&&Array.isArray(W)&&W.length?W:SI15K.W||SI15CC;if(!Q){SI15CC=[];fetch(new URL(SI15_WELT,location.href)).then(r=>r.json()).then(j=>{SI15CC=j.map(c=>({cc:c.cc}));if(SI15){SI15.bleib=1;si15Mal()}}).catch(()=>{SI15CC=null});return[]}const L=Q.map(c=>c.cc).filter((c,i,a)=>c&&a.indexOf(c)==i);return L.map(c=>[c,si15Land(c)]).sort((a,b)=>a[1].localeCompare(b[1],si15Loc()))}
+function si15HeimListe(){const L=si15LaenderAlle();return`<label class="si15-sel"><span>${si15t('Dein Heimatland')}</span><select data-si15c="heim"><option value="">${si15t('Selbst erkennen')}</option>${L.map(([c,n])=>`<option value="${c}" ${c==SI15.heim?'selected':''}>${si15e(n)}</option>`).join('')}</select></label>`}
+function si15MalLesen(){const s=SI15,n=s.F.length,k=s.gelesen||0,p=n?k/n:0,L=Object.entries(s.lz||{}).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ return`${si15Kopf(si15t('Einen Moment'))}<div class="si15-in si15-mitte"><div class="si15-ring" style="--p:${p}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="si15-rv" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${100-p*100}"/></svg><b id="si15pz">${Math.round(p*100)}%</b></div>
+ <h2 class="si15-h2">${si15t('Wir schauen uns deine Fotos an')}</h2><p class="si15-tx" id="si15lz">${si15t('{0} von {1}',[si15N(k),si15N(n)])}</p>
+ <div class="si15-zahlen"><span>${si15i('pin',16)}<b id="si15zg">${si15N(s.zg||0)}</b> ${si15t('mit Ort')}</span><span>${si15i('vid',16)}<b id="si15zv">${si15N(s.zv||0)}</b> ${si15t('Videos')}</span></div>
+ <div class="si15-entdeckt" id="si15ent">${L.map(([c])=>si15Flagge(c,'si15-pop')).join('')}</div>
+ <p class="si15-klein si15-zentr">${si15t('Lass die App offen. Bei Tausenden Fotos kann das eine Minute dauern.')}</p></div>
+ <footer class="si15-fuss"><button class="si15-pill si15-breit" data-si15="zurueck">${si15t('Abbrechen')}</button></footer>`}
+const si15Liste=()=>{const R=SI15.R;return R?[...R.reisen,...R.ohne]:[]};
+function si15MalListe(){const s=SI15,R=s.R,haupt=R.reisen.filter(r=>!r.ausflug),aus=R.reisen.filter(r=>r.ausflug),an=si15Liste().filter(r=>r.an),gps=s.X.filter(x=>x.t!=null&&!x.nd&&x.lat!=null).length,dat=s.X.filter(x=>x.t!=null&&!x.nd).length,mz=s.mz;
+ const nF=an.reduce((a,r)=>a+si15Anzahl(r).f,0),nV=an.reduce((a,r)=>a+si15Anzahl(r).v,0),mb=Math.round(nF*SI15_MB_FOTO+nV*SI15_MB_VIDEO);
+ const kopf=haupt.length?(haupt.length==1?si15t('Wir haben 1 Reise gefunden'):si15t('Wir haben {0} Reisen gefunden',[si15N(haupt.length)])):si15t('Keine Reisen mit Ort gefunden');
+ const info=[R.zuhause?si15t('{0} von zu Hause übersprungen',[si15N(R.zuhause)]):'',R.dup?si15t('{0} schon importiert',[si15N(R.dup)]):'',R.ohneDatum?si15t('{0} ohne Aufnahmedatum',[si15N(R.ohneDatum)]):''].filter(Boolean).join(' · ');
+ const warn=dat&&!gps?`<div class="si15-warn"><b>${si15i('pin',18)}${si15t('Deine Fotos haben keine Ortsdaten')}</b><p>${si15Apple()?si15t('Das iPhone hat den Ort entfernt. Tippe in der Auswahl auf „Optionen“, schalte „Standort“ ein und wähle die Fotos noch einmal aus.'):si15t('Dein Handy hat den Ort beim Auswählen entfernt. Wir haben nach Datum sortiert. Wähle unten bei jeder Reise das Land.')}</p><button class="si15-pill" data-si15="nochmal">${si15t('Nochmal auswählen')}</button></div>`:dat&&gps/dat<.3?`<div class="si15-warn si15-warn2"><p>${si15t('Nur {0} % deiner Fotos haben einen Ort. Fotos ohne Ort sortieren wir nach Datum ein.',[Math.round(gps/dat*100)])}</p></div>`:'';
+ const heim=R.heim?`<button class="si15-zeile si15-zeile2" data-si15="heim">${si15i('home')}<span><small>${R.heimQuelle=='haeufig'?si15t('Zuhause erkannt'):si15t('Zuhause')}</small><b>${si15Flagge(R.heim)} ${si15e(si15Land(R.heim))}</b></span><em>${si15t('Ändern')}</em></button>${s.heimWahl?si15HeimListe():''}`:'';
+ const rechts=si15Liste().length>1?`<button class="si15-tk ${mz?'si15-an':''}" data-si15="mz">${mz?si15t('Fertig'):si15t('Zusammenführen')}</button>`:'';
+ return`${si15Kopf(si15t('Gefunden'),{rechts})}<div class="si15-in"><div class="si15-ergk"><p class="si15-lbl">${si15t('{0} Fotos und Videos',[si15N(s.X.length)])}</p><h1 class="si15-h1 si15-h1k">${si15e(kopf)}</h1>${info?`<p class="si15-klein0">${si15e(info)}</p>`:''}</div>
+ ${warn}${heim}${mz?`<p class="si15-hw">${si15i('merge',16)}${si15t('Tippe die Reisen an, die zusammengehören.')}</p>`:''}
+ <div class="si15-karten">${haupt.map(si15Karte).join('')}</div>
+ ${aus.length?`<h3 class="si15-abs">${si15t('Tagesausflüge')}<small>${si15t('Nur ein Tag. Haken setzen, wenn du sie willst.')}</small></h3><div class="si15-karten si15-klein2">${aus.map(si15Karte).join('')}</div>`:''}
+ ${R.ohne.length?`<h3 class="si15-abs">${si15t('Ohne Ort')}<small>${si15t('Diese Fotos haben keinen Ort. Wähle ein Land, dann wird eine Reise daraus.')}</small></h3><div class="si15-karten si15-klein2">${R.ohne.map(si15Karte).join('')}</div>`:''}
+ ${!si15Liste().length?`<div class="si15-leer">${si15i('spark',28)}<p>${si15t('Unter diesen Fotos war keine Reise. Wähle mehr Fotos aus, gern alle.')}</p><button class="si15-pill" data-si15="nochmal">${si15t('Andere Fotos auswählen')}</button></div>`:''}</div>
+ <footer class="si15-fuss">${mz?`<button class="si15-gold si15-breit" data-si15="mergeGo" ${mz.size>1?'':'disabled'}>${si15i('merge',20)}${si15t('{0} Reisen zusammenführen',[mz.size])}</button>`:
+ `${an.length?`<label class="si15-spar"><input type="checkbox" data-si15c="spar" ${s.spar?'checked':''}><span class="si15-spt">${si15t('Speicher sparen (max. {0} pro Tag)',[SI15_PRO_TAG])}</span><small class="si15-mb" id="si15mb">${si15t('ca. {0} MB',[si15N(mb)])}</small></label>`:''}<button class="si15-gold si15-breit" data-si15="anlegen" ${an.length?'':'disabled'}>${an.length==1?si15t('1 Reise anlegen'):si15t('{0} Reisen anlegen',[an.length])}</button>`}</footer>`}
+function si15Anzahl(r){if(!SI15.spar)return{f:r.fotos,v:r.videos};const L=si15Auswahl(r);return{f:L.filter(x=>!x.video).length,v:L.filter(x=>x.video).length}}
+// Speicher sparen: pro Tag höchstens N, gleichmäßig über den Tag verteilt (Videos zählen mit)
+function si15Auswahl(r){if(!SI15?.spar)return r.ph;const T={};for(const x of r.ph)(T[x.d]||=[]).push(x);const out=[];for(const L of Object.values(T)){if(L.length<=SI15_PRO_TAG){out.push(...L);continue}const k=L.length/SI15_PRO_TAG;for(let i=0;i<SI15_PRO_TAG;i++)out.push(L[Math.floor(i*k)])}return out.sort((a,b)=>a.t-b.t)}
+function si15Zeitraum(s,e){try{const f=new Intl.DateTimeFormat(si15Loc(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(s+'T12:00Z'),b=new Date(e+'T12:00Z');return s==e?new Intl.DateTimeFormat(si15Loc(),{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(a):f.formatRange?f.formatRange(a,b):f.format(a)+' – '+f.format(b)}catch(e){return s+' – '+e}}
+function si15Karte(r){const s=SI15,th=r.cover!=null?s.th[r.cover]:null,L=r.laender.length?r.laender:r.landWahl?[r.landWahl]:[],mz=s.mz,an=mz?mz.has(r.id):r.an;
+ const sub=[r.fotos?(r.fotos==1?si15t('1 Foto'):si15t('{0} Fotos',[si15N(r.fotos)])):'',r.videos?(r.videos==1?si15t('1 Video'):si15t('{0} Videos',[si15N(r.videos)])):'',r.dauer>1?si15t('{0} Tage',[r.dauer]):''].filter(Boolean).join(' · ');
+ return`<article class="si15-kt2 ${an?'si15-an':''} ${r.ohne&&!r.landWahl?'si15-ohne':''}" data-r="${r.id}"><button class="si15-cov" data-si15="${mz?'mzw':'det'}" data-v="${r.id}" aria-label="${si15e(si15t('Reise bearbeiten')+': '+si15Titel(r))}">
+ <span class="si15-bild" data-cov="${r.id}" style="--g:${si15Verlauf(L[0]||'')}">${th?`<img src="${th}" alt="">`:`<i>${si15i(r.ohne?'cal':'img',34)}</i>`}</span>
+ <span class="si15-fls">${L.slice(0,4).map(c=>si15Flagge(c)).join('')}</span>
+ <span class="si15-txt"><b>${si15e(si15Titel(r))}</b><small>${si15e(si15Zeitraum(r.s,r.e))}</small><small class="si15-sub">${si15e(sub)}</small></span>
+ ${r.ziel&&r.modus!='neu'?`<span class="si15-alb">${si15i('box',14)}${si15e(si15t('Kommt ins Album: {0}',[r.zielTitel]))}</span>`:''}</button>
+ <button class="si15-hk" data-si15="${mz?'mzw':'an'}" data-v="${r.id}" role="checkbox" aria-checked="${an}" aria-label="${si15e(si15t('Importieren')+': '+si15Titel(r))}">${si15i('ok',20)}</button>
+ ${r.ohne&&!mz?`<label class="si15-lw">${si15i('pin',16)}<select data-si15c="land" data-v="${r.id}" aria-label="${si15t('Land wählen')}"><option value="">${si15t('Land wählen')}</option>${si15LaenderAlle().map(([c,n])=>`<option value="${c}" ${c==r.landWahl?'selected':''}>${si15e(n)}</option>`).join('')}</select></label>`:''}</article>`}
+function si15Verlauf(cc){const P=['#1E4E79,#E2AE45','#7A3E5B,#F2C255','#22585A,#BFE3D0','#3B3A7A,#E8B7C8','#6B4A2A,#F7D98B'];let h=0;for(const c of cc||'?')h=h*31+c.charCodeAt(0);return`linear-gradient(150deg,${P[Math.abs(h)%P.length]})`}
+// Titel: eine Stadt dominiert → Stadt; zwei → „A & B“; sonst Land; mehrere Länder → „A & B“ / „A, B & C“ / „A, B + n“
+function si15Titel(r){if(r.titel)return r.titel;const L=r.laender.length?r.laender:r.landWahl?[r.landWahl]:[];
+ if(!L.length){try{return si15t('Reise im {0}',[new Intl.DateTimeFormat(si15Loc(),{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.s+'T12:00Z'))])}catch(e){return si15t('Meine Reise')}}
+ if(L.length==1){const O=r.orte||[],n=r.mitGps||1;if(O[0]&&O[0].n/n>=.75)return O[0].name;if(O[1]&&(O[0].n+O[1].n)/n>=.7)return[O[0],O[1]].sort((a,b)=>a.t-b.t).map(o=>o.name).join(' & ');return si15Land(L[0])}
+ const N=L.map(si15Land);return(N.length==2?N.join(' & '):N.length==3?N[0]+', '+N[1]+' & '+N[2]:N.slice(0,2).join(', ')+' + '+(N.length-2)).slice(0,40)}
+function si15MalDetail(){const s=SI15,r=si15Liste().find(x=>x.id==s.det);if(!r){s.det=null;return si15MalListe()}const T={};for(const x of r.ph)(T[x.d]||=[]).push(x);const tage=Object.keys(T).sort();
+ const kand=r.ph.filter(x=>!x.video||s.th[x.i]).filter((x,i,a)=>a.length<=12||i%Math.ceil(a.length/12)==0).slice(0,12);s.kand=kand;
+ return`${si15Kopf(si15t('Reise bearbeiten'))}<div class="si15-in"><label class="si15-feld"><span>${si15t('Name der Reise')}</span><input data-si15c="titel" maxlength="40" value="${si15e(si15Titel(r))}"></label>
+ <p class="si15-lbl si15-mt">${si15t('Cover')}</p><div class="si15-covs">${kand.map(x=>`<button data-si15="cover" data-v="${x.i}" class="${r.cover==x.i?'si15-an':''}" aria-label="${si15t('Als Cover nehmen')}"><span data-th="${x.i}">${s.th[x.i]?`<img src="${s.th[x.i]}" alt="">`:''}</span>${x.video?si15i('vid',14):''}</button>`).join('')}</div>
+ ${r.ziel?`<div class="si15-seg"><button data-si15="modus" data-v="alb" class="${r.modus!='neu'?'si15-an':''}">${si15e(si15t('Ins Album: {0}',[r.zielTitel]))}</button><button data-si15="modus" data-v="neu" class="${r.modus=='neu'?'si15-an':''}">${si15t('Als neue Reise')}</button></div>`:''}
+ ${r.ohne||r.landWahl?`<label class="si15-sel"><span>${si15t('Land')}</span><select data-si15c="land" data-v="${r.id}"><option value="">${si15t('Land wählen')}</option>${si15LaenderAlle().map(([c,n])=>`<option value="${c}" ${c==r.landWahl?'selected':''}>${si15e(n)}</option>`).join('')}</select></label>`:''}
+ <p class="si15-lbl si15-mt">${si15t('Tage')}</p><div class="si15-tage">${tage.map((d,i)=>`${i?`<button class="si15-schnitt" data-si15="teilen" data-v="${d}">${si15i('cut',15)}${si15t('Hier in zwei Reisen teilen')}</button>`:''}<div class="si15-tag"><b>${si15e(si15Zeitraum(d,d))}</b><span>${[...new Set(T[d].map(x=>si15OrtVon(r,x)).filter(Boolean))].slice(0,3).map(si15e).join(', ')||'&nbsp;'}</span><em>${si15N(T[d].length)}</em></div>`).join('')}</div>
+ <button class="si15-link" data-si15="an" data-v="${r.id}">${r.an?si15t('Diese Reise nicht importieren'):si15t('Doch importieren')}</button></div>
+ <footer class="si15-fuss"><button class="si15-gold si15-breit" data-si15="zurueck">${si15t('Fertig')}</button></footer>`}
+function si15MalAnlegen(){const s=SI15,a=s.anl||{k:0,n:1};return`${si15Kopf(si15t('Reisen werden angelegt'),{ohneZ:1})}<div class="si15-in si15-mitte"><div class="si15-stapel" id="si15st">${a.th?`<img src="${a.th}" alt="">`:''}</div>
+ <h2 class="si15-h2" id="si15at">${si15e(a.titel||si15t('Los geht’s'))}</h2><div class="si15-bar"><i id="si15ab" style="width:${a.k/a.n*100}%"></i></div><p class="si15-tx" id="si15an">${si15t('{0} von {1}',[si15N(a.k),si15N(a.n)])}</p><p class="si15-klein si15-zentr">${si15t('Lass die App offen, bis alles gespeichert ist.')}</p></div>`}
+function si15MalFertig(){const s=SI15,e=s.erg;return`${si15Kopf('',{ohneZ:1,rechts:`<button class="si15-rb" data-si15="zu" aria-label="${si15t('Schließen')}">${si15i('x',22)}</button>`})}<div class="si15-in si15-mitte si15-fertig">
+ <div class="si15-fan si15-fan2">${e.th.slice(0,3).map((u,i)=>`<img src="${u}" alt="" style="--r:${[-10,2,12][i]}deg">`).join('')}</div>
+ <p class="si15-lbl">${si15t('Geschafft')}</p><h1 class="si15-h1">${e.reisen==1?si15t('1 Reise angelegt'):si15t('{0} Reisen angelegt',[si15N(e.reisen)])}</h1>
+ <p class="si15-tx">${si15t('{0} Fotos und Videos sind jetzt in deinen Erinnerungen.',[si15N(e.ok)])}</p><div class="si15-fls2">${e.laender.slice(0,14).map(c=>si15Flagge(c,'si15-pop')).join('')}</div>
+ ${e.neuL?`<p class="si15-gd">${e.neuL==1?si15t('1 Land ist jetzt gold auf deiner Karte'):si15t('{0} Länder sind jetzt gold auf deiner Karte',[e.neuL])}</p>`:''}${e.bad?`<p class="si15-klein si15-zentr">${si15t('{0} Dateien ließen sich nicht lesen und wurden übersprungen.',[si15N(e.bad)])}</p>`:''}</div>
+ <footer class="si15-fuss">${typeof go=='function'?`<button class="si15-gold si15-breit" data-si15="karte">${si15i('globe',20)}${si15t('Auf der Weltkarte ansehen')}</button>`:''}<button class="si15-pill si15-breit" data-si15="zu">${si15t('Fertig')}</button></footer>`}
+
+// ===== Bedienung =====
+function si15Klick(e){const b=e.target.closest('[data-si15]');if(!b||b.disabled)return;const s=SI15,a=b.dataset.si15,v=b.dataset.v;
+ if(a=='zurueck')return si15Zurueck();if(a=='zu')return si15Zu();if(a=='heim'){s.heimWahl=!s.heimWahl;s.bleib=1;si15Mal();return}
+ if(a=='waehlen'||a=='nochmal')return si15Waehlen();
+ if(a=='an'){const r=si15Liste().find(x=>x.id==v);if(!r)return;if(r.ohne&&!r.landWahl&&!r.an){/* ohne Land geht auch: Reise ohne Ort */}r.an=!r.an;s.bleib=1;si15Mal();return}
+ if(a=='det'){s.det=v;si15Mal();si15DetailThumbs();return}
+ if(a=='mz'){s.mz=s.mz?null:new Set();s.bleib=1;si15Mal();return}if(a=='mzw'){s.mz.has(v)?s.mz.delete(v):s.mz.add(v);s.bleib=1;si15Mal();return}
+ if(a=='mergeGo')return si15Merge();if(a=='teilen')return si15Teilen(v);
+ if(a=='cover'){const r=si15Liste().find(x=>x.id==s.det);r.cover=+v;r.coverEigen=1;s.bleib=1;si15Mal();return}
+ if(a=='modus'){const r=si15Liste().find(x=>x.id==s.det);r.modus=v;s.bleib=1;si15Mal();return}
+ if(a=='anlegen')return si15Anlegen();if(a=='karte'){si15Zu();try{go(3)}catch(e){}return}}
+function si15Aend(e){const t=e.target,k=t.dataset.si15c,s=SI15;if(!k)return;
+ if(k=='heim'){s.heim=t.value;s.heimWahl=0;si15HeimSetzen(t.value);if(s.R){si15Gruppieren();return}si15Mal();return}
+ if(k=='land'){const r=si15Liste().find(x=>x.id==t.dataset.v);if(!r)return;r.landWahl=t.value;r.an=!!t.value;delete r.titel;s.bleib=1;si15Mal();return}
+ if(k=='spar'){s.spar=t.checked;s.bleib=1;si15Mal()}}
+function si15Eing(e){const t=e.target;if(t.dataset.si15c!='titel')return;const r=si15Liste().find(x=>x.id==SI15.det);if(r)r.titel=t.value.slice(0,40)}
+function si15Merge(){const s=SI15,L=si15Liste().filter(r=>s.mz.has(r.id));if(L.length<2)return;const o=si15Opt(),land=L.find(r=>r.landWahl)?.landWahl;const m=SI15K.merge(L,o);if(land&&!m.laender.length)m.landWahl=land;const weg=new Set(L.slice(1).map(r=>r.id));
+ const R=s.R;R.reisen=R.reisen.filter(r=>!weg.has(r.id));R.ohne=R.ohne.filter(r=>!weg.has(r.id));if(!m.ohne&&R.ohne.includes(m)){R.ohne=R.ohne.filter(r=>r!=m);R.reisen.push(m)}m.ausflug=!m.ohne&&m.tage<2;m.an=true;R.reisen.sort((a,b)=>a.s<b.s?-1:1);s.mz=null;si15OrteFuer([m]).then(()=>{si15CoverWahl(m);si15Mal()});si15Mal();if(typeof toast=='function')toast(si15t('Zusammengeführt'))}
+function si15Teilen(tag){const s=SI15,r=si15Liste().find(x=>x.id==s.det);if(!r)return;const b=SI15K.teilen(r,tag,si15Opt());if(!b)return;b.id=r.id+'_'+si15Id().slice(-4);const L=r.ohne?s.R.ohne:s.R.reisen;L.splice(L.indexOf(r)+1,0,b);delete r.coverEigen;for(const x of[r,b])x.ausflug=!x.ohne&&x.tage<2;s.det=null;si15Mal();si15OrteFuer([r,b]).then(()=>{if(SI15!==s)return;for(const x of[r,b])si15CoverWahl(x);s.bleib=1;si15Mal()});if(typeof toast=='function')toast(si15t('In zwei Reisen geteilt'))}
+
+// ===== Fotoauswahl =====
+function si15Waehlen(){// In der App: die robuste Auswahl (fwInp/askF: iOS ohne change, Wartehinweis, Protokoll), nur mit Videos im accept
+ if(typeof askF=='function'&&typeof fwInp=='function'&&typeof FW!='undefined'){const i=fwInp();FW.si15acc=FW.si15acc||i.accept;i.accept='image/*,video/*';fref={si15:1};askF();return}
+ let i=document.getElementById('si15f');if(!i){i=document.createElement('input');i.type='file';i.id='si15f';i.multiple=true;i.accept='image/*,video/*';i.hidden=true;document.body.append(i);const an=()=>{if(!i.files?.length||i.dataset.da==i.dataset.tok)return;i.dataset.da=i.dataset.tok;const L=[...i.files];si15Dateien(L)};i.addEventListener('change',an);i.addEventListener('input',an);addEventListener('focus',()=>setTimeout(an,700))}
+ i.value='';i.dataset.tok=Date.now();i.click()}
+// Einstieg mit Dateien (aus gotF der App oder der eigenen Auswahl)
+const si15AccZurueck=()=>{if(typeof FW!='undefined'&&FW.si15acc&&FW.inp){FW.inp.accept=FW.si15acc;FW.si15acc=null}};
+async function si15Dateien(L){si15AccZurueck();if(!SI15)si15Auf();const s=SI15;
+ L=[...L].filter(f=>f&&f.size>0&&(/^(image|video)\//.test(f.type||'')||/\.(jpe?g|png|webp|heic|heif|avif|gif|tiff?|mov|mp4|m4v|3gp)$/i.test(f.name||'')||!f.type));
+ if(!L.length){if(typeof toast=='function')toast(si15t('Das sind keine Fotos oder Videos'));return}
+ s.F=L;s.X=new Array(L.length);s.gelesen=0;s.zg=0;s.zv=0;s.lz={};s.schritt='lesen';s.det=null;s.mz=null;si15Mal();if(typeof wach=='function')wach(1);
+ try{await si15Lesen()}catch(e){if(!SI15)return;si15Fehler(e);return}if(!SI15||s.stop||SI15!==s)return;si15Gruppieren()}
+function si15Fehler(e){const s=SI15;s.schritt='start';si15Mal();if(typeof toast=='function')toast(si15t('Das hat nicht geklappt. Versuch es mit weniger Fotos.'));console.warn('si15',e)}
+
+// ===== Lesen im Web Worker (Rückfall: Haupt-Thread in Häppchen) =====
+const SI15_WK=`const K=(${si15Kern.toString()})();let W0=null;
+const welt=u=>W0??=fetch(u).then(r=>r.json()).then(L=>K.welt(L)).catch(()=>null);
+onmessage=async e=>{const m=e.data;if(m.welt){welt(m.welt);return}if(!m.dateien)return;const W=await welt(m.url);const L=m.dateien,out=[];let i=0,last=Date.now();
+ const lauf=async()=>{while(i<L.length){const k=i++,f=L[k];let o;try{o=await K.lesen(f,m.tz)}catch(x){o={fehler:1}}if(o.lat!=null)o.cc=K.land(o.lat,o.lon,W||undefined)||'';out.push([m.von+k,o]);if(out.length>=60||Date.now()-last>120){postMessage({teil:out.splice(0)});last=Date.now()}}};
+ await Promise.all([lauf(),lauf(),lauf(),lauf()]);postMessage({teil:out.splice(0),fertig:m.von+L.length})}`;
+async function si15Lesen(){const s=SI15,F=s.F,tz=new Date().getTimezoneOffset(),url=new URL(SI15_WELT,location.href).href;let wk=null;
+ try{wk=new Worker(URL.createObjectURL(new Blob([SI15_WK],{type:'text/javascript'})))}catch(e){wk=null}
+ if(wk){s.wk=wk;await new Promise((ok,nein)=>{let fertig=0;const PAK=200;let von=0;const naechst=()=>{if(von>=F.length)return;wk.postMessage({dateien:F.slice(von,von+PAK),von,tz,url});von+=PAK};
+   wk.onmessage=e=>{if(SI15!==s||s.stop){ok();return}const m=e.data;if(m.teil)si15Teil(m.teil);if(m.fertig!=null){fertig=m.fertig;if(fertig>=F.length){wk.terminate();s.wk=null;ok()}else naechst()}};wk.onerror=e=>{e.preventDefault?.();try{wk.terminate()}catch(x){}s.wk=null;s.wkFehler=1;si15LesenHaupt(s,fertig).then(ok,nein)};wk.postMessage({welt:url});naechst()});return}
+ await si15LesenHaupt(s,0)}
+async function si15LesenHaupt(s,ab){if(!SI15K.W){try{SI15K.welt(await(await fetch(new URL(SI15_WELT,location.href))).json())}catch(e){}}const tz=new Date().getTimezoneOffset();
+ for(let i=ab;i<s.F.length;i+=8){if(SI15!==s||s.stop)return;const T=await Promise.all(s.F.slice(i,i+8).map(async(f,k)=>{let o;try{o=await SI15K.lesen(f,tz)}catch(e){o={}}if(o.lat!=null)o.cc=SI15K.land(o.lat,o.lon)||'';return[i+k,o]}));si15Teil(T);await new Promise(r=>setTimeout(r,0))}}
+function si15Teil(T){const s=SI15;for(const[i,o]of T){const f=s.F[i];o.i=i;if(o.t==null){const l=f.lastModified||0;if(l&&Math.abs(Date.now()-l)>9e5){const d=new Date(l);o.t=SI15K.wand(d.getFullYear(),d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes());o.q='datei'}else o.nd=1}
+  s.X[i]=o;s.gelesen++;if(o.lat!=null)s.zg++;if(o.video)s.zv++;if(o.cc)s.lz[o.cc]=(s.lz[o.cc]||0)+1}
+ const p=s.gelesen/s.F.length,$$=q=>s.o.querySelector(q);if(!$$('#si15pz'))return;$$('#si15pz').textContent=Math.round(p*100)+'%';$$('.si15-rv').setAttribute('stroke-dashoffset',String(100-p*100));$$('#si15lz').textContent=si15t('{0} von {1}',[si15N(s.gelesen),si15N(s.F.length)]);$$('#si15zg').textContent=si15N(s.zg);$$('#si15zv').textContent=si15N(s.zv);
+ const ent=$$('#si15ent'),da=new Set([...ent.querySelectorAll('[data-cc]')].map(x=>x.dataset.cc));for(const c of Object.keys(s.lz).slice(0,24))if(!da.has(c)){ent.insertAdjacentHTML('beforeend',si15Flagge(c,'si15-pop').replace('<span ','<span data-cc="'+c+'" '))}}
+
+// ===== Gruppieren, Orte, Cover =====
+function si15Bekannt(){const K=new Set();try{for(const t of(typeof trips=='function'?trips():Object.values(S.trips||{})))for(const k of Object.values(t.pk||{}))K.add(k)}catch(e){}return K}
+const si15Key=(x,f)=>{const d=SI15K.tag(x.t),h=new Date(x.t).toISOString().slice(11,16);return(x.video?'v':'')+f.size+'-'+d+h};
+const si15Opt=()=>{let alt=[];try{alt=(typeof trips=='function'?trips():Object.values(S.trips||{})).filter(t=>!t.demo).map(t=>({id:t.id,title:t.title,start:t.start,end:t.end}))}catch(e){}return{heim:SI15.heim,alt}};
+async function si15Gruppieren(){const s=SI15,B=si15Bekannt();for(const x of s.X){if(!x)continue;x.dup=0;if(x.t!=null&&!x.nd){x.k=si15Key(x,s.F[x.i]);if(B.has(x.k))x.dup=1}}
+ const X=s.X.filter(Boolean),o=si15Opt();for(const x of X){delete x.zu;delete x.perDatum;delete x.d}
+ s.R=SI15K.gruppen(X,o);s.schritt='liste';s.det=null;if(!s.heim&&s.R.heim)s.heimAuto=s.R.heim;si15Mal();
+ await si15OrteFuer(si15Liste());if(SI15!==s)return;for(const r of si15Liste())si15CoverWahl(r);s.bleib=1;si15Mal()}
+// Ortsnamen: App-Funktion ortAt (nah/*.csv) oder eigener Lader derselben Dateien
+const SI15NAH={};async function si15Ort(la,lo){if(typeof ortAt=='function'){try{return await ortAt(la,lo,[])}catch(e){}}
+ const k=Math.floor(la/10)+'_'+Math.floor(lo/10);let L=[];try{L=await(SI15NAH[k]??=fetch(SI15_NAH+k+'.csv').then(r=>r.ok?r.text():'').then(t=>t.split('\n').filter(Boolean).map(l=>l.split('\t'))))}catch(e){}
+ // gleiche Regel wie ortAt der App: größte Stadt in Reichweite, sonst der nächste Ort
+ let b=null,n=null,w=null;for(const x of L){if(Math.abs(x[2]-la)>.6)continue;const d=SI15K.km(+x[2],+x[3],la,lo),p=+x[4];if(p==-1){if(d<25&&(!w||d<w[0]))w=[d,x];continue}const R=p==-2?12:2+Math.sqrt(p)/75,v=p==-2?7e4:p;if(d<=R&&(v>=15e4||p==-2)&&(!b||v>b[0]))b=[v,x];const sc=d/Math.pow(Math.max(v,300),.18);if(d<40&&(!n||sc<n[2]))n=[d,x,sc]}
+ const z=b?.[1]||(n&&n[0]<12?n[1]:null)||w?.[1]||n?.[1];return z?{name:z[0],cc:z[1],lat:+z[2],lon:+z[3]}:null}
+async function si15OrteFuer(L){const C={},job=[];for(const r of L){const B=SI15K.buendel(r).slice(0,6);r.bu=B;for(const b of B){const k=b.k;if(!C[k])C[k]={b,p:null},job.push(C[k])}}
+ let i=0;await Promise.all([0,1,2].map(async()=>{while(i<job.length){const j=job[i++];j.p=await si15Ort(j.b.la,j.b.lo)}}));
+ for(const r of L){const M={};for(const b of r.bu||[]){const p=C[b.k]?.p;b.ort=p?.name||si15Land(b.cc);b.p=p;if(b.ort){const m=M[b.ort]||={name:b.ort,n:0,t:b.t};m.n+=b.n;m.t=Math.min(m.t,b.t)}}r.orte=Object.values(M).sort((a,b)=>b.n-a.n)}}
+// Ort eines Fotos: nächstes Orts-Bündel; ohne GPS der Ort des zeitlich nächsten Fotos (max. 3 Tage), wie der bisherige Import
+function si15OrtVon(r,x){if(x.lat==null){let n=null;for(const y of r.ph)if(y.lat!=null&&(!n||Math.abs(y.t-x.t)<Math.abs(n.t-x.t)))n=y;return n&&Math.abs(n.t-x.t)<2592e5?si15OrtVon(r,n):''}let best=null,bd=1e9;for(const b of r.bu||[]){const d=SI15K.km(b.la,b.lo,x.lat,x.lon);if(d<bd){bd=d;best=b}}return best&&bd<60?best.ort:si15Land(x.cc)}
+// Cover: Foto (kein Video) aus dem größten Ort, etwa in der Mitte der Reise
+function si15CoverWahl(r){if(r.coverEigen&&r.ph.some(x=>x.i==r.cover))return;const top=r.bu?.[0],F=r.ph.filter(x=>!x.video),N=top?F.filter(x=>x.lat!=null&&SI15K.km(top.la,top.lo,x.lat,x.lon)<15):[],L=N.length?N:F.length?F:r.ph;r.cover=L[Math.floor(L.length*.45)]?.i??null}
+// Vorschaubilder nur für sichtbare Cover (wenige statt Tausende)
+let SI15TQ=[],SI15TL=0;function si15Vorschauen(){const s=SI15;for(const r of si15Liste())if(r.cover!=null&&!(r.cover in s.th))si15ThumbQ(r.cover)}
+function si15DetailThumbs(){const s=SI15;for(const x of s.kand||[])if(!(x.i in s.th))si15ThumbQ(x.i)}
+function si15ThumbQ(i){const s=SI15;if(s.thL[i])return;s.thL[i]=1;SI15TQ.push(i);si15ThumbLauf()}
+async function si15ThumbLauf(){if(SI15TL>=2)return;SI15TL++;try{while(SI15TQ.length&&SI15){const i=SI15TQ.shift(),s=SI15,f=s.F[i],x=s.X[i];let u='';try{const b=x?.video?await si15Poster(f,480):await si15Klein(f,480,.78);if(b)u=URL.createObjectURL(b)}catch(e){}if(SI15!==s)break;s.th[i]=u;
+  if(u)s.o.querySelectorAll(`[data-th="${i}"]`).forEach(el=>el.innerHTML=`<img src="${u}" alt="">`);for(const r of si15Liste())if(r.cover==i)s.o.querySelectorAll(`[data-cov="${r.id}"]`).forEach(el=>el.innerHTML=u?`<img src="${u}" alt="">`:el.innerHTML)}}finally{SI15TL--}}
+async function si15Klein(f,w,q){let bm;try{bm=await createImageBitmap(f)}catch(e){const u=URL.createObjectURL(f);try{bm=await new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u})}catch(x){return null}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}}
+ const W0=bm.width||bm.naturalWidth,H0=bm.height||bm.naturalHeight,k=Math.min(1,w/Math.max(W0,H0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W0*k));c.height=Math.max(1,Math.round(H0*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close?.();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));c.width=c.height=0;return b}
+// Video: ein Standbild (ca. 1 s) als JPEG; die Erinnerungen speichern keine Videos
+function si15Poster(f,w=1600){return new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(f);let fertig=0;const ende=b=>{if(fertig)return;fertig=1;clearTimeout(to);v.removeAttribute('src');v.load?.();URL.revokeObjectURL(u);ok(b)};const to=setTimeout(()=>ende(null),9000);
+ v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/3)}catch(e){ende(null)}};v.onseeked=()=>{try{const k=Math.min(1,w/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*k));c.height=Math.max(1,Math.round(v.videoHeight*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{c.width=c.height=0;ende(b)},'image/jpeg',.82)}catch(e){ende(null)}};v.onerror=()=>ende(null);v.src=u})}
+
+// ===== Anlegen mit den Datenstrukturen der App =====
+async function si15Anlegen(){const s=SI15;if(s.lauf)return;const L=si15Liste().filter(r=>r.an);if(!L.length)return;s.lauf=1;
+ const jobs=[];for(const r of L)for(const x of si15Auswahl(r))jobs.push({r,x});s.anl={k:0,n:jobs.length,titel:si15Titel(L[0])};s.schritt='anlegen';s.det=null;si15Mal();if(typeof wach=='function')wach(1);
+ try{await navigator.storage?.persist?.()}catch(e){}
+ const vorher=new Set();try{for(const t of trips())for(const p of t.places||[])if(p.cc)vorher.add(p.cc)}catch(e){}
+ const T=new Map();for(const r of L)T.set(r,si15Reise(r));
+ let ok=0,bad=0;const TH=[];let k=0;
+ const lauf=async()=>{while(jobs.length){const{r,x}=jobs.shift(),t=T.get(r),f=s.F[x.i];try{let b=f;if(x.video){b=await si15Poster(f,1600);if(!b)throw Error('Video-Bild')}const p=await putPhoto(b);
+   if(r.cover==x.i&&t.cover){t.cover.src='foto';t.cover.photo=p}(t.pk||={})[p]=x.k||si15Key(x,f);if(x.video)(t.vp||={})[p]=x.dauer||1;
+   const a=si15Moment(t,r,x);a.photos.push(p);ok++}catch(e){bad++}
+  k++;s.anl.k=k;s.anl.titel=si15Titel(r);if(k%4==0||!jobs.length){const $$=q=>s.o.querySelector(q);if($$('#si15ab')){$$('#si15ab').style.width=k/s.anl.n*100+'%';$$('#si15an').textContent=si15t('{0} von {1}',[si15N(k),si15N(s.anl.n)]);$$('#si15at').textContent=s.anl.titel;const u=s.th[r.cover];if(u&&$$('#si15st').dataset.u!=u){$$('#si15st').dataset.u=u;$$('#si15st').innerHTML=`<img src="${u}" alt="">`}}}if(k%25==0)for(const t of T.values())si15Speichern(t,1)}};
+ await Promise.all([lauf(),lauf()]);
+ for(const[r,t]of T){t.acts=t.acts.filter(a=>!(a.auto&&a.si15&&!a.photos.length));for(const a of t.acts)if(a.si15){a.photos.sort((p,q)=>(t.pk[p]||'').slice(-15)<(t.pk[q]||'').slice(-15)?-1:1);delete a.si15}if(!t.cover.photo&&t.cover.src=='foto'){const p=t.acts.find(a=>a.photos.length)?.photos[0];if(p)t.cover.photo=p;else t.cover.src='bild'}si15Speichern(t)}// Cover nicht lesbar (z. B. HEIC in Chrome) → erstes gespeichertes Foto
+ const laender=[...new Set(L.flatMap(r=>r.laender.length?r.laender:r.landWahl?[r.landWahl]:[]))];
+ if(typeof zaehle=='function')try{zaehle('import_fertig')}catch(e){}try{localStorage['rg-wow']||=new Date().toISOString().slice(0,10)}catch(e){}
+ for(const r of L)if(s.th[r.cover]&&TH.length<3&&!TH.includes(s.th[r.cover]))TH.push(s.th[r.cover]);// Cover verschiedener Reisen
+ s.erg={reisen:new Set([...T.values()].map(t=>t.id)).size,ok,bad,laender,neuL:laender.filter(c=>!vorher.has(c)).length,th:TH};s.lauf=0;s.schritt='fertig';si15Mal();if(typeof wach=='function')wach(0);
+ window.dispatchEvent(new CustomEvent('si15fertig',{detail:{reisen:s.erg.reisen,ok,bad}}))}
+function si15Speichern(t,still){try{if(typeof save=='function')save(t)}catch(e){}if(!still){try{if(typeof all=='function')all()}catch(e){}}}
+// Neue Reise (wie impGo0) oder bestehendes Album
+function si15Reise(r){const tit=si15Titel(r).trim()||si15t('Meine Reise');
+ if(r.ziel&&r.modus!='neu'&&S.trips[r.ziel]){const t=S.trips[r.ziel];t.acts||=[];t.places||=[];return t}
+ const ps=si15Orte(r),pal=typeof PAL!='undefined'?Object.keys(PAL):['meer'],h=typeof hash=='function'?hash(tit):tit.length;
+ const t={id:'t'+si15Id(),title:tit,start:r.s,startT:'',end:r.e,endT:'',places:ps,acts:[],costs:[],people:['Ich'],budget:0,pack:null,check:[],wx:{},photos:[],diary:{},si15:1,
+  cover:{src:'foto',style:typeof nextSty=='function'?nextSty():'',scene:typeof motifs=='function'?motifs(ps)[0]:'',pal:pal[Math.abs(h)%Math.min(4,pal.length)]}};S.trips[t.id]=t;return t}
+// Orte in Reihenfolge der Aufnahme (wie placesOf)
+function si15Orte(r){const O=[];for(const x of r.ph){const n=si15OrtVon(r,x);if(!n)continue;const b=(r.bu||[]).find(b=>b.ort==n),l=O.at(-1);if(l&&l.name==n){l.to=x.d;continue}if(O.some(o=>o.name==n))continue;if(O.length<40)O.push({id:si15Id(),name:n,cc:b?.p?.cc||x.cc||'',lat:b?.p?.lat??+(b?.la??x.lat).toFixed(3),lon:b?.p?.lon??+(b?.lo??x.lon).toFixed(3),from:x.d,to:x.d})}
+ if(!O.length&&(r.landWahl||r.laender[0])){const cc=r.landWahl||r.laender[0];O.push({id:si15Id(),name:si15Land(cc),cc,lat:null,lon:null,from:r.s,to:r.e})}
+ O.forEach((p,i)=>{if(!i)p.from=r.s;p.to=O[i+1]?.from||r.e});return O}
+// Ein Moment pro Tag und Ort (auto), so wie der bisherige Import
+function si15Moment(t,r,x){const ort=si15OrtVon(r,x)||(r.landWahl?si15Land(r.landWahl):'')||'',day=x.d>=t.start&&x.d<=t.end?x.d:t.start;
+ let a=t.acts.find(a=>a.auto&&a.day==day&&(a.ort||'')==ort);if(a){a.si15=1;return a}
+ if(ort&&!(t.places||[]).some(p=>p.name==ort)){const b=(r.bu||[]).find(b=>b.ort==ort),p={name:ort,cc:b?.p?.cc||x.cc||r.landWahl||'',lat:b?.p?.lat??(x.lat!=null?+x.lat.toFixed(3):null),lon:b?.p?.lon??(x.lon!=null?+x.lon.toFixed(3):null)};if(typeof ortDazu=='function')ortDazu(t,p,day);else t.places.push({id:si15Id(),...p,from:day,to:day,x:1})}
+ const hh=new Date(x.t).toISOString().slice(11,16);a={id:si15Id(),auto:1,si15:1,title:ort||si15t('Unterwegs'),day,time:hh,kind:typeof kindOf=='function'?kindOf(ort):'stadt',price:0,addr:'',link:'',desc:'',note:'',rating:0,photos:[],done:true,ort};t.acts.push(a);return a}
+
+if(navigator.webdriver)window.__si15={x:s=>eval(s)};
+
+// ---- Posten-Vorlage „Rendering {Jahr}“ (Sprint 14) – TikTok-Trend „Rendering 2026“ ----
+// Ablauf (Video 9:16, 1080×1920, 10/15/20 s): Startbild füllt den Hintergrund, Fotos fliegen von allen Seiten herein und stapeln sich
+// zur Collage (0–55 %), schnelle Vollbild-Schnitte (55–85 %), am Ende ein schräges Mosaik (85–100 %). In der Mitte „Rendering {Jahr}“ + Prozentzähler.
+// Fotos: automatisch alle Fotos aus Reisen/Erinnerungen des gewählten Jahres (trFotos/photos) + „Fotos hinzufügen“ aus der Galerie (bleiben nur im Speicher).
+// Leistung: jedes Foto wird EINMAL dekodiert und auf kleine Texturen verkleinert (320×240; Schnitte 720×1280; Startbild 1080×1920).
+// s14b: Reise-Modus ry14Reise(tid) – Titel „Brasil 26“ (Land/Ort + Jahr), Fotos der Reise; Auswahl-Karte ry14Wahl(tid,normalFn) vor jedem Reise-Video.
+// Keine Musik, kein fremdes Logo. Export/Teilen/Feed wie s12. Präfix ry14 (Funktionen, CSS, localStorage rg-ry14). Nutzt die s12-Klassen vl12-* für die gleiche Optik.
+const RY14B=typeof VL12_BASE!='undefined'?VL12_BASE:''; // Pfad zu zeichen.svg (App: gleiche Ebene)
+const RY14_MAX=150,RY14_EMPF=20,RY14_MIN=3; // höchstens 150 Fotos, ab 20 sieht es gut aus, Export ab 3
+let RY14={raf:0,gen:0,t0:0,pause:false,tp:0,res:null,exp:null,tx:new Map(),gal:[],gn:0,dat:null,wahlStart:false,prep:0,bereit:false,reise:null,wraf:0};
+const ry14LS=(k,v)=>{let o={};try{o=JSON.parse(localStorage['rg-ry14']||'{}')}catch(e){}if(v===undefined)return o[k];o[k]=v;try{localStorage['rg-ry14']=JSON.stringify(o)}catch(e){}};
+const ry14St=()=>RY14.st||(RY14.st=Object.assign({ord:'zufall',dauer:15,unter:'',farbe:0,seed:7,sel:{},start:{},rs:{}},ry14LS('st')||{}));
+const ry14Merk=()=>ry14LS('st',RY14.st);
+const ry14Ruhig=()=>typeof still!='undefined'?still:matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ry14Name=()=>(typeof APPNAME!='undefined'?APPNAME:'Rutavia').toUpperCase();
+const ry14Jetzt=()=>new Date().getFullYear();
+
+// ================= Fotos sammeln =================
+// App-Fotos aller vergangenen Reisen: {k,p,u,d,r}. d = Tag (YYYY-MM-DD), r = Bewertung des Erlebnisses (für das Startbild)
+function ry14AppFotos(){const T=typeof echt=='function'?echt():gone().filter(t=>!t.demo),L=[],seen=new Set();
+ const add=(p,d,r)=>{const k='a:'+p;if(seen.has(k)||!src(p))return;seen.add(k);L.push({k,p,u:src(p),th:tsrc(p),d:String(d||''),r:r||0,q:'app'})};
+ for(const t of T){if(typeof trFotos=='function')for(const e of trFotos(t))add(e.p,e.d||t.start,e.r);else for(const p of photos(t))add(p,t.start,0)}return L}
+function ry14Jahre(A=ry14AppFotos()){const s=new Set(A.map(e=>+e.d.slice(0,4)).filter(Boolean));s.add(ry14Jetzt());return[...s].sort((a,b)=>b-a)}
+const ry14Rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ry14Mix=(L,seed)=>{const R=ry14Rnd(seed),A=L.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A};
+const ry14Chrono=L=>L.map((e,i)=>[e,i]).sort((a,b)=>a[0].d<b[0].d?-1:a[0].d>b[0].d?1:a[1]-b[1]).map(z=>z[0]);
+// ================= Reise-Modus (s14b) =================
+// Titel „Brasil 26“: Land in Landessprache (nur lateinische Schrift), sonst App-Sprache; Alternativen: Land (App-Sprache), Reisetitel, erster Ort, eigener Titel.
+const RY14_SPR={BR:'pt',PT:'pt',CV:'pt',AO:'pt',MZ:'pt',ES:'es',MX:'es',AR:'es',CO:'es',PE:'es',CL:'es',CU:'es',CR:'es',DO:'es',EC:'es',UY:'es',PY:'es',BO:'es',VE:'es',GT:'es',PA:'es',HN:'es',NI:'es',SV:'es',PR:'es',
+ IT:'it',SM:'it',FR:'fr',MC:'fr',LU:'fr',SN:'fr',DE:'de',AT:'de',LI:'de',NL:'nl',DK:'da',NO:'nb',SE:'sv',FI:'fi',IS:'is',PL:'pl',CZ:'cs',SK:'sk',HU:'hu',HR:'hr',SI:'sl',RO:'ro',TR:'tr',AL:'sq',MT:'mt',EE:'et',LV:'lv',LT:'lt',
+ ID:'id',MY:'ms',VN:'vi',KE:'sw',TZ:'sw',GB:'en',IE:'en',US:'en',CA:'en',AU:'en',NZ:'en',ZA:'en',JM:'en',BS:'en',BB:'en',MU:'en',SC:'en',PH:'en',SG:'en',MV:'en',BE:'nl',CH:'de'};
+const ry14Trip=tid=>typeof S!='undefined'&&S.trips?.[tid]&&!S.trips[tid].del?S.trips[tid]:null;
+function ry14Endo(cc){const l=RY14_SPR[cc];if(!l)return'';try{const n=new Intl.DisplayNames([l],{type:'region'}).of(cc);return n&&n!=cc&&/^[\p{Script=Latin}\p{M}\s'’.\-]+$/u.test(n)?n:''}catch(e){return''}}
+const ry14Cn=cc=>typeof cname=='function'?cname(cc):'';
+function ry14Laender(t){const Z=new Map();for(const p of t.places||[])if(p.cc&&p.cc[1]!='-')Z.set(p.cc,(Z.get(p.cc)||0)+1);return[...Z.entries()].sort((a,b)=>b[1]-a[1]).map(z=>z[0])}
+const ry14TJahr=t=>+String(t.start||'').slice(0,4)||ry14Jetzt();
+const ry14Jz=(y,f)=>f=='voll'?String(y):(f=='apo'?'’':'')+String(y).slice(2);
+// Namensvorschläge ohne Jahr: [{k,n}]
+function ry14Namen(t){const C=ry14Laender(t),cc=C[0],L=[],kurz=s=>String(s||'').trim().length>=2&&String(s).trim().length<=22,add=(k,n)=>{n=String(n||'').trim();if(n&&!L.some(x=>x.n.toLowerCase()==n.toLowerCase()))L.push({k,n})};
+ const ti=kurz(t.title)?t.title.trim():'',ort=(t.places||[]).find(p=>p.name&&kurz(p.name))?.name;
+ if(C.length>1&&ti)add('titel',ti);if(cc){add('land',ry14Endo(cc));add('app',ry14Cn(cc))}add('titel',ti);add('ort',ort);if(!L.length)add('titel',String(t.title||'').trim().slice(0,22)||tr('Reise'));return L}
+const ry14Rs=(tid=RY14.reise)=>{const st=ry14St();st.rs||(st.rs={});return st.rs[tid]||(st.rs[tid]={name:'',jf:'kurz',eigen:'',unter:''})};
+function ry14Titel(t,rs=ry14Rs(t.id)){if((rs.eigen||'').trim())return rs.eigen.trim().slice(0,24);const N=ry14Namen(t),b=(N.find(n=>n.k==rs.name)||N[0])?.n||'';return(b+' '+ry14Jz(ry14TJahr(t),rs.jf||'kurz')).trim()}
+// Fotos einer Reise (auch laufende/zukünftige): trFotos (Erlebnisse + Bewertung), sonst photos(t)
+function ry14ReiseFotos(t){const L=[],seen=new Set(),add=(p,d,r)=>{const k='a:'+p;if(seen.has(k)||!src(p))return;seen.add(k);L.push({k,p,u:src(p),th:tsrc(p),d:String(d||''),r:r||0,q:'app'})};
+ if(typeof trFotos=='function')for(const e of trFotos(t))add(e.p,e.d||t.start,e.r);else for(const p of photos(t))add(p,t.start,0);return L}
+
+// Auswahl: Jahr-Modus = alle Fotos des Jahres, Reise-Modus = alle Fotos der Reise (über 150: gleichmäßig verteilt), dann eigene Änderungen (st.sel[sk]); dazu Galerie-Fotos (nur dieser Modus)
+function ry14Daten(){const st=ry14St(),R=RY14.reise?ry14Trip(RY14.reise):null;let y,J,alle,sk,titel='';
+ if(R){alle=ry14Chrono(ry14ReiseFotos(R));y=ry14TJahr(R);J=[];sk='r:'+R.id;titel=ry14Titel(R)}
+ else{const A=ry14AppFotos(),hat=j=>A.some(e=>+e.d.slice(0,4)==j);J=ry14Jahre(A);y=J.includes(+st.y)?+st.y:(hat(ry14Jetzt())?ry14Jetzt():J.find(hat)||ry14Jetzt());alle=ry14Chrono(A.filter(e=>+e.d.slice(0,4)==y));sk=y}
+ const gk=R?sk:'jahr',G=RY14.gal.filter(g=>!g.weg&&(g.sk||'jahr')==gk),gAn=G.filter(g=>!g.aus);
+ const platz=Math.max(0,RY14_MAX-gAn.length);let an;
+ if(st.sel[sk])an=new Set(st.sel[sk].filter(k=>alle.some(e=>e.k==k)));
+ else{const n=Math.min(platz,alle.length);an=new Set(alle.length<=n?alle.map(e=>e.k):Array.from({length:n},(_,i)=>alle[Math.floor((i+.5)*alle.length/n)].k))}
+ let L=[...alle.filter(e=>an.has(e.k)),...gAn];
+ L=st.ord=='chrono'?ry14Chrono(L):ry14Mix(L,st.seed+y);
+ const bsp=L.length<RY14_MIN;
+ if(bsp)L=ry14Bsp();
+ let s=L.find(e=>e.k==st.start[sk]);if(!s){const Q=L.filter(e=>e.r>0).sort((a,b)=>b.r-a.r);s=Q[0]||L[0]}
+ const folge=L.filter(e=>e!==s),dauer=[10,15,20].includes(+st.dauer)?+st.dauer:15;
+ return{y,J,sk,gk,t:R,titel,alle,G,an,L,start:s,folge,bsp,ok:!bsp,n:bsp?0:L.length,dauer,plan:ry14Plan(folge.length,dauer,st.seed*31+y)}}
+
+// Beispiel (ohne eigene Fotos): gezeichnete Motive, deutlich als „Beispiel“ markiert, Export/Posten gesperrt
+let RY14BSP=null;
+function ry14Bsp(){if(RY14BSP)return RY14BSP;RY14BSP=Array.from({length:48},(_,i)=>({k:'b:'+i,d:'',r:i==5?5:0,q:'bsp',art:i}));return RY14BSP}
+function ry14Male(g,w,h,n){const R=ry14Rnd(n*977+13),th=n%8,hue=(n*47)%360;const gr=(c,y0=0,y1=h)=>{const q=g.createLinearGradient(0,y0,0,y1);c.forEach((z,i)=>q.addColorStop(i/(c.length-1),z));return q};
+ const sun=(X,Y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,7);g.fill()};
+ const himmel=[['#1B2A5C','#6D4C8C','#F08C5A','#FBD38A'],['#5DA9E9','#BFE3F7'],['#0B1430','#273A6E'],['#86B6E0','#E8F2FA'],['#F3A86B','#F9DDA0'],['#2E1B4E','#C2557A','#F7B267'],['#7FC8E8','#DDF3FA'],['#101A3A','#1E2F5E']][th];
+ g.fillStyle=gr(himmel);g.fillRect(0,0,w,h);
+ if(th==0||th==5){sun(w*(.3+R()*.4),h*.55,h*.12,'#FFE9B8');g.fillStyle=gr(['#3A2A5C','#141030'],h*.6);g.beginPath();g.moveTo(0,h*.62);for(let x=0;x<=w;x+=w/10)g.lineTo(x,h*.6+Math.sin(x/w*7+n)*h*.03);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+  g.strokeStyle='#2A1F3A';g.lineWidth=w*.02;const px=w*(.15+R()*.6);g.beginPath();g.moveTo(px,h);g.quadraticCurveTo(px+w*.03,h*.6,px+w*.08,h*.35);g.stroke();g.fillStyle='#2A1F3A';for(let i=0;i<5;i++){g.beginPath();g.ellipse(px+w*.08,h*.35,w*.12,w*.025,i*1.25,0,7);g.fill()}}
+ else if(th==1||th==6){sun(w*(.6+R()*.3),h*.2,h*.08,'#FFFDF0');g.fillStyle=gr([`hsl(${195+hue%20},70%,45%)`,`hsl(${205+hue%20},75%,30%)`],h*.5);g.fillRect(0,h*.5,w,h*.5);g.fillStyle='#EAD7A8';g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.78);g.quadraticCurveTo(w*.5,h*.68,w,h*.9);g.lineTo(w,h);g.fill();g.strokeStyle='#ffffff66';g.lineWidth=2;for(let i=0;i<8;i++){const y=h*(.55+R()*.15),x=R()*w;g.beginPath();g.moveTo(x,y);g.lineTo(x+w*.1,y);g.stroke()}}
+ else if(th==2||th==7){sun(w*.75,h*.22,h*.07,'#F7D98B');let x=0;while(x<w){const bw=w*(.07+R()*.08),bh=h*(.25+R()*.45);g.fillStyle=R()<.5?'#141B38':'#1C2550';g.fillRect(x,h-bh,bw,bh);g.fillStyle='#F7D98B';for(let yy=h-bh+8;yy<h-6;yy+=12)for(let xx=x+4;xx<x+bw-4;xx+=9)if(R()<.35)g.fillRect(xx,yy,4,5);x+=bw+2}}
+ else if(th==3){sun(w*.25,h*.25,h*.06,'#FFF5D6');g.fillStyle='#5D7FA6';g.beginPath();g.moveTo(0,h*.8);g.lineTo(w*.3,h*.32);g.lineTo(w*.55,h*.65);g.lineTo(w*.78,h*.38);g.lineTo(w,h*.7);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle='#F4F7FB';g.beginPath();g.moveTo(w*.3,h*.32);g.lineTo(w*.24,h*.44);g.lineTo(w*.36,h*.44);g.fill();g.fillStyle='#2F5B3A';g.fillRect(0,h*.86,w,h*.14)}
+ else{sun(w*.7,h*.28,h*.1,'#FFF0C0');g.fillStyle=gr(['#E3A35E','#B86B36'],h*.55);g.beginPath();g.moveTo(0,h*.7);g.quadraticCurveTo(w*.3,h*.52,w*.6,h*.68);g.quadraticCurveTo(w*.8,h*.6,w,h*.66);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle='#6B3E22';for(let i=0;i<3;i++){const X=w*(.2+i*.25),Y=h*(.72+R()*.05);g.fillRect(X,Y-h*.12,w*.03,h*.12)}}
+ g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,w,h)}
+
+// ================= Texturen (einmal dekodieren, klein halten) =================
+const ry14Bmp=async c=>{if(typeof createImageBitmap=='function'){try{const b=await createImageBitmap(c);c.width=c.height=0;return b}catch(e){}}return c};
+function ry14Crop(im,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih),sw=w/k,sh=h/k;g.imageSmoothingQuality='high';g.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);return c}
+const ry14Bild=u=>new Promise(r=>{const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+// need: Map k → {e:Eintrag, b:0|1|2} (b: 1 = Schnitt 720×1280, 2 = Startbild 1080×1920). Lädt nur Fehlendes, 3 parallel.
+async function ry14Prep(need,onp){const Q=[...need.values()].filter(({e,b})=>{const t=RY14.tx.get(e.k);return!t||!t.s||(b&&(t.bq||0)<b)}),N=Q.length;let fertig=0,i=0;onp?.(0,N);
+ const eins=async({e,b})=>{const t=RY14.tx.get(e.k)||{};if(e.q=='bsp'){if(!t.s){const c=document.createElement('canvas');c.width=320;c.height=240;ry14Male(c.getContext('2d'),320,240,e.art);t.s=c}
+   if(b&&!t.b){const c=document.createElement('canvas');c.width=360;c.height=640;ry14Male(c.getContext('2d'),360,640,e.art);t.b=c;t.bq=2}RY14.tx.set(e.k,t);return}
+  const im=await ry14Bild(e.u);if(!im){RY14.tx.set(e.k,{s:null,kaputt:1});e.kaputt=1;return}
+  if(!t.s)t.s=await ry14Bmp(ry14Crop(im,320,240));
+  if(b&&(t.bq||0)<b){t.b?.close?.();t.b=await ry14Bmp(ry14Crop(im,b==2?1080:720,b==2?1920:1280));t.bq=b}
+  if(e.q=='gal'&&!e.th){try{e.th=ry14Crop(im,120,120).toDataURL('image/jpeg',.72)}catch(_){}}
+  im.src='';RY14.tx.set(e.k,t)};
+ await Promise.all(Array.from({length:3},async()=>{while(i<Q.length){const q=Q[i++];try{await eins(q)}catch(e){}fertig++;onp?.(fertig,N)}}))}
+function ry14Frei(){for(const t of RY14.tx.values()){t.s?.close?.();t.b?.close?.()}RY14.tx.clear()}
+// Welche Texturen braucht der Plan? Startbild groß, Schnitte mittel, alles andere klein.
+function ry14Bedarf(d){const M=new Map(),F=d.folge,put=(e,b)=>{if(!e)return;const o=M.get(e.k);if(!o||o.b<b)M.set(e.k,{e,b})};put(d.start,2);
+ for(const tl of d.plan.tiles)put(F[tl.i],0);for(const c of d.plan.cuts)put(F[c.i],1);for(const m of d.plan.mos)put(m.i<0?d.start:F[m.i],0);return M}
+
+// ================= Ablauf (Plan) =================
+// n = Fotos in der Folge (ohne Startbild). Collage: Raster 4×9 (deckt den Bildschirm sicher ab) + Extra-Kacheln, Ankunft immer schneller (Zeit ∝ Rang^0,62).
+function ry14Plan(n,dur,seed){const R=ry14Rnd(seed),W=1080,H=1920,T1=dur*.55,T2=dur*.85,FLY=.34,t1=Math.min(.5,dur*.035);n=Math.max(1,n);
+ // Schnitte: werden immer schneller (0,55 s → 0,2 s)
+ const cuts=[];{let t=T1,d=.55;while(t<T2-.05){const e=Math.min(T2,t+d);cuts.push({t0:t,t1:e,dx:R()-.5,dy:R()-.5});t=e;d=Math.max(.2,d*.86)}if(cuts.length>1&&cuts.at(-1).t1-cuts.at(-1).t0<.12){cuts.pop();cuts.at(-1).t1=T2}}
+ const K=cuts.length,tiles=[],ch=H/9;
+ for(let r=0;r<9;r++)for(let c=0;c<4;c++){const w=362+R()*30;tiles.push({cx:135+c*270+(R()-.5)*80,cy:ch/2+r*ch+(R()-.5)*50,w,h:w*.75})}
+ const E=Math.max(24,Math.min(64,n-36-K-8));for(let i=0;i<E;i++){const w=230+R()*110;tiles.push({cx:60+R()*(W-120),cy:80+R()*(H-160),w,h:w*.75})}
+ const ord=ry14Mix(tiles.map((_,i)=>i),seed+1),N=tiles.length,ende=T1-FLY-.06;
+ const T=ord.map((ti,rank)=>{const tl=tiles[ti],t0=t1+(ende-t1)*Math.pow(rank/(N-1),.62),dl=tl.cx,dr=W-tl.cx,du=tl.cy,dd=H-tl.cy;let s;
+  if(R()<.7){const m=Math.min(dl,dr,du*.7,dd*.7);s=m==dl?0:m==dr?1:m==du*.7?2:3}else s=Math.floor(R()*4);
+  const off=(R()-.5)*400,sx=s==0?-tl.w:s==1?W+tl.w:tl.cx+off,sy=s==2?-tl.h:s==3?H+tl.h:tl.cy+off;return{...tl,t0,sx,sy,i:rank%n}});
+ cuts.forEach((c,k)=>{c.i=n>=N+K?N+k:Math.min(n-1,Math.floor((k+.5)*n/K))});
+ // Mosaik: 5×9 Zellen, um −7° gedreht; Mitte = Startbild (i = −1); Rest gleichmäßig über alle Fotos verteilt
+ const mos=[];for(let r=-4;r<=4;r++)for(let c=-2;c<=2;c++)mos.push({c,r,dist:Math.hypot(c*1.33,r)});
+ const rest=ry14Mix(mos.filter(m=>m.c||m.r),seed+2);rest.forEach((m,j)=>{m.i=n>1?Math.floor((j+.5)*n/rest.length)%n:0});mos.find(m=>!m.c&&!m.r).i=-1;
+ const dm=Math.max(...mos.map(m=>m.dist));mos.forEach(m=>m.dist/=dm);
+ return{dur,T1,T2,FLY,tiles:T,cuts,mos}}
+
+// ================= Zeichnen (1080×1920) =================
+const RY14G=(()=>{const W=1080,H=1920,NAVY='#0A1A2E',CREAM='#FAF6EE';let x=null,P=null;
+ const FAM={PF:'"Playfair Display",Georgia,serif',FT:'Figtree,system-ui,sans-serif',CZ:'Cinzel,Georgia,serif'};
+ const FARBEN=[{n:'Gold',gl:'#F7D98B',g:'#D4A23A',m:'#E2AE45',d:'#B98121'},{n:'Rosé',gl:'#F8D3CC',g:'#D98F86',m:'#E7A79E',d:'#B86A62'},{n:'Türkis',gl:'#A8EBE6',g:'#3FB7B0',m:'#62CBC4',d:'#2A8C86'},{n:'Silber',gl:'#EEF1F6',g:'#AEB9C8',m:'#C7D0DC',d:'#8794A6'}];
+ const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,oc=t=>1-Math.pow(1-t,3),ob=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)},seg=(t,a,b)=>cl((t-a)/(b-a));
+ let logo=null;
+ async function lade(){if(!logo)logo=await ry14Bild(RY14B+'zeichen.svg');try{await Promise.all(['900 40px '+FAM.PF,'800 40px '+FAM.FT,'700 40px '+FAM.FT,'600 40px '+FAM.FT,'500 40px '+FAM.CZ].map(f=>document.fonts.load(f,'Rendering 0123456789 %ÄÖÜäöüñé')))}catch(e){}}
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+ function T(s,X,Y,{f='FT',w=700,sz=40,col=CREAM,al='center',ls=0,a=1,mw}={}){x.save();x.globalAlpha*=a;x.font=`${w} ${sz}px ${FAM[f]}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';if('letterSpacing' in x)x.letterSpacing=ls+'px';
+  if(mw){const m=x.measureText(s).width;if(m>mw)x.font=`${w} ${sz*mw/m}px ${FAM[f]}`}x.fillText(s,X,Y);x.restore()}
+ const gold=(y0,y1)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,P.gl);g.addColorStop(.55,P.m);g.addColorStop(1,P.d);return g};
+ const tex=(D,e)=>e?D.tex(e.k):null;
+ function platz(X,Y,w,h){x.fillStyle='#1D3B60';x.fillRect(X,Y,w,h)}
+ function kachel(D,e,X,Y,w,h){const t=tex(D,e);if(t?.s)x.drawImage(t.s,X,Y,w,h);else platz(X,Y,w,h)}
+ function voll(D,e,z,dx,dy){const t=tex(D,e),im=t?.b||t?.s;if(!im){x.fillStyle=NAVY;x.fillRect(0,0,W,H);return}
+  const iw=im.width,ih=im.height,k=Math.max(W/iw,H/ih)*z,dw=iw*k,dh=ih*k;x.drawImage(im,(W-dw)/2+dx*(dw-W),(H-dh)/2+dy*(dh-H),dw,dh)}
+ function mark(){const n=ry14Name(),sub=tv('Gemacht mit {0}',[n]);x.save();x.font=`500 34px ${FAM.CZ}`;if('letterSpacing' in x)x.letterSpacing='6px';const bw=x.measureText(n).width+56;x.restore();
+  const pw=Math.max(bw,360)+64,X0=W/2-pw/2;x.save();rr(X0,H-168,pw,124,30);x.fillStyle='rgba(10,26,46,.72)';x.fill();x.strokeStyle=P.g+'66';x.lineWidth=2;x.stroke();x.restore();
+  const lx=W/2-bw/2;if(logo)x.drawImage(logo,lx,H-150,44,44);T(n,lx+56,H-115,{f:'CZ',w:500,sz:34,col:P.gl,ls:6,al:'left'});T(sub,W/2,H-66,{sz:22,w:600,col:'rgba(250,246,238,.6)',ls:2,mw:pw-40})}
+ const EB=new WeakMap(); // Ebene je Ziel-Canvas
+ function tile(D,F,tl,t,FLY){const p=seg(t,tl.t0,tl.t0+FLY),e=oc(p),s=lerp(1.25,1,e),w=tl.w*s,h=tl.h*s,cx=lerp(tl.sx,tl.cx,e),cy=lerp(tl.sy,tl.cy,e),X=cx-w/2,Y=cy-h/2;
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(X+6,Y+10,w,h);kachel(D,F[tl.i],X,Y,w,h);
+  const wa=p<1?.3:.9*(1-seg(t,tl.t0+FLY,tl.t0+FLY+.16));if(wa>0){x.fillStyle=`rgba(250,246,238,${wa})`;x.fillRect(X,Y,w,h)}
+  x.strokeStyle='rgba(10,26,46,.55)';x.lineWidth=3;x.strokeRect(X,Y,w,h)}
+ // Haupt-Zeichnung: t in Sekunden, D = {plan, folge, start, tex(k), y, titel (Reise-Modus, sonst „Rendering {y}“), unter, bsp}
+ function draw(g,t,D,fi=0){x=g;P=FARBEN[fi]||FARBEN[0];const L=D.plan,{T1,T2,FLY,dur}=L,F=D.folge;x.save();x.clearRect(0,0,W,H);
+  try{
+   if(t<T1){ // Phase 1: Startbild + Collage
+    voll(D,D.start,lerp(1,1.08,seg(t,0,T1)),0,0);
+    // Gelandete Kacheln ändern sich nicht mehr → einmal in eine Ebene malen (gleiche Auflösung wie das Ziel), nur fliegende Kacheln jedes Bild neu
+    const cv=g.canvas,SC=cv.width/W;let E=EB.get(cv);if(!E||E.plan!==L||E.w!=cv.width||t<E.t){E=E&&E.w==cv.width?E:{c:document.createElement('canvas'),w:cv.width};E.c.width=cv.width;E.c.height=cv.height;E.plan=L;E.k=0;EB.set(cv,E)}E.t=t;
+    const ru=FLY+.17;if(E.k<L.tiles.length&&t>=L.tiles[E.k].t0+ru){const x0=x;x=E.c.getContext('2d');x.setTransform(SC,0,0,SC,0,0);while(E.k<L.tiles.length&&t>=L.tiles[E.k].t0+ru)tile(D,F,L.tiles[E.k++],t,FLY);x=x0}
+    if(E.k)x.drawImage(E.c,0,0,W,H);
+    for(let j=E.k;j<L.tiles.length;j++){const tl=L.tiles[j];if(t<tl.t0)break;tile(D,F,tl,t,FLY)}}
+   else if(t<T2){ // Phase 2: schnelle Vollbild-Schnitte
+    const c=L.cuts.find(c=>t<c.t1)||L.cuts.at(-1);if(c){const u=seg(t,c.t0,c.t1);voll(D,F[c.i],lerp(1.12,1.02,u),c.dx*.3*(1-u),c.dy*.3*(1-u));const fl=1-seg(t,c.t0,c.t0+.07);if(fl>0){x.fillStyle=`rgba(255,255,255,${fl*.35})`;x.fillRect(0,0,W,H)}}}
+   else{ // Phase 3: schräges Mosaik
+    x.fillStyle=NAVY;x.fillRect(0,0,W,H);const z=lerp(1.16,1,oc(seg(t,T2,dur))),cw=372,chh=279,gap=16;x.save();x.translate(W/2,H/2);x.rotate(-.12);x.scale(z,z);
+    for(const m of L.mos){const s=ob(seg(t,T2+m.dist*.3,T2+m.dist*.3+.32));if(s<=0)continue;const e=m.i<0?D.start:F[m.i],X=m.c*(cw+gap),Y=m.r*(chh+gap);x.save();x.translate(X,Y);x.scale(s,s);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(-cw/2+5,-chh/2+9,cw,chh);
+     if(m.i<0){const tt=tex(D,e),im=tt?.b||tt?.s;if(im){const iw=im.width,ih=im.height,k=Math.max(cw/iw,chh/ih),sw=cw/k,sh=chh/k;x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,-cw/2,-chh/2,cw,chh)}else platz(-cw/2,-chh/2,cw,chh)}else kachel(D,e,-cw/2,-chh/2,cw,chh);x.restore()}x.restore()}
+   // Lesbarkeit: dunkler Fleck hinter dem Text, Verlauf unten fürs Wasserzeichen
+   x.save();x.translate(W/2,1010);x.scale(1.7,1);const sc=x.createRadialGradient(0,0,0,0,0,430);sc.addColorStop(0,'rgba(5,12,24,.5)');sc.addColorStop(.55,'rgba(5,12,24,.3)');sc.addColorStop(1,'rgba(5,12,24,0)');x.fillStyle=sc;x.fillRect(-W/2/1.7,-430,W/1.7,860);x.restore();
+   const bt=x.createLinearGradient(0,H-360,0,H);bt.addColorStop(0,'rgba(10,26,46,0)');bt.addColorStop(1,'rgba(10,26,46,.75)');x.fillStyle=bt;x.fillRect(0,H-360,W,360);
+   // Text: „Rendering {Jahr}“ + Prozent + Balken + Untertitel
+   const pr=Math.min(100,Math.floor(100*t/(dur*.95))),fertig=pr>=100,puls=fertig?1+.05*Math.sin(Math.PI*seg(t,dur*.95,dur*.95+.35)):1;
+   x.save();x.translate(W/2,930);x.scale(puls,puls);x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=26;x.shadowOffsetY=4;T(D.titel||tv('Rendering {0}',[D.y]),0,0,{f:'PF',w:900,sz:108,col:CREAM,mw:960});x.restore();
+   x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=18;T(pr+' %',W/2,1040,{w:800,sz:80,col:gold(975,1045)});x.restore();
+   const bw=420,by=1082;rr(W/2-bw/2,by,bw,10,5);x.fillStyle='rgba(250,246,238,.22)';x.fill();if(pr>0){rr(W/2-bw/2,by,bw*pr/100,10,5);x.fillStyle=gold(by,by+10);x.fill()}
+   if(fertig){x.save();x.globalAlpha=.6*(1-seg(t,dur*.95,dur*.95+.6));rr(W/2-bw/2-6,by-6,bw+12,22,11);x.strokeStyle=P.gl;x.lineWidth=3;x.stroke();x.restore()}
+   if(D.unter){x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;T(D.unter.toLocaleUpperCase(),W/2,1168,{w:700,sz:34,col:'rgba(250,246,238,.92)',ls:6,mw:900});x.restore()}
+   mark()}finally{x.restore()}}
+ const keys=D=>[D.plan.T1*.8,(D.plan.T1+D.plan.T2)/2,D.plan.dur];
+ return{W,H,FARBEN,lade,draw,keys}})();
+
+// ================= Raster-Karte (für vl12Raster) =================
+// Liefert eine <button>-Karte im Stil des s12-Rasters. Vorschau mit gezeichneten Motiven (schnell, keine echten Fotos nötig).
+function ry14Karte(){setTimeout(ry14Thumb,40);return`<button class="vl12-k ry14-k" data-a="ry14auf"><span class="vl12-kv"><canvas data-ry14-pv width="180" height="320" aria-hidden="true"></canvas></span><span class="vl12-nr">11</span><span class="ry14-trend">${tr('Trend')}</span><b>${esc(tv('Rendering {0}',[ry14Jetzt()]))}</b><small>${tr('VIDEO · TREND')}</small></button>`}
+async function ry14Thumb(){const c=document.querySelector('canvas[data-ry14-pv]:not([data-ok])');if(!c)return;c.dataset.ok=1;const L=ry14Bsp(),D={y:ry14Jetzt(),unter:'',start:L[5],folge:L.filter((_,i)=>i!=5),plan:ry14Plan(47,15,99)};
+ await RY14G.lade();const need=new Map();for(const tl of D.plan.tiles)need.set(D.folge[tl.i].k,{e:D.folge[tl.i],b:0});need.set(D.start.k,{e:D.start,b:1});await ry14Prep(need);
+ D.tex=k=>RY14.tx.get(k);const g=c.getContext('2d');g.setTransform(c.width/1080,0,0,c.width/1080,0,0);RY14G.draw(g,6.6,D,ry14St().farbe||0)}
+
+// ================= Editor (Vollbild) =================
+function ry14Auf(tid){if(typeof vl12Zu=='function')vl12Zu(1);ry14Zu(1);RY14.res=null;RY14.pause=false;RY14.wahlStart=false;const R=tid?ry14Trip(tid):null;RY14.reise=R?R.id:null;
+ const o=document.createElement('div');o.id='ry14v';o.className='vl12-voll ry14-voll'+(R?' ry14-reise':'');o.setAttribute('role','dialog');o.setAttribute('aria-label',R?ry14Titel(R):tv('Rendering {0}',[ry14Jetzt()]));document.body.append(o);
+ o.innerHTML=`<div class="vl12-kopf"><button class="vl12-rb" data-a="ry14zu" aria-label="${esc(tr('Zurück'))}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><small>${R?tr('RENDERING-VIDEO')+' · '+esc(String(R.title||'').toLocaleUpperCase()):tr('VORLAGE')+' 11 · '+tr('TREND')}</small><b id="ry14ti"></b></div></div>
+ <div class="vl12-buehne"><div class="vl12-rahmen" data-a="ry14play"><canvas id="ry14c" aria-label="${esc(tr('Vorschau'))}"></canvas><span class="vl12-pp" aria-hidden="true"></span><div class="ry14-lade" id="ry14l" hidden><i></i><span></span></div></div><div class="vl12-zeit"><i id="ry14z"></i></div><span class="vl12-bsp" id="ry14bsp" hidden>${tr('Beispiel')}</span></div>
+ <div class="vl12-panel" id="ry14p"></div>
+ <div class="vl12-dock"><button class="vl12-ak" data-a="ry14spe"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>${tr('Speichern')}</span></button><button class="vl12-ak" data-a="ry14tei"><svg viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M6 12v8h12v-8"/></svg><span>${tr('Teilen')}</span></button><button class="vl12-gp" data-a="ry14feed">${tr('Im Feed posten')}</button></div>`;
+ o.addEventListener('input',ry14Ein);o.addEventListener('change',ry14Ein);
+ 
+ requestAnimationFrame(()=>o.classList.add('auf'));ry14Neu()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#ry14v')&&!RY14.raf&&!RY14.exp&&RY14.bereit)ry14Spiel()});
+function ry14Pop(e){if($('#ry14v')){ry14Selbst();e?.stopImmediatePropagation?.();ry14Zu(1)}}
+// Eigenes Zurück (Knopf): History-Eintrag entfernen, ohne dass andere popstate-Hörer (z. B. Erinnerungen erZu) reagieren
+// ry14Eigen(): true, wenn das aktuelle popstate zu ry14 gehört. Andere popstate-Hörer der App fragen das ab (EINBAU: app.js erZu-Hörer),
+// weil Chrome/Safari die Hörer am window in Anmelde-Reihenfolge aufrufen (capture hilft dort nicht).
+function ry14Selbst(){RY14.selbst=1;clearTimeout(RY14.selbstT);RY14.selbstT=setTimeout(()=>{RY14.selbst=0},0)}
+function ry14Eigen(){return!!(RY14.selbst||$('#ry14v')||$('#ry14w'))}
+function ry14Back(){RY14.selbst=1;const f=e=>{removeEventListener('popstate',f,true);ry14Selbst();e.stopImmediatePropagation()};addEventListener('popstate',f,true);setTimeout(()=>{removeEventListener('popstate',f,true)},1500);history.back()}
+function ry14Zu(still){cancelAnimationFrame(RY14.raf);RY14.raf=0;RY14.gen++;if(RY14.exp)RY14.exp.ab=1;const o=$('#ry14v');if(!o)return;o.remove();ry14Frei();RY14.reise=null;}
+// Daten neu berechnen → Panel → Texturen vorbereiten → abspielen
+async function ry14Neu(panel=true){const o=$('#ry14v');if(!o)return;const g0=++RY14.gen,d=ry14Daten();RY14.dat=d;RY14.res=null;RY14.bereit=false;cancelAnimationFrame(RY14.raf);RY14.raf=0;
+ $('#ry14ti').textContent=d.titel||tv('Rendering {0}',[d.y]);$('#ry14bsp').hidden=!d.bsp;o.classList.toggle('vl12-gesperrt',!d.ok);if(panel)ry14Panel();
+ const l=$('#ry14l');await RY14G.lade();if(g0!=RY14.gen)return;
+ await ry14Prep(ry14Bedarf(d),(f,n)=>{if(g0!=RY14.gen||!l)return;l.hidden=n<4||f>=n;l.querySelector('span').textContent=tv('Fotos werden vorbereitet … {0}/{1}',[f,n]);l.querySelector('i').style.width=(n?f/n*100:0)+'%'});
+ if(g0!=RY14.gen||!$('#ry14v'))return;l.hidden=true;
+ const kap=[...d.L].filter(e=>e.kaputt&&e.q=='gal');if(kap.length){for(const e of kap)e.weg=1;toast(tv(kap.length==1?'{0} Foto konnte nicht gelesen werden.':'{0} Fotos konnten nicht gelesen werden.',[kap.length]));ry14Neu();return}
+ if(d.G.some(g=>g.th&&!g.thOk)){d.G.forEach(g=>{if(g.th){g.thOk=1;const im=document.querySelector(`#ry14p img[data-k="${g.k}"]`);if(im)im.src=g.th}})}
+ RY14.bereit=true;ry14Spiel()}
+const ry14Unter=()=>((RY14.reise?ry14Rs().unter:ry14St().unter)||'').trim();
+function ry14D(){const d=RY14.dat;return{plan:d.plan,folge:d.folge,start:d.start,y:d.y,titel:d.titel,unter:ry14Unter(),tex:k=>RY14.tx.get(k)}}
+function ry14Spiel(){const c=$('#ry14c');if(!c||!RY14.dat)return;const g0=RY14.gen,r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*dpr)||360;c.height=Math.round(c.width*16/9);
+ const g=c.getContext('2d'),sc=c.width/1080,D=ry14D(),dur=D.plan.dur;RY14.t0=performance.now()-(RY14.pause?RY14.tp*1000:0);cancelAnimationFrame(RY14.raf);
+ const lauf=()=>{if(g0!=RY14.gen||!$('#ry14c'))return;let t=(performance.now()-RY14.t0)/1000;const ruhig=ry14Ruhig()&&!RY14.spiel;if(ruhig)t=dur;if(RY14.pause)t=RY14.tp;else if(t>dur+1.2){RY14.t0=performance.now();t=0}
+  g.setTransform(sc,0,0,sc,0,0);RY14G.draw(g,Math.min(t,dur),D,ry14St().farbe||0);const z=$('#ry14z');if(z)z.style.width=Math.min(100,t/dur*100)+'%';RY14.tp=t;
+  if(!ruhig&&!RY14.pause&&!document.hidden)RY14.raf=requestAnimationFrame(lauf);else RY14.raf=0};lauf()}
+
+const ry14Chips=(a,L,v)=>`<div class="vl12-chips ry14-chips">${L.map(([k,n])=>`<button data-a="${a}" data-v="${esc(k)}" aria-pressed="${String(k)==String(v)}">${esc(n)}</button>`).join('')}</div>`;
+function ry14Panel(){const p=$('#ry14p'),d=RY14.dat;if(!p||!d)return;const st=ry14St(),s=d.start,echtN=d.L.length;
+ const daumen=e=>{const an=e.q=='gal'?!e.aus:d.an.has(e.k),u=e.q=='gal'?(e.th||''):e.th;return`<button class="ry14-f ${an?'on':''} ${!d.bsp&&s&&s.k==e.k?'st':''}" data-a="ry14foto" data-k="${esc(e.k)}" aria-pressed="${an}" aria-label="${esc(tr(an?'Foto abwählen':'Foto auswählen'))}">${u?`<img src="${esc(u)}" data-k="${esc(e.k)}" alt="" loading="lazy" decoding="async">`:`<img data-k="${esc(e.k)}" alt="">`}${e.q=='gal'?'<em>G</em>':''}<i aria-hidden="true"></i></button>`};
+ const liste=[...d.alle,...d.G];
+ const R=d.t,rs=R?ry14Rs(R.id):null;
+ p.innerHTML=`${R?ry14TitelPanel(R,rs):`<span class="vl12-lbl">${tr('Jahr')}</span>${ry14Chips('ry14jahr',d.J.map(j=>[j,String(j)]),d.y)}`}
+  <div class="ry14-kopf"><span class="vl12-lbl">${d.bsp?tr('Fotos'):tv(R?'Fotos dieser Reise ({0})':'Fotos ({0})',[echtN])}</span><button class="vl12-mini ry14-plus" data-a="ry14add">＋ ${tr('Fotos hinzufügen')}</button></div>
+  ${d.bsp?`<p class="vl12-leer">${(R?liste.length>=RY14_MIN:liste.length)?tv('Wähle mindestens {0} Fotos aus. Die Vorschau zeigt ein Beispiel.',[RY14_MIN]):(R?tr('In dieser Reise sind noch zu wenig Fotos. Füge Fotos aus deiner Galerie hinzu. Die Vorschau zeigt ein Beispiel.'):tv('Für {0} haben wir keine Fotos in deinen Reisen gefunden. Füge Fotos aus deiner Galerie hinzu. Die Vorschau zeigt ein Beispiel.',[d.y]))}</p>`
+   :`<p class="vl12-klein">${echtN<RY14_EMPF?tv('Tipp: Mit mindestens {0} Fotos sieht es am besten aus.',[RY14_EMPF]):RY14.wahlStart?`<b class="ry14-hin">${tr('Tippe auf das Foto, mit dem dein Video beginnen soll.')}</b>`:tv('Antippen = raus oder rein. Höchstens {0} Fotos.',[RY14_MAX])}</p>`}
+  ${liste.length?`<div class="ry14-fs ${RY14.wahlStart?'ry14-wahl':''}">${liste.map(daumen).join('')}</div>`:''}
+  ${!d.bsp?`<div class="ry14-start"><span class="ry14-sv">${s?.th?`<img src="${esc(s.th)}" alt="">`:''}</span><div><b>${tr('Startbild')}</b><small>${tr('Füllt am Anfang den Bildschirm und steht am Ende in der Mitte.')}</small></div><button class="vl12-mini" data-a="ry14startw" aria-pressed="${RY14.wahlStart}">${tr(RY14.wahlStart?'Fertig':'Ändern')}</button></div>`:''}
+  <span class="vl12-lbl">${tr('Reihenfolge')}</span><div class="ry14-zeile">${ry14Chips('ry14ord',[['zufall',tr('Zufall')],['chrono',tr('Chronologisch')]],st.ord)}${st.ord=='zufall'?`<button class="vl12-mini" data-a="ry14misch">🔀 ${tr('Neu mischen')}</button>`:''}</div>
+  <span class="vl12-lbl">${tr('Länge')}</span>${ry14Chips('ry14len',[[10,'10 s'],[15,'15 s'],[20,'20 s']],d.dauer)}
+  <label class="vl12-lbl" for="ry14un">${tr('Untertitel (optional)')}</label><input id="ry14un" class="vl12-in" data-ry14-in="unter" maxlength="28" value="${esc((R?rs.unter:st.unter)||'')}" placeholder="${esc(tr(R?'z. B. Mit den Besten':'z. B. Mein Reisejahr'))}">
+  <span class="vl12-lbl">${tr('Farbe')}</span><div class="vl12-farb">${RY14G.FARBEN.map((f,i)=>`<button data-a="ry14farbe" data-i="${i}" aria-pressed="${(st.farbe||0)==i}" aria-label="${esc(tr(f.n))}" style="--c1:${f.gl};--c2:${f.d}"></button>`).join('')}</div>
+  <p class="vl12-klein">${tr('Ohne Musik: Leg deinen Sound direkt in TikTok oder Instagram drüber.')}</p>`}
+// Reise-Modus: Titel-Vorschläge (Name + Jahr), Jahresform, eigener Titel
+function ry14TitelPanel(R,rs){const N=ry14Namen(R),y=ry14TJahr(R),eig=!!(rs.eigen||'').trim(),akt=(N.find(n=>n.k==rs.name)||N[0])?.k;
+ return`<span class="vl12-lbl">${tr('Titel')}</span><div class="vl12-chips ry14-chips ry14-tn">${N.map(n=>`<button data-a="ry14tn" data-v="${esc(n.k)}" aria-pressed="${!eig&&n.k==akt}">${esc(n.n+' '+ry14Jz(y,rs.jf||'kurz'))}</button>`).join('')}</div>
+  <div class="ry14-zeile ry14-jf"><small>${tr('Jahr')}</small>${ry14Chips('ry14jf',[['kurz',ry14Jz(y,'kurz')],['apo',ry14Jz(y,'apo')],['voll',ry14Jz(y,'voll')]],rs.jf||'kurz')}</div>
+  <input id="ry14ei" class="vl12-in ry14-ei" data-ry14-in="eigen" maxlength="24" value="${esc(rs.eigen||'')}" placeholder="${esc(tr('Eigener Titel'))}" aria-label="${esc(tr('Eigener Titel'))}">`}
+function ry14TitelNeu(){const d=RY14.dat;if(!d?.t)return;d.titel=ry14Titel(d.t);const ti=$('#ry14ti');if(ti)ti.textContent=d.titel;const eig=!!(ry14Rs().eigen||'').trim();
+ if(eig)document.querySelectorAll('#ry14p [data-a=ry14tn]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+let ry14EinT=0;function ry14Ein(e){const el=e.target.closest('[data-ry14-in]');if(!el)return;const f=el.dataset.ry14In,ziel=RY14.reise&&(f=='unter'||f=='eigen')?ry14Rs():ry14St();ziel[f]=el.value.slice(0,f=='eigen'?24:28);ry14Merk();if(f=='eigen'){ry14TitelNeu();if(e.type=='change')ry14Panel()}RY14.res=null;clearTimeout(ry14EinT);ry14EinT=setTimeout(()=>{if(RY14.bereit){RY14.pause=false;ry14Spiel()}},200)}
+// Galerie: viele Fotos auf einmal. Aufnahmedatum aus EXIF (für „Chronologisch“), sonst Dateidatum. Dateien bleiben nur im Speicher.
+async function ry14ExifDatum(f){try{const b=new Uint8Array(await f.slice(0,262144).arrayBuffer());let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+ const m=/(?:19|20)\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/.exec(s);if(m)return m[0].replace(/^(\d+):(\d+):(\d+)/,'$1-$2-$3')}catch(e){}const d=new Date(f.lastModified||Date.now());return d.toISOString().slice(0,19).replace('T',' ')}
+function ry14Add(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept=typeof FW_ACCEPT!='undefined'?FW_ACCEPT:'image/*';i.hidden=true;document.body.append(i);
+ i.onchange=async()=>{const F=[...(i.files||[])].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));i.remove();if(!F.length)return;const d=RY14.dat,frei=RY14_MAX-(d?.bsp?0:d.L.length);
+  if(frei<=0){toast(tv('Höchstens {0} Fotos. Nimm erst welche raus.',[RY14_MAX]));return}if(F.length>frei)toast(tv('Höchstens {0} Fotos. Wir nehmen die ersten {1}.',[RY14_MAX,frei]));
+  for(const f of F.slice(0,frei))RY14.gal.push({k:'g:'+(++RY14.gn),u:URL.createObjectURL(f),d:await ry14ExifDatum(f),r:0,q:'gal',f,sk:d?.gk||'jahr'});ry14Neu()};i.click()}
+function ry14Foto(k){const d=RY14.dat,st=ry14St();if(!d)return;
+ if(RY14.wahlStart){const e=d.L.find(e=>e.k==k);if(!e||d.bsp){toast(tr('Wähle ein Foto, das im Video vorkommt.'));return}st.start[d.sk]=k;RY14.wahlStart=false;ry14Merk();ry14Neu();return}
+ const g=RY14.gal.find(g=>g.k==k);if(g){if(g.aus&&d.L.length>=RY14_MAX&&!d.bsp){toast(tv('Höchstens {0} Fotos. Nimm erst welche raus.',[RY14_MAX]));return}g.aus=!g.aus}
+ else{const S=new Set(d.an);if(S.has(k))S.delete(k);else{if(!d.bsp&&d.L.length>=RY14_MAX){toast(tv('Höchstens {0} Fotos. Nimm erst welche raus.',[RY14_MAX]));return}S.add(k)}st.sel[d.sk]=[...S];ry14Merk()}
+ navigator.vibrate?.(6);ry14Neu()}
+
+// ================= Export: Video (MediaRecorder) oder PNG-Bilder =================
+const ry14Typ=()=>typeof MediaRecorder=='undefined'?null:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||null;
+const ry14Schl=()=>{const d=RY14.dat,st=ry14St();return JSON.stringify([d?.sk,d?.titel,d?.L.map(e=>e.k),d?.start?.k,st.ord,st.seed,d?.dauer,ry14Unter(),st.farbe,typeof LANG!='undefined'?LANG:'de'])};
+const ry14Datei=()=>{const n=ry14Name();const t=RY14.dat?.titel?String(RY14.dat.titel).normalize('NFC').replace(/[^\p{L}\d _-]/gu,'').trim().replace(/ +/g,'-'):'';return n.charAt(0)+n.slice(1).toLowerCase()+'-Rendering-'+(t||RY14.dat?.y||ry14Jetzt())};
+async function ry14Export(){const d=RY14.dat;if(!d)return null;if(!d.ok){toast(tv('Wähle mindestens {0} Fotos aus.',[RY14_MIN]));return null}if(!RY14.bereit){toast(tr('Einen Moment, die Fotos werden noch vorbereitet.'));return null}
+ const key=ry14Schl();if(RY14.res?.key==key)return RY14.res;if(RY14.exp)return null;
+ const o=$('#ry14v'),b=document.createElement('div');b.className='vl12-busy';b.innerHTML=`<div><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="vl12-ring" cx="22" cy="22" r="19" pathLength="100"/></svg><b>0 %</b><span>${tr('Video wird erstellt …')}</span><button class="vl12-mini" data-a="ry14ab">${tr('Abbrechen')}</button></div>`;o?.append(b);
+ const E=RY14.exp={ab:0};RY14.gen++;cancelAnimationFrame(RY14.raf);RY14.raf=0;const c=document.createElement('canvas');c.width=1080;c.height=1920;c.className='vl12-rec';document.body.append(c);
+ const g=c.getContext('2d'),D=ry14D(),dur=D.plan.dur,fi=ry14St().farbe||0,nm=ry14Datei();
+ const prog=u=>{const r=b.querySelector('.vl12-ring'),z=b.querySelector('b');if(r)r.style.strokeDashoffset=100-u*100;if(z)z.textContent=Math.round(u*100)+' %'};
+ let res=null;try{const ty=ry14Typ();if(!ty||!c.captureStream)throw new Error('kein Video');
+  const rec=new MediaRecorder(c.captureStream(30),{mimeType:ty,videoBitsPerSecond:8e6}),Tt=[];rec.ondataavailable=e=>e.data.size&&Tt.push(e.data);RY14G.draw(g,0,D,fi);rec.start(500);const t0=performance.now(),L=dur+.25;
+  await new Promise((ok,nein)=>{const schritt=()=>{if(E.ab){rec.onstop=()=>nein(new Error('ab'));rec.stop();return}const t=(performance.now()-t0)/1000;RY14G.draw(g,Math.min(t,dur),D,fi);prog(Math.min(1,t/L));if(t>=L){rec.onstop=ok;rec.stop();return}
+   document.hidden?setTimeout(schritt,33):requestAnimationFrame(schritt)};schritt()});
+  const bl=new Blob(Tt,{type:ty.split(';')[0]});if(!bl.size)throw new Error('leer');const ext=bl.type.includes('mp4')?'mp4':'webm';res={key,video:1,dateien:[new File([bl],nm+'.'+ext,{type:bl.type})],dauer:L}}
+ catch(e){if(e.message!='ab'){const B=[];for(const[i,t]of RY14G.keys(D).entries()){RY14G.draw(g,t,D,fi);const bl=await new Promise(r=>c.toBlob(r,'image/png'));if(bl)B.push(new File([bl],nm+'-'+(i+1)+'.png',{type:'image/png'}))}if(B.length){res={key,video:0,dateien:B};toast(tr('Video geht auf diesem Gerät nicht. Wir haben Bilder erstellt.'))}}}
+ finally{c.width=c.height=0;c.remove();b.remove();RY14.exp=null;RY14.gen++;if($('#ry14v'))ry14Spiel()}
+ if(res)RY14.res=res;return res}
+function ry14Laden(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+async function ry14Speichern(){const r=await ry14Export();if(!r)return;for(const f of r.dateien)ry14Laden(f);toast(tr(r.video?'Video gespeichert':'Bilder gespeichert'))}
+async function ry14Teilen(){const r=await ry14Export();if(!r)return;const F=r.dateien;
+ try{if(navigator.canShare?.({files:F})){await navigator.share({files:F,text:tv('Gemacht mit {0}',[ry14Name()])});return}}catch(e){if(e.name=='AbortError')return}
+ if(typeof give=='function'&&F.length==1){await give(F[0],F[0].name,'story');return}for(const f of F)ry14Laden(f);toast(tr('Gespeichert. Jetzt in Instagram oder TikTok hochladen.'))}
+// Feed (build/s10, live-Stand): fertige Datei als Entwurf (fertig:1 + Vorschaubild → fd10Fertig lädt sie ohne Neukodieren hoch).
+// Jahr-Modus: ohne Reise und ohne Ort. Reise-Modus: mit Reise (t) und Ort der Reise (ohneOrt:false).
+async function ry14Vor(){const D=ry14D(),c=document.createElement('canvas');c.width=1080;c.height=1920;RY14G.draw(c.getContext('2d'),D.plan.dur,D,ry14St().farbe||0);
+ if(typeof fd10Klein=='function')return fd10Klein(c,400);const e=document.createElement('canvas');e.width=225;e.height=400;e.getContext('2d').drawImage(c,0,0,225,400);c.width=c.height=0;return new Promise(r=>e.toBlob(r,'image/jpeg',.8))}
+async function ry14Feed(){if(typeof fd10Dialog!='function'||typeof FD10=='undefined'){toast(tr('Der Feed ist gerade nicht verfügbar.'));return}const r=await ry14Export();if(!r)return;
+ const tid=RY14.dat?.t?.id&&ry14Trip(RY14.dat.t.id)?RY14.dat.t.id:null;let vor=null;if(r.video)try{vor=await ry14Vor()}catch(e){}
+ const wahl=r.dateien.slice(0,6).map(f=>({f,u:URL.createObjectURL(f),frei:1,...(r.video?{video:1,d:r.dauer,fertig:1,vor}:{})}));ry14Zu();if(typeof fd10Frei=='function')fd10Frei(FD10.ed);
+ FD10.ed={t:tid,wahl,quelle:'vorlage',vorlage:'rendering',ohneOrt:!tid,sticker:[],sicht:'freunde',spaeter:false,genau:false,tipp:false,teilen:[]};fd10Dialog()}
+
+// ================= Auswahl-Karte vor dem Reise-Video (s14b) =================
+// ry14Wahl(tid, normalFn): „Normales Video“ (bestehendes vidMake) oder „Rendering-Video“ (ry14Reise). Eigener History-Eintrag, Zurück schließt nur die Karte.
+function ry14Reise(tid){if(!ry14Trip(tid)){toast(tr('Diese Reise gibt es nicht mehr.'));return}ry14Auf(tid)}
+function ry14Wahl(tid,normalFn){const t=ry14Trip(tid);if(!t)return;ry14WahlZu(1);if(typeof close=='function'&&$('#dl')?.open)close();
+ const F=ry14ReiseFotos(t),n=F.length,ti=ry14Titel(t),o=document.createElement('div');o.id='ry14w';o.className='ry14-w';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',tr('Video erstellen'));RY14.wfn=normalFn;RY14.wtid=tid;
+ o.innerHTML=`<div class="ry14-wbg" data-a="ry14wz"></div><div class="ry14-wb"><i class="ry14-wgriff" aria-hidden="true"></i>
+  <div class="ry14-wk"><button class="vl12-rb" data-a="ry14wz" aria-label="${esc(tr('Zurück'))}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><small>${tr('VIDEO ERSTELLEN')}</small><b>${esc(t.title||ti)}</b></div></div>
+  <h2 class="ry14-wh">${tr('Welches Video soll es werden?')}</h2>
+  <div class="ry14-wo">
+   <button class="ry14-wc" data-a="ry14wn"><span class="ry14-wv ry14-wvn" aria-hidden="true">${ry14NormalBild(t,F)}</span><span class="ry14-wt"><b>${tr('Normales Video')}</b><small>${tr('Dein Rückblick als Film: Titel, Route, Fotos und Zahlen.')}</small></span></button>
+   <button class="ry14-wc ry14-wcr" data-a="ry14wa"><span class="ry14-wv" aria-hidden="true"><canvas data-ry14-wp width="216" height="384"></canvas><span class="ry14-trend">${tr('Trend')}</span></span><span class="ry14-wt"><b>${tr('Rendering-Video')}</b><small>${tv('Fotos fliegen herein, schnelle Schnitte, am Ende ein Mosaik. Mit „{0}“.',[esc(ti)])}</small>${n<RY14_MIN?`<em>${tr('Noch wenige Fotos: Du kannst im nächsten Schritt welche hinzufügen.')}</em>`:''}</span></button>
+  </div><p class="ry14-wfuss">${tr('Beide im Hochformat 9:16, zum Speichern und Teilen.')}</p></div>`;
+ document.body.append(o);o.addEventListener('keydown',e=>{if(e.key=='Escape')ry14WahlZu()});
+ 
+ requestAnimationFrame(()=>{o.classList.add('auf');o.querySelector('.ry14-wcr')?.focus({preventScroll:true})});ry14WahlVor(t,F,ti)}
+function ry14WPop(e){if($('#ry14w')){ry14Selbst();e?.stopImmediatePropagation?.();ry14WahlZu(1)}}
+// still=1: History schon erledigt (Zurück-Taste) bzw. wird ersetzt
+function ry14WahlZu(still){cancelAnimationFrame(RY14.wraf);RY14.wraf=0;RY14.wgen=(RY14.wgen||0)+1;const o=$('#ry14w');if(!o)return;o.remove();
+ for(const[k,v]of RY14.tx)if(k.startsWith('w:')){v.s?.close?.();v.b?.close?.();RY14.tx.delete(k)}}
+function ry14WahlNormal(){const f=RY14.wfn;ry14WahlZu();if(typeof f=='function')setTimeout(f,0)}
+function ry14WahlRendering(){const tid=RY14.wtid;ry14WahlZu(1);ry14Auf(tid)}
+// Vorschaubild „Normales Video“: Titelkarte mit Fotostreifen und Route (statisch, aus der Reise)
+function ry14NormalBild(t,F){const th=F.slice(0,3).map(e=>e.th).filter(Boolean),C=ry14Laender(t);
+ return`<span class="ry14-nb">${th.length?th.map((u,i)=>`<img src="${esc(u)}" alt="" style="--i:${i}">`).join(''):''}<svg viewBox="0 0 108 192" class="ry14-nr"><path d="M18 150 C 40 120, 66 140, 88 96" fill="none" stroke="#F7D98B" stroke-width="2.4" stroke-dasharray="4 5" stroke-linecap="round"/><circle cx="18" cy="150" r="4.5" fill="#FAF6EE"/><circle cx="88" cy="96" r="5.5" fill="#F7D98B"/></svg><b>${esc(String(t.title||'').slice(0,18))}</b><small>${esc(C.map(ry14Cn).filter(Boolean).slice(0,2).join(' · ')||ry14TJahr(t))}</small></span>`}
+// Vorschau „Rendering-Video“: läuft in Schleife mit den Vorschaubildern der Reise (klein), sonst gezeichnete Motive
+async function ry14WahlVor(t,F,ti){const c=document.querySelector('canvas[data-ry14-wp]');if(!c)return;const g0=RY14.wgen;
+ let L=F.length>=RY14_MIN?F.slice(0,40).map(e=>({k:'w:'+e.p,u:e.th||e.u,d:e.d,r:e.r,q:'app'})):ry14Bsp();
+ const s=L.find(e=>e.r>0)||L[0],folge=L.filter(e=>e!==s),D={y:ry14TJahr(t),titel:ti,unter:'',start:s,folge,plan:ry14Plan(Math.max(folge.length,1),15,41),tex:k=>RY14.tx.get(k)};
+ await RY14G.lade();const need=new Map();for(const tl of D.plan.tiles)if(folge[tl.i])need.set(folge[tl.i].k,{e:folge[tl.i],b:0});for(const cu of D.plan.cuts)if(folge[cu.i])need.set(folge[cu.i].k,{e:folge[cu.i],b:0});need.set(s.k,{e:s,b:0});
+ await ry14Prep(need);if(g0!=RY14.wgen||!c.isConnected)return;const g=c.getContext('2d'),sc=c.width/1080,t0=performance.now();
+ const mal=()=>{if(g0!=RY14.wgen||!c.isConnected)return;const z=ry14Ruhig()?6.6:((performance.now()-t0)/1000)%16.2;g.setTransform(sc,0,0,sc,0,0);RY14G.draw(g,Math.min(z,15),D,ry14St().farbe||0);if(!ry14Ruhig()&&!document.hidden)RY14.wraf=requestAnimationFrame(mal)};mal()}
+function ry14Akt(){return{
+ ry14auf:d=>ry14Auf(d?.id),ry14zu:()=>ry14Zu(),ry14reise:d=>ry14Reise(d.id),
+ ry14wz:()=>ry14WahlZu(),ry14wn:()=>ry14WahlNormal(),ry14wa:()=>ry14WahlRendering(),
+ ry14tn:d=>{const r=ry14Rs();r.name=d.v;r.eigen='';ry14Merk();RY14.res=null;ry14Neu()},ry14jf:d=>{ry14Rs().jf=d.v;ry14Merk();RY14.res=null;ry14Neu()},
+ ry14play:()=>{if(!RY14.bereit)return;if(ry14Ruhig()&&!RY14.spiel){RY14.spiel=1;ry14Spiel();return}RY14.pause=!RY14.pause;$('#ry14v')?.classList.toggle('vl12-pausiert',RY14.pause);ry14Spiel()},
+ ry14jahr:d=>{ry14St().y=+d.v;RY14.wahlStart=false;ry14Merk();ry14Neu()},
+ ry14foto:d=>ry14Foto(d.k),
+ ry14startw:()=>{RY14.wahlStart=!RY14.wahlStart;ry14Panel()},
+ ry14ord:d=>{ry14St().ord=d.v;ry14Merk();ry14Neu()},
+ ry14misch:()=>{ry14St().seed=(ry14St().seed*7919+13)%100003;ry14Merk();RY14.pause=false;ry14Neu()},
+ ry14len:d=>{ry14St().dauer=+d.v;ry14Merk();ry14Neu()},
+ ry14farbe:d=>{ry14St().farbe=+d.i;ry14Merk();RY14.res=null;document.querySelectorAll('#ry14p [data-a=ry14farbe]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==d.i));if(RY14.bereit)ry14Spiel()},
+ ry14add:()=>ry14Add(),ry14ab:()=>{if(RY14.exp)RY14.exp.ab=1},
+ ry14spe:()=>ry14Speichern(),ry14tei:()=>ry14Teilen(),ry14feed:()=>ry14Feed()}}
+
+// ---- Zeitkapsel: leerer Zustand mit Erklärung (Sprint 17) ----
+// kl17Leer({konto, ort}) → HTML. konto=true: angemeldet, noch keine Kapsel → Knopf „Erste Zeitkapsel anlegen“ (data-a="fd10kneu", vorhandene Aktion).
+// konto=false: ohne Konto → Knopf „Kostenloses Konto anlegen“ (data-a="konto"). ort: 'feed' (Posten › Kapseln) | 'menue' (Übersicht im Kapsel-Vollbild).
+// Alle Fakten aus firma/technik/zeitkapsel.sql (kapsel_grenzen, kapsel_oeffnung) und app.js (kpNeu, kpAbh): 20 Leute, Einwerfen ab 60 Tage vor Reiseende,
+// Videos bis 30 s, 300 Dinge pro Person, Öffnung 1 Monat nach dem letzten Urlaubstag (frühestens 7 Tage nach dem Anlegen), danach Übernahme in die Erinnerungen,
+// Dateien gelöscht sobald alle abgeholt haben, spätestens 60 Tage nach dem Öffnen. Präfix kl17 (Funktionen + CSS), kein localStorage.
+const KL17={mitglieder:20,einwurf:60,video_s:30,inhalte:300,loeschen:60,min_tage:7};
+const kl17B=()=>typeof KL17_BASE!='undefined'?KL17_BASE:''; // Pfad zu zeichen1.svg (App: gleiche Ebene)
+// Öffnungstag wie der Server: 1 Monat nach dem letzten Urlaubstag, frühestens 7 Tage ab heute (App: kpOeffnungLokal)
+function kl17Oeffnung(ende){if(typeof kpOeffnungLokal=='function')return kpOeffnungLokal(ende);const[y,m,d]=ende.split('-').map(Number),ny=m==12?y+1:y,nm=m==12?1:m+1,l=new Date(Date.UTC(ny,nm,0)).getUTCDate(),
+ a=`${ny}-${String(nm).padStart(2,'0')}-${String(Math.min(d,l)).padStart(2,'0')}`,h=new Date();h.setDate(h.getDate()+KL17.min_tage);const b=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');return a>b?a:b}
+// Nächste Reise, für die man eine Kapsel anlegen könnte (wie fd10kneu: Reiseende höchstens 25 Tage her)
+function kl17Reise(){try{const h=new Date();h.setDate(h.getDate()-25);const g=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');
+ return(typeof trips=='function'?trips():[]).filter(t=>!t.demo&&t.end&&t.end>=g).sort((a,b)=>a.start<b.start?-1:1)[0]||null}catch(e){return null}}
+const kl17Tag=s=>typeof fd=='function'?fd(s,{day:'numeric',month:'long'}):s;
+// Illustration: Umschlag mit Wachssiegel (wie die Kapsel in der App), drei Fotos gleiten hinein, Siegel glimmt. Nur CSS/SVG.
+function kl17Bild(){const f=(i,c1,c2,x,r)=>`<g class="kl17-f kl17-f${i}"><g transform="translate(${x} 36) rotate(${r})"><rect x="-26" y="-34" width="52" height="62" rx="4" fill="#FAF6EE"/><rect x="-21" y="-29" width="42" height="40" rx="2" fill="url(#kl17p${i})"/><circle cx="${10-i*6}" cy="-19" r="5" fill="#FFF1C4" opacity=".9"/><path d="M-21 11 L-8 -4 L2 5 L10 -2 L21 11Z" fill="${c2}" opacity=".85"/></g></g><linearGradient id="kl17p${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+ return`<div class="kl17-bild" aria-hidden="true"><span class="kl17-hof"></span><svg viewBox="0 0 320 230" class="kl17-svg">
+ <defs><linearGradient id="kl17pa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F4670"/><stop offset=".55" stop-color="#132F4F"/><stop offset="1" stop-color="#0B1F36"/></linearGradient>
+ <linearGradient id="kl17ra" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7D98B"/><stop offset=".5" stop-color="#B98121"/><stop offset="1" stop-color="#F7D98B"/></linearGradient>
+ <linearGradient id="kl17kl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25507C"/><stop offset="1" stop-color="#163659"/></linearGradient>
+ <radialGradient id="kl17wa" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".45" stop-color="#E2AE45"/><stop offset="1" stop-color="#93610F"/></radialGradient>
+ <clipPath id="kl17ein"><rect x="0" y="0" width="320" height="108"/></clipPath><filter id="kl17sch" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/></filter></defs>
+ <ellipse cx="160" cy="222" rx="120" ry="7" fill="#000" opacity=".35"/>
+ <g clip-path="url(#kl17ein)">${f(1,'#F3A86B','#C2557A',112,-9)}${f(2,'#7FC8E8','#2E7BA8',160,3)}${f(3,'#2E1B4E','#E46B4F',208,10)}</g>
+ <rect x="24" y="96" width="272" height="118" rx="14" fill="url(#kl17pa)" stroke="url(#kl17ra)" stroke-width="1.3"/><rect x="33" y="105" width="254" height="100" rx="9" fill="none" stroke="#D4A23A" stroke-opacity=".22"/>
+ <path d="M26 212 L160 150 L294 212" fill="none" stroke="#D4A23A" stroke-opacity=".3"/><path d="M25 97 L160 158 L295 97Z" fill="url(#kl17kl)" stroke="url(#kl17ra)" stroke-width="1.2" stroke-linejoin="round"/>
+ <g class="kl17-sg" filter="url(#kl17sch)"><circle cx="160" cy="156" r="27" fill="url(#kl17wa)"/><circle cx="160" cy="156" r="20" fill="none" stroke="#7A5510" stroke-opacity=".5" stroke-width="1.3"/><image href="${kl17B()}zeichen1.svg" x="146" y="141" width="28" height="28" opacity=".85"/></g>
+ <circle class="kl17-gl" cx="160" cy="156" r="30" fill="none" stroke="#FFE7A3" stroke-width="2"/></svg>
+ <span class="kl17-fu kl17-fu1"></span><span class="kl17-fu kl17-fu2"></span><span class="kl17-fu kl17-fu3"></span></div>`}
+function kl17Leer(o={}){const konto=o.konto!==false,t=konto?kl17Reise():null,oe=t?kl17Oeffnung(t.end):null;
+ const schritt=(n,h,p)=>`<li class="kl17-s"><span class="kl17-n">${n}</span><div><b>${tr(h)}</b><p>${p}</p></div></li>`;
+ const bsp=t?`<div class="kl17-bsp" data-kl17-reise="${esc(t.id)}"><span class="kl17-lbl">${tr('So sähe es für deine nächste Reise aus')}</span>
+   <div class="kl17-zeile"><div><small>${esc(tv('{0} endet',[String(t.title||'').slice(0,28)]))}</small><b>${esc(kl17Tag(t.end))}</b></div><span class="kl17-pf" aria-hidden="true"></span><div class="kl17-r"><small>${tr('Kapsel öffnet')}</small><b>${esc(kl17Tag(oe))}</b></div></div></div>`
+  :`<div class="kl17-bsp"><span class="kl17-lbl">${tr('Beispiel')}</span><div class="kl17-zeile"><div><small>${tr('Letzter Urlaubstag')}</small><b>${esc(kl17Tag('2027-08-14'))}</b></div><span class="kl17-pf" aria-hidden="true"></span><div class="kl17-r"><small>${tr('Kapsel öffnet')}</small><b>${esc(kl17Tag('2027-09-14'))}</b></div></div></div>`;
+ return`<section class="kl17 kl17-${o.ort=='menue'?'menue':'feed'}" aria-labelledby="kl17h">${kl17Bild()}
+ <span class="kl17-eb">${tr('Zeitkapsel')}</span><h2 class="kl17-h" id="kl17h">${tr('Eure Reise, versiegelt.')}</h2>
+ <p class="kl17-lead">${tr('In eine Zeitkapsel werfen alle Mitreisenden ihre Fotos und Videos. Niemand sieht vorher etwas, auch du nicht. Einen Monat nach dem letzten Urlaubstag geht sie für alle gleichzeitig auf.')}</p>
+ <ol class="kl17-sch">${schritt(1,'Anlegen',esc(tv('Wähle eine Reise und lade deine Freunde ein, bis zu {0} Leute. Ein Einladungslink geht auch.',[KL17.mitglieder])))}
+  ${schritt(2,'Einwerfen',esc(tv('Ab {0} Tagen vor Reiseende werft ihr Fotos und Videos bis {1} Sekunden ein. Was drin ist, bleibt verschlossen.',[KL17.einwurf,KL17.video_s])))}
+  ${schritt(3,'Gemeinsam öffnen',esc(tr('Einen Monat nach der Reise geht sie für alle auf. Ihr bekommt Bescheid, und die Fotos landen in euren Erinnerungen.')))}</ol>
+ ${bsp}<p class="kl17-idee"><span>${tr('Idee')}</span>${tr('Jeder wirft jeden Abend heimlich sein Foto des Tages ein. Beim Öffnen seht ihr die Reise durch die Augen aller.')}</p>
+ ${konto?`<button type="button" class="kl17-knopf" data-a="fd10kneu">${tr('Erste Zeitkapsel anlegen')}</button>`
+  :`<button type="button" class="kl17-knopf" data-a="konto">${tr('Kostenloses Konto anlegen')}</button><p class="kl17-hin">${tr('Für die Zeitkapsel brauchst du ein kostenloses Konto. So wissen deine Freunde, wer etwas eingeworfen hat.')}</p>`}
+ <ul class="kl17-fakten"><li>${esc(tv('Bis {0} Fotos und Videos pro Person',[KL17.inhalte]))}</li><li>${esc(tv('Öffnet frühestens {0} Tage nach dem Anlegen',[KL17.min_tage]))}</li><li>${esc(tv('Nach dem Öffnen wird sie geleert, sobald alle ihre Fotos übernommen haben, spätestens nach {0} Tagen',[KL17.loeschen]))}</li></ul></section>`}
+
+if(navigator.webdriver)window.__ry14={S:()=>RY14,ed:()=>FD10.ed};
 // ---- Bedienung ----
 let fref=null;const act=i=>T().acts.find(a=>a.id==i);
-const A={trends:()=>trendS(),gwelt:(d,b)=>gweltS(b,d.v),tmnur:()=>{if(!TMJ)return;TMJ.nur=!TMJ.nur;tmMal()},wv:d=>{close();welt(d.v)},pwunsch:()=>{close();wish=true;wfr=false;welt('karte');toast('Tippe die Länder an, in die du willst')},rt:d=>rtS(d.v,d.f),rtzu:()=>rtZu(),flug:()=>{if(!FLUG_AN)return;close();flugS()},tfd:()=>{close();tfdWahl()},tfdt:d=>{close();tfdS(d.id)},tfdst:d=>{TRD.st=d.v;tfdMal()},tfdp:d=>tfdTap(d.p),tfdgo:(d,b)=>tfdGo(b),trx:()=>trZu(),trzur:()=>{const f=TRV?.back;trZu();f?.()},trteil:()=>TRV&&trTeilen(TRV.L,TRV.titel,TRV.k),tmj:()=>{close();tmS()},tmy:d=>tmS(+d.v),tmm:d=>tmWahl(+d.v),tmp:d=>tmPick(+d.v,d.p),tmbild:(d,b)=>tmBild(b),tmvid:()=>tmVid(),txm:(d,b)=>tzBild('xm',b),tzi:(d,b)=>tzBild('zi',b),flab:()=>flAbS(),flmax:d=>flMaxS(d.cc),flmaxweg:d=>{delete flCfg().max[d.cc];S.world.upd=Date.now();save(S.world);pushSync();flugS()},flwunsch:()=>{close();wish=true;wfr=false;go(3)},mitt:()=>{close();mitS()},mitan:(d,b)=>mitAn(b),mitaus:()=>mitAus(),mittest:(d,b)=>mitTest(b),qspiel:()=>{close();qWahl()},spiele:()=>{close();spieleS()},wostart:woStart,tagplay:d=>tagPlay(d.i),wrap:d=>wrStart(d.v),wrx:wrZu,wrteil:wrBild,wrneu:()=>{if(WR){WR.i=0;wrMal()}},sgwo:woStart,woc:d=>woPruef(0,d.v),sgwurf:wurfStart,wkroll:wkRoll,wkz:d=>wkSetz(d.k),wkneu:wkNeu,mmnx:memNext,sgx:sgZu,sgwann:wannStart,wnj:d=>wnWahl('y',d.v),wnm:d=>wnWahl('m',d.v),wnok:wnTipp,wnw:wnWeiter,sgflag:flagStart,flgo:flagLos,flw:(d,b)=>flagWahl(d.cc,b),sgpin:pinStart,pnzm:d=>pinZoom(+d.v),pnw:pinWeiter,sghl:hlStart,hlt:d=>hlTipp(d.v),hlneu:hlNeu,sgmem:memStart,mmk:d=>memTipp(d.v),wox:woZu,woskip:()=>woPruef(1),wonext:woNext,qcpu:()=>{close();qStart()},freunde:()=>{close();frS()},fein:frEinladen,fadd:()=>frAdd($('#fci')?.value),frweg:d=>frWeg(d.id),fq:d=>qFordern(d.id),kneu2:()=>{close();kontoS(true)},kalt:()=>{close();kontoS(false)},stzeig:d=>stZeig(d.id),stx:stZu,stteil:d=>stTeilenS(S.trips[d.id]),stlos:d=>stTeilen(S.trips[d.id]),stend:d=>stEnde(S.trips[d.id]),mozeig:d=>moZeig(d.id),rmom:momStart,mcx:momZu,mcsh:momSchuss,mcfile:()=>MC?.o.querySelector('input').click(),mcneu:()=>{momZu();momStart()},mcok:momTeilen,qon:d=>qOeffne(d.id),qox:qoZu,qoab:qoAb,qoja:qoJa,qow:qoWeiter,qore:()=>{const g=QO?.g;if(!g)return;const o=g.a==KO.uid?g.b:g.a;qoZu();qFordern(o)},qw:qWeiter,qx:qZu,qneu:()=>{qZu();qStart()},konto:()=>{close();kontoS(!KO&&!localStorage['rg-warda'])},kneu:d=>kontoS(!!d.v),ksync:async()=>{await syncAlles(true);if($('#dl').open)kontoS()},kaus:()=>{if(KP.qGes&&!confirm(tv('{0} Dinge warten noch darauf, in die Zeitkapsel zu kommen. Beim Abmelden werden sie verworfen.',[KP.qGes])))return;if(!confirm('Abmelden? Deine Reisen bleiben auf diesem Gerät.'))return;kpQLeer();sbf('/auth/v1/logout',{method:'POST'}).catch(()=>{});KO=null;koS();FR.L=[];FR.st=[];FR.mo=[];FR.sp=[];FR.ka={};FR.ok=0;RKC=null;close();toast('Abgemeldet');p1();p2()},alle:()=>{close();alleS()},alleTrotz:()=>{const m=imp;if(!m?.rest)return;m.skip=0;const L=m.rest;delete m.rest;sheet('<div class="iload"><h1>Einen Moment</h1></div>');$('#dl').classList.add('full');impRest(m,L,L.length)},fhome:()=>{const m=imp,f=m.Q[0],L=f.ph.filter(i=>!f.off.has(i));if(!L.length)return;for(const i of L)m.P[i].weg=1;m.skip=(m.skip||0)+L.length;if(f.off.size){f.ph=f.ph.filter(i=>f.off.has(i));f.off=new Set()}else m.Q.shift();if(!m.Q.length&&m.P.every(x=>x.weg)){close();toast('Alles klar, nichts importiert');return}frage()},onbSpaet:()=>{close();frCodeOffen(1)},iabweiter:d=>{close();if(d.f&&!trips().length)setTimeout(()=>alleS(1),200)},iabcopy:async()=>{const u=appLink();try{await navigator.clipboard.writeText(u);toast('Link kopiert. Füg ihn in '+(IOS?'Safari':'Chrome')+' ein.')}catch(e){prompt('Link kopieren:',u)}},instgo:async()=>{const b=BIP;close();if(!b){frCodeOffen(1);return}BIP=null;try{b.prompt();const r=await b.userChoice;if(r?.outcome=='accepted')zaehle('install',1)}catch(e){}frCodeOffen(1)},instok:()=>{close();frCodeOffen(1)},instspaet:()=>{close();frCodeOffen(1)},kloesch:kontoLoeschen,klok:kontoLoeschenGo,klocal:lokalLoeschen,alleGo:()=>{close();pick({alle:1})},pko:packOpen,pkt:tear,pkx:pkZu,pkn:()=>{pkZu();packOpen()},kflip:kFlip,kalb:()=>{pkZu();kAlb()},kzoom:kZoom,kzx:(d,b)=>b.closest('.kzo')?.remove(),vid:d=>{const t=S.trips[d.id];if(sy)syEnd();if(t)vidMake(t)},vstop:()=>{if(!VD)return;if(VD.u){if(VD.u!='x')URL.revokeObjectURL(VD.u);VD.o.remove();VD=null}else VD.stop=true},vsave:async()=>{if(!VD?.b)return;try{if(await give(VD.b,VD.n,VD.k))toast('Fertig')}catch(e){}},fvx,fvc:()=>{const p=FV.L[FV.i];A.ascover({p});fvx()},fvd:()=>{const p=FV.L[FV.i];if(!confirm('Dieses Foto wirklich löschen?'))return;fvx();A.delph({p})},fall:()=>ortAlbum(fO),fweg:()=>{const m=inv((cv.clientWidth/2-vw.x)/vw.k,(cv.clientHeight*.54-vw.y)/vw.k);fliegZu({lat:m[0],lon:m[1]},2.2)},opl:d=>{close();ortPlay(OA,+d.i)},ofo:d=>ortAlbum([OF.find(o=>o.p.name==d.n&&o.p.cc==d.cc)]),menu:menuS,sprache:()=>sprS(0),sprw:d=>{const k=d.k;if(!SPRACHEN[k])return;S.world.sprache=k;save(S.world);try{localStorage['rg-sprache']=k}catch(e){}if(k!=LANG){SPRF=2;$('#dl').classList.add('sprweg');setTimeout(()=>sprSetzen(k),350)}else close()},sel:d=>{sel=d.id;p1()},go:d=>{if(+d.i==0&&page==0&&PT!='bk'){psGeh('bk');return}go(+d.i)},trip:d=>openTrip(d.id,'plan',d.tab),memo:d=>openTrip(d.id,'memo'),album:(d,b)=>albumAuf(d.id,b),back:closeOv,toplan:()=>pzGeh(cur,'tage'),tab:d=>{tab=d.v;ov();$('#ov .sc [aria-selected=true]')?.scrollIntoView({inline:'center',block:'nearest'});$('#ov').scrollTop=Math.min($('#ov').scrollTop,200)},new:()=>wizard(false),old:()=>wizard(true),plus:plusMenu,fmom:()=>moment(),mom:d=>moment(T(),d.id&&act(d.id),d.d),mph:()=>{fref='moment';askF()},mst:d=>{mf.rating=mf.rating==d.n?0:+d.n;$('#dl').querySelectorAll('.bigst button').forEach((b,i)=>b.className=i<mf.rating?'on':'')},dia:d=>{const t=T();sheet(`<h2>${fd(d.d,{weekday:'long',day:'numeric',month:'long'})}</h2><textarea name="n" class="hand" style="min-height:150px;margin-top:14px" aria-label="Tagebuch" placeholder="${ASK[hash(d.d)%ASK.length]}"></textarea>${acts2}`,f=>{t.diary[d.d]=f.n.trim();save(t);ov()})},play:d=>{const t=S.trips[d.id];if(!S.world.home&&!S.world.homeNo&&t.places.some(p=>p.lat!=null))startF(t);else story(t)},startx:d=>{S.world.homeNo=1;save(S.world);close();story(S.trips[d.id])},year:d=>yearStory(d.v),badges,book:d=>{const t=d.t?S.trips[d.t]:T();bookForm(d.id&&books(t).find(b=>b.id==d.id),t)},delbook:d=>{const t=S.trips[d.t];{const b0=books(t).find(b=>b.id==d.id);if(b0?.doc&&!books(t).some(b=>b!==b0&&b.doc==b0.doc))tkDel(b0.doc)}t.books=t.books.filter(b=>b.id!=d.id);syncCost(t,{id:d.id,done:false});save(t);close();cur?ov():all()},copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast('Kopiert')}catch(e){toast('Kopieren hat nicht geklappt')}},sosf:sosForm,hmom:d=>moment(S.trips[d.id]),hdone:d=>{const t=S.trips[d.t],a=t.acts.find(x=>x.id==d.id);a.done=!a.done;syncCost(t,a);save(t);all();if(a.done)moment(t,a)},isel:d=>{const i=+d.i;imp.sel.has(i)?imp.sel.delete(i):imp.sel.add(i);impDraw()},iunsel:()=>{imp.sel.clear();impDraw()},idrop:()=>{unsort(imp.sel);imp.sel.clear();if(!imp.G.length&&!imp.N.length){close();return}impDraw()},imerge:d=>{const i=imp.G.findIndex(g=>g.id==d.id),g=imp.G[i],p=imp.G[i-1];p.ph=[...p.ph,...g.ph].sort((a,b)=>a-b);imp.G.splice(i,1);impDraw()},igo:impGo,nsort:()=>nachsort(T()),foff:d=>{const f=imp.Q[0],i=+d.i;f.off.has(i)?f.off.delete(i):f.off.add(i);frage()},fort:d=>{const c=imp.Q[0].ch[d.n];ortSet(c.p,c.tid)},fskip:()=>{imp.Q.shift();frage()},iort:d=>{const g=d.id&&[...imp.G,...imp.N].find(g=>g.id==d.id),ph=g?[...g.ph]:[...imp.sel].sort((a,b)=>a-b),G=imp.G.filter(g=>g.ph.some(i=>ph.includes(i))),T=new Set(G.map(g=>g.tid));imp.Q=[{move:1,ph,tid:T.size==1?[...T][0]:undefined,g:g?.pl?.name}];imp.Qn=1;frage()},fpick:d=>{close();pick({trip:d.t||(d.any?undefined:cur),day:d.d})},mrem:d=>{mf.files.splice(+d.i,1);mPrev()},share:()=>shareForm(T()),shgo:async()=>{if(!shB?.b)return;try{if(await give(shB.b,fname(shB.t.title)+'-Story.jpg','story'))toast('Fertig')}catch(e){}},pdf:()=>pdfForm(T()),pdfgo:async()=>{if(!pdfB?.b)return;try{if(await give(pdfB.b,fname(pdfB.t.title)+'-Fotobuch.pdf','fotobuch'))toast('Fertig')}catch(e){}},syp:d=>{if(Date.now()-swT<500)return;syGo(+d.n)},syx:syEnd,pgo:()=>{const f=pthen;$('#st').close();f&&f()},pass,wzn:wzNext,wzb:()=>{if(wz.step==2){wz.start=$('#fs').value||wz.start;wz.end=$('#fe').value||wz.end}wz.step--;wzDraw()},wzx:d=>{wz.places.splice(d.i,1);wz.cover=null;wz.title='';wzDraw()},wzr:()=>{const pk=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};const o=JSON.stringify(wz.cover);do{wz.cover={src:'bild',style:pk(STY),scene:(m=>m[Math.floor(Math.random()*m.length)])(motifs(wz.places)),pal:pk(PAL)}}while(JSON.stringify(wz.cover)==o);wzDraw()},edit:()=>tripForm(T()),close,demo,undemo:()=>{close();trips().filter(t=>t.demo).forEach(kill);all();toast('Beispiele sind entfernt')},
+const A={trends:()=>trendS(),gwelt:(d,b)=>gweltS(b,d.v),tmnur:()=>{if(!TMJ)return;TMJ.nur=!TMJ.nur;tmMal()},wv:d=>{close();welt(d.v)},pwunsch:()=>{close();wish=true;wfr=false;welt('karte');toast('Tippe die Länder an, in die du willst')},rt:d=>rtS(d.v,d.f),rtzu:()=>rtZu(),flug:()=>{if(!FLUG_AN)return;close();flugS()},tfd:()=>{close();tfdWahl()},tfdt:d=>{close();tfdS(d.id)},tfdst:d=>{TRD.st=d.v;tfdMal()},tfdp:d=>tfdTap(d.p),tfdgo:(d,b)=>tfdGo(b),trx:()=>trZu(),trzur:()=>{const f=TRV?.back;trZu();f?.()},trteil:()=>TRV&&trTeilen(TRV.L,TRV.titel,TRV.k),tmj:()=>{close();tmS()},tmy:d=>tmS(+d.v),tmm:d=>tmWahl(+d.v),tmp:d=>tmPick(+d.v,d.p),tmbild:(d,b)=>tmBild(b),tmvid:()=>tmVid(),txm:(d,b)=>tzBild('xm',b),tzi:(d,b)=>tzBild('zi',b),flab:()=>flAbS(),flmax:d=>flMaxS(d.cc),flmaxweg:d=>{delete flCfg().max[d.cc];S.world.upd=Date.now();save(S.world);pushSync();flugS()},flwunsch:()=>{close();wish=true;wfr=false;go(3)},mitt:()=>{close();mitS()},mitan:(d,b)=>mitAn(b),mitaus:()=>mitAus(),mittest:(d,b)=>mitTest(b),qspiel:()=>{close();qWahl()},spiele:()=>{close();spieleS()},wostart:woStart,tagplay:d=>tagPlay(d.i),wrap:d=>wrStart(d.v),wrx:wrZu,wrteil:wrBild,wrneu:()=>{if(WR){WR.i=0;wrMal()}},sgwo:woStart,woc:d=>woPruef(0,d.v),sgwurf:wurfStart,wkroll:wkRoll,wkz:d=>wkSetz(d.k),wkneu:wkNeu,mmnx:memNext,sgx:sgZu,sgwann:wannStart,wnj:d=>wnWahl('y',d.v),wnm:d=>wnWahl('m',d.v),wnok:wnTipp,wnw:wnWeiter,sgflag:flagStart,flgo:flagLos,flw:(d,b)=>flagWahl(d.cc,b),sgpin:pinStart,pnzm:d=>pinZoom(+d.v),pnw:pinWeiter,sghl:hlStart,hlt:d=>hlTipp(d.v),hlneu:hlNeu,sgmem:memStart,mmk:d=>memTipp(d.v),wox:woZu,woskip:()=>woPruef(1),wonext:woNext,qcpu:()=>{close();qStart()},freunde:()=>{close();frS()},fein:frEinladen,fadd:()=>frAdd($('#fci')?.value),frweg:d=>frWeg(d.id),fq:d=>qFordern(d.id),kneu2:()=>{close();kontoS(true)},kalt:()=>{close();kontoS(false)},stzeig:d=>stZeig(d.id),stx:stZu,stteil:d=>stTeilenS(S.trips[d.id]),stlos:d=>stTeilen(S.trips[d.id]),stend:d=>stEnde(S.trips[d.id]),mozeig:d=>moZeig(d.id),rmom:momStart,mcx:momZu,mcsh:momSchuss,mcfile:()=>MC?.o.querySelector('input').click(),mcneu:()=>{momZu();momStart()},mcok:momTeilen,qon:d=>qOeffne(d.id),qox:qoZu,qoab:qoAb,qoja:qoJa,qow:qoWeiter,qore:()=>{const g=QO?.g;if(!g)return;const o=g.a==KO.uid?g.b:g.a;qoZu();qFordern(o)},qw:qWeiter,qx:qZu,qneu:()=>{qZu();qStart()},konto:()=>{close();kontoS(!KO&&!localStorage['rg-warda'])},kneu:d=>kontoS(!!d.v),ksync:async()=>{await syncAlles(true);if($('#dl').open)kontoS()},kaus:()=>{if(KP.qGes&&!confirm(tv('{0} Dinge warten noch darauf, in die Zeitkapsel zu kommen. Beim Abmelden werden sie verworfen.',[KP.qGes])))return;if(!confirm('Abmelden? Deine Reisen bleiben auf diesem Gerät.'))return;kpQLeer();sbf('/auth/v1/logout',{method:'POST'}).catch(()=>{});KO=null;koS();FR.L=[];FR.st=[];FR.mo=[];FR.sp=[];FR.ka={};FR.ok=0;RKC=null;close();toast('Abgemeldet');p1();p2()},alle:()=>{close();si15Auf()},alleTrotz:()=>{const m=imp;if(!m?.rest)return;m.skip=0;const L=m.rest;delete m.rest;sheet('<div class="iload"><h1>Einen Moment</h1></div>');$('#dl').classList.add('full');impRest(m,L,L.length)},fhome:()=>{const m=imp,f=m.Q[0],L=f.ph.filter(i=>!f.off.has(i));if(!L.length)return;for(const i of L)m.P[i].weg=1;m.skip=(m.skip||0)+L.length;if(f.off.size){f.ph=f.ph.filter(i=>f.off.has(i));f.off=new Set()}else m.Q.shift();if(!m.Q.length&&m.P.every(x=>x.weg)){close();toast('Alles klar, nichts importiert');return}frage()},onbSpaet:()=>{close();frCodeOffen(1)},iabweiter:d=>{close();if(d.f&&!trips().length)setTimeout(()=>alleS(1),200)},iabcopy:async()=>{const u=appLink();try{await navigator.clipboard.writeText(u);toast('Link kopiert. Füg ihn in '+(IOS?'Safari':'Chrome')+' ein.')}catch(e){prompt('Link kopieren:',u)}},instgo:async()=>{const b=BIP;close();if(!b){frCodeOffen(1);return}BIP=null;try{b.prompt();const r=await b.userChoice;if(r?.outcome=='accepted')zaehle('install',1)}catch(e){}frCodeOffen(1)},instok:()=>{close();frCodeOffen(1)},instspaet:()=>{close();frCodeOffen(1)},kloesch:kontoLoeschen,klok:kontoLoeschenGo,klocal:lokalLoeschen,alleGo:()=>{close();si15Auf();si15Waehlen()},pko:packOpen,pkt:tear,pkx:pkZu,pkn:()=>{pkZu();packOpen()},kflip:kFlip,kalb:()=>{pkZu();kAlb()},kzoom:kZoom,kzx:(d,b)=>b.closest('.kzo')?.remove(),vid:d=>{const t=S.trips[d.id];if(sy)syEnd();if(t)(typeof ry14Wahl=='function'?ry14Wahl(t.id,()=>vidMake(t)):vidMake(t))},vstop:()=>{if(!VD)return;if(VD.u){if(VD.u!='x')URL.revokeObjectURL(VD.u);VD.o.remove();VD=null}else VD.stop=true},vsave:async()=>{if(!VD?.b)return;try{if(await give(VD.b,VD.n,VD.k))toast('Fertig')}catch(e){}},fvx,fvc:()=>{const p=FV.L[FV.i];A.ascover({p});fvx()},fvd:()=>{const p=FV.L[FV.i];if(!confirm('Dieses Foto wirklich löschen?'))return;fvx();A.delph({p})},fall:()=>ortAlbum(fO),fweg:()=>{const m=inv((cv.clientWidth/2-vw.x)/vw.k,(cv.clientHeight*.54-vw.y)/vw.k);fliegZu({lat:m[0],lon:m[1]},2.2)},opl:d=>{close();ortPlay(OA,+d.i)},ofo:d=>ortAlbum([OF.find(o=>o.p.name==d.n&&o.p.cc==d.cc)]),menu:menuS,sprache:()=>sprS(0),sprw:d=>{const k=d.k;if(!SPRACHEN[k])return;S.world.sprache=k;save(S.world);try{localStorage['rg-sprache']=k}catch(e){}if(k!=LANG){SPRF=2;$('#dl').classList.add('sprweg');setTimeout(()=>sprSetzen(k),350)}else close()},sel:d=>{sel=d.id;p1()},go:d=>{if(+d.i==0&&page==0&&PT!='bk'){psGeh('bk');return}go(+d.i)},trip:d=>openTrip(d.id,'plan',d.tab),memo:d=>openTrip(d.id,'memo'),album:(d,b)=>albumAuf(d.id,b),back:closeOv,toplan:()=>pzGeh(cur,'tage'),tab:d=>{tab=d.v;ov();$('#ov .sc [aria-selected=true]')?.scrollIntoView({inline:'center',block:'nearest'});$('#ov').scrollTop=Math.min($('#ov').scrollTop,200)},new:()=>wizard(false),old:()=>wizard(true),plus:plusMenu,fmom:()=>moment(),mom:d=>moment(T(),d.id&&act(d.id),d.d),mph:()=>{fref='moment';askF()},mst:d=>{mf.rating=mf.rating==d.n?0:+d.n;$('#dl').querySelectorAll('.bigst button').forEach((b,i)=>b.className=i<mf.rating?'on':'')},dia:d=>{const t=T();sheet(`<h2>${fd(d.d,{weekday:'long',day:'numeric',month:'long'})}</h2><textarea name="n" class="hand" style="min-height:150px;margin-top:14px" aria-label="Tagebuch" placeholder="${ASK[hash(d.d)%ASK.length]}"></textarea>${acts2}`,f=>{t.diary[d.d]=f.n.trim();save(t);ov()})},play:d=>{const t=S.trips[d.id];if(!S.world.home&&!S.world.homeNo&&t.places.some(p=>p.lat!=null))startF(t);else story(t)},startx:d=>{S.world.homeNo=1;save(S.world);close();story(S.trips[d.id])},year:d=>yearStory(d.v),badges,book:d=>{const t=d.t?S.trips[d.t]:T();bookForm(d.id&&books(t).find(b=>b.id==d.id),t)},delbook:d=>{const t=S.trips[d.t];{const b0=books(t).find(b=>b.id==d.id);if(b0?.doc&&!books(t).some(b=>b!==b0&&b.doc==b0.doc))tkDel(b0.doc)}t.books=t.books.filter(b=>b.id!=d.id);syncCost(t,{id:d.id,done:false});save(t);close();cur?ov():all()},copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast('Kopiert')}catch(e){toast('Kopieren hat nicht geklappt')}},sosf:sosForm,hmom:d=>moment(S.trips[d.id]),hdone:d=>{const t=S.trips[d.t],a=t.acts.find(x=>x.id==d.id);a.done=!a.done;syncCost(t,a);save(t);all();if(a.done)moment(t,a)},isel:d=>{const i=+d.i;imp.sel.has(i)?imp.sel.delete(i):imp.sel.add(i);impDraw()},iunsel:()=>{imp.sel.clear();impDraw()},idrop:()=>{unsort(imp.sel);imp.sel.clear();if(!imp.G.length&&!imp.N.length){close();return}impDraw()},imerge:d=>{const i=imp.G.findIndex(g=>g.id==d.id),g=imp.G[i],p=imp.G[i-1];p.ph=[...p.ph,...g.ph].sort((a,b)=>a-b);imp.G.splice(i,1);impDraw()},igo:impGo,nsort:()=>nachsort(T()),foff:d=>{const f=imp.Q[0],i=+d.i;f.off.has(i)?f.off.delete(i):f.off.add(i);frage()},fort:d=>{const c=imp.Q[0].ch[d.n];ortSet(c.p,c.tid)},fskip:()=>{imp.Q.shift();frage()},iort:d=>{const g=d.id&&[...imp.G,...imp.N].find(g=>g.id==d.id),ph=g?[...g.ph]:[...imp.sel].sort((a,b)=>a-b),G=imp.G.filter(g=>g.ph.some(i=>ph.includes(i))),T=new Set(G.map(g=>g.tid));imp.Q=[{move:1,ph,tid:T.size==1?[...T][0]:undefined,g:g?.pl?.name}];imp.Qn=1;frage()},fpick:d=>{close();pick({trip:d.t||(d.any?undefined:cur),day:d.d})},mrem:d=>{mf.files.splice(+d.i,1);mPrev()},share:()=>shareForm(T()),shgo:async()=>{if(!shB?.b)return;try{if(await give(shB.b,fname(shB.t.title)+'-Story.jpg','story'))toast('Fertig')}catch(e){}},pdf:()=>pdfForm(T()),pdfgo:async()=>{if(!pdfB?.b)return;try{if(await give(pdfB.b,fname(pdfB.t.title)+'-Fotobuch.pdf','fotobuch'))toast('Fertig')}catch(e){}},syp:d=>{if(Date.now()-swT<500)return;syGo(+d.n)},syx:syEnd,pgo:()=>{const f=pthen;$('#st').close();f&&f()},pass,wzn:wzNext,wzb:()=>{if(wz.step==2){wz.start=$('#fs').value||wz.start;wz.end=$('#fe').value||wz.end}wz.step--;wzDraw()},wzx:d=>{wz.places.splice(d.i,1);wz.cover=null;wz.title='';wzDraw()},wzr:()=>{const pk=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};const o=JSON.stringify(wz.cover);do{wz.cover={src:'bild',style:pk(STY),scene:(m=>m[Math.floor(Math.random()*m.length)])(motifs(wz.places)),pal:pk(PAL)}}while(JSON.stringify(wz.cover)==o);wzDraw()},edit:()=>tripForm(T()),close,demo,undemo:()=>{close();trips().filter(t=>t.demo).forEach(kill);all();toast('Beispiele sind entfernt')},
  act:d=>actForm(d.d,d.id&&act(d.id)),done:d=>{const t=T(),a=act(d.id);a.done=!a.done;syncCost(t,a);save(t);ov();if(a.done)moment(t,a)},delact:d=>{const t=T(),a=act(d.id);a.photos.forEach(p=>{delPhoto(p);if(t.pk)delete t.pk[p]});a.done=false;syncCost(t,a);t.acts=t.acts.filter(x=>x!=a);save(t);close();ov()},
  rate:d=>{const a=act(d.id);a.rating=a.rating==d.n?0:+d.n;save(T());ov()},cost:d=>costForm(d.id&&T().costs.find(c=>c.id==d.id)),delcost:d=>{const t=T();t.costs=t.costs.filter(c=>c.id!=d.id);save(t);close();ov()},people:peopleForm,wx,wxe:d=>wxForm(d.d),ip:d=>{ideaPlace=d.id;only=false;srch=null;ov()},find,
  take:d=>{const t=T(),x=LST[d.i],p=t.places.find(y=>y.id==(x.pid||ideaPlace))||t.places[0];sheet(`<h2>${esc(x.title)}</h2><label>An welchem Tag?<select name="day">${days(t).map(q=>`<option value="${q}" ${q==p.from?'selected':''}>${fd(q,{weekday:'long',day:'numeric',month:'short'})}</option>`).join('')}</select></label><label>Uhrzeit<input type="time" name="time"></label>${acts2}`,f=>{const{w,pid,...y}=x;t.acts.push({...y,id:id(),day:f.day,time:f.time,done:false,photos:[],rating:0});save(t);toast('Steht jetzt im Plan')})},
@@ -4868,7 +5710,7 @@ const A={trends:()=>trendS(),gwelt:(d,b)=>gweltS(b,d.v),tmnur:()=>{if(!TMJ)retur
  homef:homeForm,homex:()=>{delete S.world.home;save(S.world);close();p1();toast('Heimatort entfernt')},pickc:d=>{const c=C[d.i];if(!c)return;seq++;if(d.m=='foto'){ortSet({name:c[0],cc:c[1],lat:c[2],lon:c[3]});return}if(d.m=='vm'){VM.pl={name:c[0],cc:c[1],lat:c[2],lon:c[3]};$('#vmc').innerHTML=vmC(vmT());$('#vmo').value='';$('#vmr').innerHTML='';return}if(d.m=='home'){S.world.home={name:c[0],cc:c[1],lat:c[2],lon:c[3]};save(S.world);close();p1();const t=S.trips[nachH];nachH=null;if(t)story(t);else toast('Heimatort gespeichert');return}if(d.m=='map'){addPoint(c[1],c[0],c[2],c[3]);country(c[1])}else{nextPlace(c[0],c[1],c[2],c[3]);if(wz)return;$('#pi').value='';$('#pir').innerHTML='';drawDp()}},
  world,free:()=>{seq++;const n=$('#pi').value.trim().slice(0,50);if(!n)return;$('#pir').innerHTML=`<label>In welchem Land liegt ${esc(n)}?<select id="fl"><option value="">Land wählen</option>${[...W].sort((a,b)=>a.n.localeCompare(b.n,LANG)).map(w=>`<option value="${esc(w.cc)}">${esc(w.n)}</option>`).join('')}</select></label>`}};
 // Planen: neue Aktionen, Herz ohne Overlay neu zeichnen, cur folgt der gewählten Reise, Formulare im Bordkarten-Look
-Object.assign(A,pzAkt(),tkAkt(),psAkt(),psWegAkt(),erAkt(),fd10Akt(),fq11Akt(),vl12Akt(),ge13Akt(),fwAkt(),kgAkt(),fjAkt(),fjgAkt(),wtAkt(),rsAkt(),kpAkt());for(const k of['take','like','act','done','delact','cost','delcost','people','wx','wxe','ip','find','own','only','unsr','delpack','edit','sosf','pzpadd','pzschuld','pzshare','pzidee','pzlk','rate','deltrip','deltrip2']){const f=A[k];if(f)A[k]=(d,b)=>{if(!T()){if($('#ov').hidden&&sel&&TL(sel)){cur=sel;mode='plan'}else{close();return}}return f(d,b)}}{const l0=A.like;A.like=(d,b)=>{l0(d,b);if($('#ov').hidden){if($('#dl').open){if(only)close();else pzIdeeS(+d.i)}else pzMal()}}}
+Object.assign(A,pzAkt(),tkAkt(),psAkt(),psWegAkt(),erAkt(),fd10Akt(),fq11Akt(),vl12Akt(),ge13Akt(),fwAkt(),kgAkt(),fjAkt(),fjgAkt(),wtAkt(),rsAkt(),kpAkt(),ry14Akt(),ebAkt());for(const k of['take','like','act','done','delact','cost','delcost','people','wx','wxe','ip','find','own','only','unsr','delpack','edit','sosf','pzpadd','pzschuld','pzshare','pzidee','pzlk','rate','deltrip','deltrip2']){const f=A[k];if(f)A[k]=(d,b)=>{if(!T()){if($('#ov').hidden&&sel&&TL(sel)){cur=sel;mode='plan'}else{close();return}}return f(d,b)}}{const l0=A.like;A.like=(d,b)=>{l0(d,b);if($('#ov').hidden){if($('#dl').open){if(only)close();else pzIdeeS(+d.i)}else pzMal()}}}
 for(const ev of['click','change','submit','input'])document.addEventListener(ev,e=>{if(!$('#ov').hidden)return;const t=e.target;if(t.closest?.('#p1')||(pzDl&&t.closest?.('#dl'))){if(sel&&TL(sel)){cur=sel;mode='plan'}if(ev=='click'){const b=t.closest('[data-a]');pzDl=b&&!['menu','alle','new','demo','old'].includes(b.dataset.a)?1:0}}else if(ev=='click'&&!t.closest?.('dialog'))cur=null},true);
 document.addEventListener('change',e=>{if(e.target.dataset?.chk&&e.target.closest('#p1'))setTimeout(pzMal,0)});
 $('#dl').addEventListener('close',()=>{pzDl=0;if(page==0&&$('#ov').hidden)setTimeout(()=>{if(!$('#dl').open&&!$('#st').open)pzMal()},0)});
@@ -4884,7 +5726,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.chk){co
 document.addEventListener('submit',e=>{if(e.target.id=='af'){e.preventDefault();findAct($('#ia').value);return}if(e.target.id=='pf'){e.preventDefault();const t=T();t.pack.push({id:id(),t:new FormData(e.target).get('n').trim(),ok:false});save(t);ov()}});
 fwStart();$('#bi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)};
 async function fCheck(fs){const R=[];for(const f of fs.slice(0,6)){const o=await shot(f);R.push(`<div class="fck"><b>${esc(f.name||'Foto')}</b><span>${esc(f.type||'unbekannt')} · ${Math.round(f.size/1024)} KB</span><span>Datum: <b>${o.d?fd(o.d,{day:'numeric',month:'long',year:'numeric'})+' '+(o.h||''):'keins'}</b> (${esc(o.q||'')})</span><span>Ort: <b>${o.lat!=null?o.lat.toFixed(3)+', '+o.lon.toFixed(3):'nicht im Foto'}</b></span><span>Dateizeit: ${f.lastModified?new Date(f.lastModified).toLocaleString(LOC):'keine'}</span></div>`)}sheet(`<h2>Foto-Check</h2><p class="sm mut">So siehst du, welches Datum und welchen Ort die App in deinen Fotos findet.</p>${R.join('')}<button type="button" class="btn s" style="width:100%;margin-top:14px" data-a="close">Schließen</button>`)}
-async function gotF(fs,r0){const r=r0===undefined?fref:r0;if(!fs.length)return;if(r=='check'){fref=null;fCheck(fs);fwLog({st:'fertig'});return}if(r?.imp){await importStart(fs,r);return}
+async function gotF(fs,r0){const r=r0===undefined?fref:r0;if(!fs.length)return;if(r=='check'){fref=null;fCheck(fs);fwLog({st:'fertig'});return}if(r?.si15){fref=null;await si15Dateien(fs);return}if(r?.imp){await importStart(fs,r);return}
  if(r=='moment'){if(!mf)throw Error('Das Moment-Fenster war schon geschlossen');const L=fs.filter(fwFoto);mf.files.push(...L);mPrev();fwLog({st:'fertig',ok:L.length,bad:fs.length-L.length});if(L.length<fs.length)toast(`${fs.length-L.length} ${fs.length-L.length==1?'Datei ist kein Foto':'Dateien sind keine Fotos'} und ${fs.length-L.length==1?'wurde':'wurden'} übersprungen`);return}
  const t=r=='cover'?cxT:T(),ziel=!t?null:r=='cover'||r=='trip'?t.photos:t.acts.find(a=>a.id==r)?.photos;if(!ziel)throw Error(t?'Die Aktivität gibt es nicht mehr':'Die Reise ist nicht geöffnet');
  const L=fs.filter(fwFoto),ign=fs.length-L.length;if(!L.length){fwLog({st:'keine Fotos',ok:0,bad:0,ign});toast('Das sind keine Fotos');return}
