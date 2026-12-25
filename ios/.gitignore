@@ -1,0 +1,26 @@
+# Abhängigkeiten / Erzeugtes
+node_modules/
+www/
+pwa-quelle/
+build/
+test/shots/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/CapApp-SPM/symlinks/
+ios/capacitor-cordova-ios-plugins/
+DerivedData/
+xcuserdata/
+.DS_Store
+Gemfile.lock
+fastlane/report.xml
+fastlane/README.md
+# NIEMALS Schlüssel/Zertifikate ins Repo (öffentlich!)
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.ipa
+*.dSYM.zip
+.env
+.env.*

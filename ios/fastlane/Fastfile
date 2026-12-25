@@ -1,0 +1,77 @@
+# Rutavia – Build und TestFlight-Upload ohne Mac (läuft im GitHub-Workflow .github/workflows/ios.yml auf einem macOS-Runner).
+# Signieren ohne gespeicherte Zertifikate: Bei jedem Lauf wird über den App-Store-Connect-API-Schlüssel ein Verteilungs-Zertifikat
+# + App-Store-Profil erzeugt, im Wegwerf-Schlüsselbund benutzt und am Ende wieder gelöscht (schon hochgeladene Builds bleiben gültig).
+# Benötigte Umgebung (GitHub-Secrets): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID. Optional: APP_ID, APP_VERSION, BUILD_NUMBER.
+default_platform(:ios)
+
+def api_key_holen
+  p8 = ENV.fetch("ASC_KEY_P8").to_s
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_content: p8,
+    is_key_content_base64: !p8.include?("BEGIN PRIVATE KEY"),
+    duration: 1200,
+    in_house: false
+  )
+end
+
+# Zertifikat + Profil dieses Laufs wieder löschen (Apple erlaubt nur wenige Verteilungs-Zertifikate gleichzeitig).
+
+def aufraeumen(key, cert_id, profil)
+  begin
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: key)
+    if profil
+      Spaceship::ConnectAPI::Profile.all(filter: { name: profil }).each { |p| p.delete! }
+      UI.message("Profil gelöscht: #{profil}")
+    end
+    if cert_id
+      c = Spaceship::ConnectAPI::Certificate.all.find { |x| x.id == cert_id }
+      c&.delete!
+      UI.message("Zertifikat des Laufs gelöscht: #{cert_id}")
+    end
+  rescue => e
+    UI.important("Aufräumen nicht vollständig (#{e.message}). Falls Apple später „maximale Anzahl Zertifikate“ meldet: " \
+                 "developer.apple.com › Certificates › alte „Apple Distribution“-Zertifikate löschen.")
+  end
+end
+
+
+platform :ios do
+  desc "Baut Rutavia, signiert und lädt zu TestFlight hoch"
+  lane :testflight_hochladen do
+    app_id = ENV["APP_ID"] || "com.rutavia.app"
+    team = ENV.fetch("APPLE_TEAM_ID")
+    nr = ENV["BUILD_NUMBER"] || Time.now.strftime("%Y%m%d%H%M")
+    version = ENV["APP_VERSION"] || "1.0.0"
+    key = api_key_holen
+    setup_ci(force: true)   # Wegwerf-Schlüsselbund „fastlane_tmp_keychain“ (leeres Passwort, nur auf dem Runner)
+    kc = File.expand_path("~/Library/Keychains/fastlane_tmp_keychain-db")
+    cert_id = nil
+    profil = nil
+    begin
+      cert(api_key: key, generate_apple_certs: true, development: false, force: true,
+           keychain_path: kc, keychain_password: "", output_path: "build/signieren")
+      cert_id = lane_context[SharedValues::CERT_CERTIFICATE_ID]
+      sigh(api_key: key, app_identifier: app_id, force: true, cert_id: cert_id,
+           output_path: "build/signieren", skip_install: false)
+      profil = lane_context[SharedValues::SIGH_NAME]
+      update_code_signing_settings(path: "ios/App/App.xcodeproj", targets: ["App"], use_automatic_signing: false,
+                                   team_id: team, code_sign_identity: "Apple Distribution",
+                                   profile_name: profil, bundle_identifier: app_id)
+      build_app(project: "ios/App/App.xcodeproj", scheme: "App", configuration: "Release",
+                export_method: "app-store", output_directory: "build", output_name: "Rutavia.ipa",
+                xcargs: "CURRENT_PROJECT_VERSION=#{nr} MARKETING_VERSION=#{version}",
+                export_options: { provisioningProfiles: { app_id => profil }, signingStyle: "manual" },
+                include_symbols: true)
+      if ENV["HOCHLADEN"] == "false"
+        UI.important("Hochladen übersprungen (HOCHLADEN=false). IPA liegt unter build/Rutavia.ipa")
+      else
+        upload_to_testflight(api_key: key, ipa: "build/Rutavia.ipa", skip_waiting_for_build_processing: true)
+      end
+    ensure
+      aufraeumen(key, cert_id, profil)
+    end
+  end
+
+end

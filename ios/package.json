@@ -1,0 +1,27 @@
+{
+  "name": "rutavia-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rutavia als iOS-App (Capacitor, Swift Package Manager)",
+  "scripts": {
+    "web": "python3 web/baue_www.py",
+    "sync": "npm run web && npx cap sync ios",
+    "test": "node test/test_nativ.cjs"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/push-notifications": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3",
+    "rutavia-native": "file:./plugins/rutavia-native"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/assets": "^4.0.0",
+    "playwright": "1.66.0"
+  }
+}

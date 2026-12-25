@@ -1,0 +1,6 @@
+/* Rutavia – Erlaubnistexte (de), erzeugt von ios_anpassen.py */
+"CFBundleDisplayName" = "Rutavia";
+"NSPhotoLibraryUsageDescription" = "Rutavia schaut, wo und wann deine Fotos und Videos aufgenommen wurden, und legt so deine Reisen automatisch an. Importierte Fotos bleiben auf deinem iPhone und werden nur hochgeladen, wenn du die Cloud-Sicherung (Konto) nutzt oder etwas teilst.";
+"NSPhotoLibraryAddUsageDescription" = "Damit du deine Reise-Videos und Bilder aus Rutavia in deinen Fotos sichern kannst.";
+"NSCameraUsageDescription" = "Damit du für deine Reisen und Reise-Momente direkt in der App ein Foto aufnehmen kannst.";
+"NSMicrophoneUsageDescription" = "Damit beim Filmen eines Videos für deine Reise auch der Ton aufgenommen wird.";

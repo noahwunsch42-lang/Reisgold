@@ -1,0 +1,10 @@
+{
+  "name": "rutavia-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rutavia: Fotomediathek (PhotoKit), In-Fotos-Sichern, Randwisch-Zurück",
+  "main": "dist/index.js",
+  "files": ["dist/", "ios/", "Package.swift", "RutaviaNative.podspec"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" }
+}

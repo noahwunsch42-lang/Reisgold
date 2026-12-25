@@ -1,0 +1,3 @@
+# actionlint kennt das (seit 26.02.2026 allgemein verfügbare) Runner-Label macos-26 in älteren Versionen noch nicht
+self-hosted-runner:
+  labels: [macos-26]

@@ -1,0 +1,207 @@
+# Rutavia iOS – bauen ohne eigenen Mac (GitHub stellt den Mac). Das iOS-Projekt liegt in ios/, die Web-App ist die PWA in der Repo-Wurzel.
+#  1) „pruefen“ (Linux): Web-Inhalt aus diesem Repo bauen, Capacitor-Sync, Projekt anpassen, Tests der Web-Schicht.
+#     Läuft bei Änderungen in ios/** UND an app.js/index.html/i18n.js (dort hängen die Einbau-Anker von ios/web/baue_www.py).
+#  2) „simulator“ (macOS): kompiliert die App für den iOS-Simulator – OHNE Apple-Konto/Secrets.
+#     Nur bei Änderungen in ios/** (oder an diesem Workflow) und bei „Run workflow“. Reine Web-Änderungen kosten keinen Mac-Lauf.
+#  3) „testflight“ (macOS): nur von Hand über „Run workflow“ UND nur, wenn die 4 Secrets gesetzt sind (sonst übersprungen, mit Hinweis).
+# Der Pages-Auftritt (Deploy aus dem Branch main) ist davon unabhängig.
+# Geheimnisse stehen NUR in GitHub › Settings › Secrets and variables › Actions – nie im Code, nie im Chat.
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+      - "app.js"
+      - "index.html"
+      - "i18n.js"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+      - "app.js"
+      - "index.html"
+      - "i18n.js"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App-Version (z. B. 1.0.0)"
+        required: true
+        default: "1.0.0"
+      hochladen:
+        description: "Zu TestFlight hochladen? (nur mit gesetzten Secrets)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ios-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  APP_ID: com.rutavia.app
+
+defaults:
+  run:
+    working-directory: ios
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ios_geaendert: ${{ steps.aenderung.outputs.ios }}
+      secrets_ok: ${{ steps.secrets.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Geändert in ios/? (entscheidet über den Mac-Lauf)
+        id: aenderung
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          VORHER: ${{ github.event.before }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          case "$EVENT" in
+            workflow_dispatch) ios=true ;;
+            pull_request)
+              dateien=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename') || dateien="ios/"
+              if grep -qE '^(ios/|\.github/workflows/ios\.yml$)' <<<"$dateien"; then ios=true; else ios=false; fi ;;
+            *)
+              if [ -z "$VORHER" ] || [ "$VORHER" = "0000000000000000000000000000000000000000" ]; then ios=true
+              else
+                dateien=$(gh api "repos/$GITHUB_REPOSITORY/compare/$VORHER...$GITHUB_SHA" --jq '.files[].filename') || dateien="ios/"
+                if grep -qE '^(ios/|\.github/workflows/ios\.yml$)' <<<"$dateien"; then ios=true; else ios=false; fi
+              fi ;;
+          esac
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+          echo "iOS-Projekt geändert: $ios"
+      - name: TestFlight-Secrets gesetzt?
+        id: secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          fehlt=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -n "${!v}" ] || fehlt="$fehlt $v"
+          done
+          if [ -z "$fehlt" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::warning::TestFlight wird übersprungen – Secrets fehlen:$fehlt (GitHub › Settings › Secrets and variables › Actions). Simulator-Build läuft trotzdem."
+              echo "TestFlight übersprungen: Secrets fehlen:$fehlt" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ios/package-lock.json
+      - run: npm ci
+      - name: Web-Inhalt bauen (PWA aus der Repo-Wurzel + nativ.js)
+        run: python3 web/baue_www.py .. www
+      - name: Capacitor-Sync + Projekt anpassen
+        run: |
+          npx cap sync ios
+          python3 ios_anpassen.py
+      - name: Tests der Web-Schicht (Chrome + nachgebaute native Seite)
+        run: |
+          npx playwright install --with-deps chromium
+          node test/test_nativ.cjs
+
+  simulator:
+    needs: pruefen
+    if: needs.pruefen.outputs.ios_geaendert == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ios/package-lock.json
+      - run: npm ci
+      - name: Xcode wählen (neuestes 26.x)
+        run: |
+          X=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Web-Inhalt + Sync
+        run: |
+          python3 web/baue_www.py .. www
+          npx cap sync ios
+          python3 ios_anpassen.py
+      - name: Für den Simulator bauen (ohne Signatur)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build | tail -n 80
+      - name: Info.plist + Privacy Manifest im Paket prüfen
+        run: |
+          APP=$(find build/dd/Build/Products -maxdepth 3 -name App.app | head -1)
+          plutil -lint "$APP/Info.plist" "$APP/PrivacyInfo.xcprivacy"
+          /usr/libexec/PlistBuddy -c "Print :NSPhotoLibraryUsageDescription" "$APP/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "$APP_ID"
+          ls "$APP/de.lproj" "$APP/es.lproj"
+          test -f "$APP/public/index.html" && test -f "$APP/public/capacitor.js"
+
+  testflight:
+    needs: [pruefen, simulator]
+    if: github.event_name == 'workflow_dispatch' && needs.pruefen.outputs.secrets_ok == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ios/package-lock.json
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ios
+      - run: npm ci
+      - name: Xcode wählen (neuestes 26.x)
+        run: |
+          X=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Web-Inhalt + Sync
+        run: |
+          python3 web/baue_www.py .. www
+          npx cap sync ios
+          python3 ios_anpassen.py
+      - name: Bauen, signieren, zu TestFlight hochladen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_VERSION: ${{ inputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          HOCHLADEN: ${{ inputs.hochladen }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+        run: bundle exec fastlane ios testflight_hochladen
+      - name: IPA als Artefakt (7 Tage; App-Store-signiert, nicht direkt installierbar, enthält nur öffentlichen Code)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rutavia-${{ inputs.version }}-${{ github.run_number }}
+          path: ios/build/Rutavia.ipa
+          retention-days: 7
+      - name: Signier-Dateien vom Runner löschen
+        if: always()
+        run: rm -rf build/signieren ~/Library/MobileDevice/Provisioning\ Profiles/* || true
