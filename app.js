@@ -5743,7 +5743,7 @@ function pl18PlanDaten(t){const sauber=o=>Object.fromEntries(Object.entries(o||{
 // Schalter PL18_AN (Standard false bis Abnahme + SQL live). Ohne Konto/offline: Kosten teilen lokal mit frei eingetragenen Namen.
 // Ebenen: #pl18v (Zusammen planen) und #pl18u (eine Abstimmung) sind Vollbild-Ebenen am <body> → s16-Stapel erkennt sie selbst; Formulare = Blätter (#dl, creme).
 // Daten lokal: t.cur (Reisewährung), t.kurse {CUR: 1 € = x}, t.costs[] (+ rk/rw), t.ausgl[] (erledigte Überweisungen), t.pl18 {id,ver,rolle,m,h,hp} bei geteilter Reise.
-const PL18_AN=false;
+const PL18_AN=true;
 const PL18={tid:null,uid:null,d:{},liste:null,lt:0,lp:null,tm:{},busy:0};
 const PL18_ART=[['datum','Datum','cal','Wann fahren wir?'],['unterkunft','Unterkunft','bed','Wo übernachten wir?'],['aktivitaet','Aktivität','ticket','Was machen wir?'],['frei','Eigene Frage','info','']];
 if(typeof EB_ZU=='object'){EB_ZU.pl18v=()=>pl18Zu();EB_ZU.pl18u=()=>pl18UZu()}
@@ -5967,7 +5967,7 @@ if(typeof module=='object'&&module?.exports&&!globalThis.document)module.exports
 // Schalter PF19_AN (Standard false bis Abnahme + SQL/Edge live). Ohne Token/offline: freundliche Zustände, keine Fehler.
 // Ebenen (Vollbild am <body>, s16-Stapel über EB_ZU): #pf19d Flug-Deals, #pf19r Strecke, #pf19a Preis-Glocken, #pf19e eSIM, #pf19o Alles für die Reise, #pf19t Tagesplan.
 // Daten lokal: flCfg().ab (Heimatflughäfen, geteilt mit Billigflug-Alarm), t.pf19z (eigener Zielflughafen), act.ord/lat/lon (Tagesplan). Alarme nur auf dem Server (preis_alarme, RLS).
-const PF19_AN=false;
+const PF19_AN=true;
 const PF19={c:{},r:null,a:null,aT:0,t:null,tag:null,e:null,geo:0};
 if(typeof PZI=='object')PZI.plane||='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
 const PF19_EB=['pf19d','pf19r','pf19a','pf19e','pf19o','pf19t'];
