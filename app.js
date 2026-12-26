@@ -21,7 +21,7 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 let full=false;const loc=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));full=false}catch(e){try{localStorage.removeItem('reisegold-fotos2');localStorage.setItem(KEY,JSON.stringify(S))}catch(x){if(!full&&!col)setTimeout(()=>toast('Der Speicher auf diesem Gerät ist voll. Mach bitte eine Sicherung.'),50);full=true}}};
 const q={},busy={};
 async function push(k){if(!col||!synced)return;if(busy[k]){q[k]=1;return}busy[k]=1;try{do{q[k]=0;const o=k=='world'?S.world:S.trips[k];if(o)await col.doc(k).set(JSON.parse(JSON.stringify(o)))}while(q[k])}catch(e){toast('Im Konto nicht gespeichert. Auf diesem Gerät ist alles gesichert.')}busy[k]=0}
-const tm={};function save(o){o.upd=Date.now();loc();const k=o.id||'world';clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),500);if(KO)sbPush(k)}
+const tm={};function save(o){o.upd=Date.now();loc();const k=o.id||'world';clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),500);if(KO)sbPush(k);if(PL18_AN&&o.pl18)pl18Merk(o)}
 // Fotos
 const U={};let idb;const DB=()=>idb??=new Promise((r,j)=>{const o=indexedDB.open('reisegold',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onsuccess=()=>{const d=o.result;d.onclose=()=>idb=null;d.onversionchange=()=>{d.close();idb=null};r(d)};o.onerror=()=>{idb=null;j(o.error)}});
 // Safari lehnt Blobs in der Datenbank teils ab: deshalb reine Bytes speichern, bei verlorener Verbindung einmal neu verbinden
@@ -270,7 +270,7 @@ function tripForm(t,old){const b=old?plus(now(),-30):plus(now(),30);dp=t?JSON.pa
 function syncCost(t,a){const i=t.costs.findIndex(c=>c.act==a.id);if(a.done&&a.price){if(i<0)t.costs.push({id:id(),act:a.id,title:a.title,amt:a.price,cur:'EUR',rate:1,eur:a.price,by:t.people[0],for:[...t.people]});else{const c=t.costs[i];c.title=a.title;if(c.auto!==false){c.amt=c.eur=a.price}}}else if(i>=0&&!a.done)t.costs.splice(i,1)}
 function costForm(c){const t=T(),r=c?.rate||1;sheet(`<h2>${c?'Ausgabe ändern':'Neue Ausgabe'}</h2><label>Wofür?<input name="title" required maxlength="60" value="${esc(c?.title)}"></label><div class="two"><label>Betrag<input name="amt" inputmode="decimal" required value="${c?String(c.amt).replace('.',','):''}"></label><label>Währung<select name="cur" id="cc">${Object.keys(CUR).map(k=>`<option ${k==c?.cur?'selected':''}>${k}</option>`).join('')}</select></label></div><div id="rt" ${!c||c.cur=='EUR'?'hidden':''}><label>1 Euro entspricht<input name="rate" id="ri" inputmode="decimal" value="${String(r).replace('.',',')}"></label><p class="sm mut" id="rn">Grober Richtwert. Trag den aktuellen Kurs ein.</p></div><label>Bezahlt von</label><div class="opt">${t.people.map((p,i)=>`<label><input type="radio" name="by" value="${i}" ${c?c.by==p?'checked':'':i?'':'checked'}><span>${esc(p)}</span></label>`).join('')}</div>${t.people.length>1?`<label>Aufgeteilt auf</label><div class="opt">${t.people.map((p,i)=>`<label><input type="checkbox" name="for" value="${i}" ${!c||c.for.includes(p)?'checked':''}><span>${esc(p)}</span></label>`).join('')}</div>`:''}${acts2}${c?`<button type="button" class="btn r" style="width:100%;margin-top:12px" data-a="delcost" data-id="${c.id}">Ausgabe löschen</button>`:''}`,(f,al)=>{const amt=num(f.amt),rate=f.cur=='EUR'?1:num(f.rate);const fr=t.people.length>1?al('for').map(i=>t.people[i]):[...t.people];if(!(amt>0)||!(rate>0)){toast('Bitte einen Betrag größer als 0 eintragen');return false}if(!fr.length){toast('Wähle mindestens eine Person');return false}const n=c||{id:id()};Object.assign(n,{title:f.title.trim(),amt,cur:f.cur,rate,eur:amt/rate,by:t.people[f.by]||t.people[0],for:fr,auto:false});if(!c)t.costs.push(n);save(t);ov()})}
 function peopleForm(){const t=T();sheet(`<h2>Mitreisende und Budget</h2><label>Budget für alle zusammen, in Euro<input name="b" inputmode="decimal" value="${t.budget||''}"></label><label>Namen, mit Komma getrennt<input name="p" required value="${esc(t.people.join(', '))}"></label>${acts2}`,f=>{const p=[...new Set(f.p.split(',').map(x=>x.trim().slice(0,30)).filter(Boolean))];if(!p.length)return false;const lost=t.people.filter(x=>!p.includes(x));if(p.length!=t.people.length&&lost.some(x=>t.costs.some(c=>c.by==x||c.for.includes(x)))){toast(lost[0]+' hat schon Ausgaben und kann nicht entfernt werden');return false}
- if(lost.length&&p.length==t.people.length){const m=Object.fromEntries(t.people.map((x,i)=>[x,p.includes(x)?x:p[i]]));t.costs.forEach(c=>{c.by=m[c.by];c.for=[...new Set(c.for.map(x=>m[x]))]})}t.people=p;t.budget=num(f.b);save(t);ov()})}
+ if(lost.length&&p.length==t.people.length){const m=Object.fromEntries(t.people.map((x,i)=>[x,p.includes(x)?x:p[i]]));t.costs.forEach(c=>{c.by=m[c.by];c.for=[...new Set(c.for.map(x=>m[x]))]});(t.ausgl||[]).forEach(a=>{a.von=m[a.von]||a.von;a.an=m[a.an]||a.an})}t.people=p;t.budget=num(f.b);save(t);ov()})}
 const styPick=(nm,t)=>`<div class="stys" role="radiogroup" aria-label="Stil">${Object.entries(STY).map(([k,l])=>`<label><input type="radio" name="${nm}" value="${k}" ${k==t.cover.style?'checked':''}><span><i ${cover({...t,cover:{...t.cover,style:k}})}</i><em>${l}</em></span></label>`).join('')}</div>`;
 const styRe=(nm,t)=>{const b=$('#dl .stys');if(!b)return;const x=b.scrollLeft;b.outerHTML=styPick(nm,t);$('#dl .stys').scrollLeft=x},stySee=()=>{const b=$('#dl .stys'),o=b?.querySelector('input:checked')?.parentNode;if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.clientWidth/2};
 function coverForm(i){const t=S.trips[i],ps=photos(t);const x=JSON.parse(JSON.stringify(t));sheet(`<h2>Cover gestalten</h2><div style="max-width:250px;margin:14px auto" id="cp"><div ${cover(x)}</div></div><label>Stil</label>${styPick('style',x)}<label>Bild</label>${opts('src',{bild:'Gezeichnet',foto:'Eigenes Foto'},x.cover.src)}<div id="ca" ${x.cover.src=='foto'?'hidden':''}><label>Motiv</label>${picker('scene',t.places,x.cover.scene)}<label>Farben</label>${opts('pal',Object.fromEntries(Object.entries(PAL).map(([k,v])=>[k,v.n])),x.cover.pal)}</div><div id="cf" ${x.cover.src=='foto'?'':'hidden'}><label>Foto</label><div class="pgr" id="cfg">${ps.map(p=>`<button type="button" data-a="cpick" data-p="${esc(p)}" aria-label="Foto wählen">${img(p)}</button>`).join('')}</div><button type="button" class="btn s" style="margin-top:8px" data-a="cup">${ic('cam')}Aus der Galerie</button></div>${acts2}`,()=>{if(x.cover.src=='foto'&&!x.cover.photo){toast('Wähle zuerst ein Foto');return false}t.cover=x.cover;save(t);all();if(cur)ov()});cx2=x;cxT=t;stySee()}
@@ -826,7 +826,7 @@ function qZeig(){const g=QG;if(!g)return;const turb=g.runde==g.turb,bald=g.runde
  ${turb?'<div class="qgt on">Turbulenzen! Diese Runde gewinnt der <b>niedrigere</b> Wert</div>':bald?'<div class="qgt">Achtung: Nächste Runde kommen Turbulenzen</div>':''}
  <div class="qgg"><div class="qgki">${kBack()}</div><div class="qgich ${g.dran=='ich'?'wahl':''} ${g.pass.has(c)?'qbon':''}">${qCard(c)}</div></div>
  <p class="qgh">${g.dran=='ich'?'Du bist dran: Tippe auf einen Wert':'Der Computer wählt einen Wert …'}</p>`;
- if(g.pass.has(c))g.o.querySelector('.qgich .qkk')?.classList.add('qvis');
+ if(g.pass.has(c))g.o.querySelector('.qgich .qkk')?.classList.add('qvis');if(turb)v20Turb(g.o,'k'+g.runde);
  if(g.dran=='ki'){g.st='ki';setTimeout(()=>{if(QG!=g)return;const k=g.ki[0],B=QW.map((_,i)=>{const p=qPct(i,qWert(k,i,'ki'));return(turb?1-p:p)+Math.random()*.25});qZug(B.indexOf(Math.max(...B)))},1300)}else g.st='wahl'}
 function qZug(i){const g=QG;if(!g||g.st=='zeigen')return;g.st='zeigen';const turb=g.runde==g.turb,a=g.ich[0],b=g.ki[0],x=qWert(a,i,'ich',turb),y=qWert(b,i,'ki',turb),bon=g.pass.has(a);
  const gew=x==y?'gleich':(turb?x<y:x>y)?'ich':'ki',f=QW[i][3],L=QW[i][0];
@@ -1159,7 +1159,7 @@ function qoMal(){const q=QO,g=q.g,d=g.data,me=g.a==KO.uid?'a':'b',ot=me=='a'?'b'
  ${turb?'<div class="qgt on">Turbulenzen! Diese Runde gewinnt der <b>niedrigere</b> Wert</div>':bald?'<div class="qgt">Achtung: Nächste Runde kommen Turbulenzen</div>':''}
  <div class="qgg"><div class="qgki">${kBack()}</div><div class="qgich ${dran?'wahl':''} ${k[1]?'qbon':''}">${qCard(k[0])}</div></div>
  <p class="qgh">${dran?'Du bist dran: Tippe auf einen Wert':`${esc(on)} wählt einen Wert …<br><small>Du kannst die App schließen. Wir sagen Bescheid, wenn du dran bist.</small>`}</p>`;
- w.querySelector('.qgich .qkk')?.classList.toggle('qvis',!!k[1]);q.wahl=dran}
+ w.querySelector('.qgich .qkk')?.classList.toggle('qvis',!!k[1]);q.wahl=dran;if(turb)v20Turb(q.o,'o'+g.id+'-'+s.runde)}
 function qoZeig(s0,L,me,ot,on){const q=QO,w=q.o.querySelector('.qgw'),mk=me=='a'?L.A:L.B,ok=me=='a'?L.B:L.A,x=me=='a'?L.x:L.y,y=me=='a'?L.y:L.x,gew=L.gew=='gleich'?'gleich':L.gew==me?'ich':'ki',f=QW[L.w][3];
  w.innerHTML=`<div class="qgk"><span><b>${s0[me].length}</b> Du</span><span class="qgr">Runde ${s0.runde}${s0.topf.length?` · Topf ${s0.topf.length}`:''}</span><span>${esc(on)} <b>${s0[ot].length}</b></span></div>${L.turb?'<div class="qgt on">Turbulenzen! Der <b>niedrigere</b> Wert gewinnt</div>':''}
  <div class="qgg"><div class="qgki"><div class="qflip">${qCard(ok[0])}</div></div><div class="qgich ${mk[1]?'qbon':''}">${qCard(mk[0])}</div></div>
@@ -1209,7 +1209,7 @@ let SG=null;
 function sgAuf(cls){close();if(SG){clearInterval(SG.tm);clearTimeout(SG.to);SG.o.remove();SG=null}const o=document.createElement('div');o.className='pko wog '+cls;o.innerHTML=`<button class="ib pkc" data-a="sgx" aria-label="Spiel beenden">${ic('x')}</button><div class="wow"></div>`;document.body.append(o);wach(1);SG={o,cls};return o}
 function sgZu(){if(!SG)return;clearInterval(SG.tm);clearTimeout(SG.to);SG.o.remove();SG=null;wach(0);p3()}
 const sgW=()=>SG.o.querySelector('.wow'),sgKopf=(l,m,r)=>`<div class="wok"><span>${l}</span><span class="wor">${m}</span><span>${r}</span></div>`;
-function sgEnde(titel,zeile,rek,nochmal,k){sgW().innerHTML=`<div class="qge ${rek?'sieg':''}"><span class="qgp">${ic(rek?'star':'play')}</span><h2>${titel}</h2><p>${zeile}</p>${rek?'<p class="qgpk">Neuer Rekord!</p>':''}<div class="row" style="width:100%;max-width:340px;margin-top:18px"><button class="btn s grow" data-a="sgx">Fertig</button><button class="btn g grow" data-a="${nochmal}">Nochmal</button></div><div class="rkbox"></div></div>`;if(rek&&!still)burst(SG.o);if(k)rkZeig(sgW().querySelector('.rkbox'),k)}
+function sgEnde(titel,zeile,rek,nochmal,k){sgW().innerHTML=`<div class="qge ${rek?'sieg':''}"><span class="qgp">${ic(rek?'star':'play')}</span><h2>${titel}</h2><p>${zeile}</p>${rek?'<p class="qgpk">Neuer Rekord!</p>':''}<div class="row" style="width:100%;max-width:340px;margin-top:18px"><button class="btn s grow" data-a="sgx">Fertig</button><button class="btn g grow" data-a="${nochmal}">Nochmal</button></div><div class="rkbox"></div></div>`;if(rek&&!still)burst(SG.o);if(rek)v20Rek(sgW().querySelector('.qge'),titel,k);if(k)rkZeig(sgW().querySelector('.rkbox'),k)}
 const sgZuWenig=t=>sheet(`<h2>Noch zu wenig Fotos</h2><p style="margin-top:8px">${t}</p><button type="button" class="btn g" style="width:100%;margin-top:16px" data-a="alle">${ic('cam')}Urlaubsfotos importieren</button><button type="button" class="btn s" style="width:100%;margin-top:10px" data-a="close">Später</button>`);
 const flagB=cc=>FG[cc]?`<img class="flb" src="data:image/svg+xml,${encodeURIComponent(FG[cc])}" alt="Flagge">`:'';
 const stufe=(n,L)=>{let s=0;for(const x of L)if(n>=x)s++;return s};
@@ -1236,7 +1236,7 @@ function woPruef(skip,wahl){const g=WO;if(!g||g.st!='frage')return;const a=wahl?
   const h=`<div class="wore ok"><b>Richtig!</b><span>${wo}</span><small>${wann}</small>${pack?`<em>Serie von ${g.serie}: dafür gibt es ein Pack</em>`:''}<button class="btn g" data-a="wonext">Weiter</button></div>`;wahl!=null?ziel.insertAdjacentHTML('afterend',h):ziel.outerHTML=h;if(pack&&!still)burst(g.o)}
  else{navigator.vibrate?.(60);const s=g.serie,rek=g.neu&&s>0;g.serie=0;g.neu=false;
   const h=`<div class="wore no"><b>${skip?'Das war':'Leider falsch. Das war'}</b><span>${wo}</span><small>${wann}</small><p class="wos2">${rek?`Neuer Rekord: <b>${s}</b> am Stück!`:s?`Deine Serie: <b>${s}</b> · Rekord ${g.best}`:`Rekord: ${g.best}`}</p><button class="btn g" data-a="wonext">Nochmal</button><div class="rkbox"></div></div>`;wahl!=null?ziel.insertAdjacentHTML('afterend',h):ziel.outerHTML=h;
-  w.querySelector('.wok b').textContent=0;if(rek&&!still)burst(g.o);if(s)rkZeig(w.querySelector('.rkbox'),'wo')}
+  w.querySelector('.wok b').textContent=0;if(rek&&!still)burst(g.o);if(rek)v20Rek(w.querySelector('.wore.no'),s,'wo');if(s)rkZeig(w.querySelector('.rkbox'),'wo')}
  w.querySelector('.wof').classList.add(ok?'ok':'no')}
 function woZu(){sgZu();WO=null}
 
@@ -1282,7 +1282,7 @@ function pinZeiger(){const g=SG,c2=g.cv,P=new Map();let mv=0,ld=0;c2.onpointerdo
  c2.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);P.set(e.pointerId,n);if(P.size==1){g.v.x+=n[0]-o[0];g.v.y+=n[1]-o[1];pinMal()}else if(P.size==2){mv=99;const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ld)pinZoom(d/ld,(a[0]+b[0])/2,(a[1]+b[1])/2);ld=d}};
  c2.onpointerup=e=>{const n=P.size;P.delete(e.pointerId);ld=0;if(n==1&&mv<8&&g.st=='frage')pinTipp(e.offsetX,e.offsetY)};c2.onpointercancel=e=>P.delete(e.pointerId);c2.addEventListener('wheel',e=>{e.preventDefault();pinZoom(Math.exp(-e.deltaY*.0018),e.offsetX,e.offsetY)},{passive:false})}
 function pinTipp(px,py){const g=SG,[la,lo]=inv((px-g.v.x)/g.v.k,(py-g.v.y)/g.v.k);if(!isFinite(la)||Math.abs(lo)>180)return;g.st='zeig';g.tipp=[la,lo];const c=g.L[g.r],d=Math.round(km({lat:la,lon:lo},{lat:QD[c][8],lon:QD[c][9]})),p=Math.round(1000*Math.exp(-d/PIND[g.r]));g.pkt+=p;
- navigator.vibrate?.(p>=700?[15,30,15]:20);pinMal();sgW().querySelector('.wok span:last-child b').textContent=g.pkt;
+ navigator.vibrate?.(p>=700?[15,30,15]:20);pinMal();sgW().querySelector('.wok span:last-child b').textContent=g.pkt;v20Pin(g,d,p);
  sgW().querySelector('.pnh').outerHTML=`<div class="wore ${p>=500?'ok':'no'}"><b>${d<50?'Volltreffer!':d.toLocaleString(LOC)+' km daneben'} +${p}</b><span>${flagB(c)}${esc(LD[c][0])}, ${esc(cname(c))}</span><button class="btn g" data-a="pnw">${g.r<4?'Weiter':'Ergebnis'}</button></div>`}
 function pinWeiter(){const g=SG;g.r++;if(g.r<5)return pinRunde();const rek=g.pkt>gsGet('pin');if(rek)gsSet('pin',g.pkt);sgEnde(`${g.pkt.toLocaleString(LOC)} Punkte`,`von 5.000 möglichen · Rekord: ${Math.max(g.pkt,gsGet('pin')).toLocaleString(LOC)}`,rek,'sgpin','pin')}
 
@@ -1295,8 +1295,8 @@ function hlRunde(){const g=SG,s=g.serie,P=QF().slice(0,Math.min(QF().length,30+s
  sgW().innerHTML=sgKopf(`Serie <b>${s}</b>`,'Höher oder tiefer',`Rekord <b>${Math.max(s,gsGet('hl'))}</b>`)+`<div class="hlw"><div class="hlk">${flagB(g.a)}<b>${esc(cname(g.a))}</b><small>${QW[i][0]}</small><span class="hlv">${f(Math.round(va))}</span></div><div class="hlk hlb">${flagB(b)}<b>${esc(cname(b))}</b><small>${QW[i][0]}</small><span class="hlv">?</span></div></div><p class="hlq">${fr}</p><div class="hlo"><button class="btn g grow" data-a="hlt" data-v="1">${HLB[i][0]}</button><button class="btn s grow" data-a="hlt" data-v="0">${HLB[i][1]}</button></div><p class="hlh">${esc(QH[i]||'')} · Stufe ${1+stufe(s,[3,6,10])} von 4</p>`}
 function hlTipp(v){const g=SG;if(g?.st!='frage')return;g.st='zeig';const va=QW[g.i][2](QD[g.a]),vb=QW[g.i][2](QD[g.b]),ok=vb==va||(v=='1')==(vb>va),f=QW[g.i][3];
  sgW().querySelector('.hlb .hlv').textContent=f(Math.round(vb));sgW().querySelector('.hlb').classList.add(ok?'ok':'no');navigator.vibrate?.(ok?[15,30,15]:60);
- if(ok){g.serie++;if(g.serie>gsGet('hl'))gsSet('hl',g.serie);sgW().querySelector('.wok b').textContent=g.serie;sgW().querySelector('.wok span:last-child b').textContent=Math.max(g.serie,gsGet('hl'));g.to=setTimeout(()=>{if(SG!=g)return;g.a=g.b;hlRunde()},1100)}
- else{const s=g.serie;sgW().querySelector('.hlo').outerHTML=`<div class="wore no"><b>Leider falsch</b><span>Deine Serie: ${s} · Rekord ${gsGet('hl')}</span><button class="btn g" data-a="hlneu">Nochmal</button><div class="rkbox"></div></div>`;sgW().querySelector('.hlh')?.remove();if(s&&s==gsGet('hl')&&!still)burst(SG.o);rkZeig(sgW().querySelector('.rkbox'),'hl')}}
+ if(ok){g.serie++;if(g.serie>gsGet('hl')){gsSet('hl',g.serie);g.v20n=1}sgW().querySelector('.wok b').textContent=g.serie;sgW().querySelector('.wok span:last-child b').textContent=Math.max(g.serie,gsGet('hl'));g.to=setTimeout(()=>{if(SG!=g)return;g.a=g.b;hlRunde()},1100)}
+ else{const s=g.serie;sgW().querySelector('.hlo').outerHTML=`<div class="wore no"><b>Leider falsch</b><span>Deine Serie: ${s} · Rekord ${gsGet('hl')}</span><button class="btn g" data-a="hlneu">Nochmal</button><div class="rkbox"></div></div>`;sgW().querySelector('.hlh')?.remove();if(s&&s==gsGet('hl')&&!still)burst(SG.o);if(s&&g.v20n)v20Rek(sgW().querySelector('.wore.no'),s,'hl');g.v20n=0;rkZeig(sgW().querySelector('.rkbox'),'hl')}}
 function hlNeu(){const g=SG;g.serie=0;g.a=rnd(QF().slice(0,25));hlRunde()}
 
 // 6. Reise-Memory: drei Level mit 4, 6 und 8 Paaren. Gewertet werden alle Züge zusammen.
@@ -1313,14 +1313,14 @@ function memNext(){SG.lv++;memLevel()}
 
 // 7. Länder-Würfel: Land würfeln, in eine freie Kategorie setzen. Punkte nach Platz in der Welt.
 const WKI={w:'<path d="M4 20h16M6 20v-6M11 20V9M16 20v-9M21 4l-6 5-4-2-6 5"/>',d:'<path d="M12 3l-5 7h3l-4 6h5v5h2v-5h5l-4-6h3z"/>'};
-const WK=[['e','Einwohner','Meiste Einwohner',v=>v[0],n=>zahl(n),QI.e],['r','Reichstes Land','Pro Kopf',v=>v[1],n=>n.toLocaleString(LOC)+' $',QI.b],['w','Beste Wirtschaft','Wirtschaftsleistung',v=>v[0]*v[1],n=>(n>=1e12?(n/1e12).toLocaleString(LOC,{maximumFractionDigits:1})+' Bio.':n>=1e9?Math.round(n/1e9).toLocaleString(LOC)+' Mrd.':Math.round(n/1e6).toLocaleString(LOC)+' Mio.')+' $',WKI.w],['t','Tourismus','Touristen pro Jahr',v=>v[3],n=>zahl(n),QI.t],['f','Fläche','Größtes Land',v=>v[2],n=>zahl(n)+' km²',QI.f],['d','Dschungel','Meiste Waldfläche',v=>v[10]||0,n=>zahl(n)+' km²',WKI.d],['a','Tierarten','Meiste Tierarten',v=>v[4],n=>n.toLocaleString(LOC),QI.a]];
+const WK=[['e','Einwohner','Meiste Einwohner',v=>v[0],n=>zahl(n),QI.e],['r','Reichstes Land','Pro Kopf',v=>v[1],n=>n.toLocaleString(LOC)+' $',QI.b],['w','Beste Wirtschaft','Wirtschaftsleistung',v=>v[0]*v[1],n=>(n>=1e12?(n/1e12).toLocaleString(LOC,{maximumFractionDigits:1})+' Bio.':n>=1e9?Math.round(n/1e9).toLocaleString(LOC)+' Mrd.':Math.round(n/1e6).toLocaleString(LOC)+' Mio.')+' $',WKI.w],['t','Tourismus','Touristen pro Jahr',v=>v[3],n=>zahl(n),QI.t],['f','Fläche','Größtes Land',v=>v[2],n=>zahl(n)+' km²',QI.f],['d','Dschungel','Meiste Waldfläche',v=>v[10]||0,n=>zahl(n)+' km²',WKI.d],['a','Tierarten','Meiste Tierarten',v=>v[4],n=>n.toLocaleString(LOC),QI.a],['dc','Dichte','Einwohner pro km²',v=>v[2]?v[0]/v[2]:0,n=>Math.round(n).toLocaleString(LOC)+' /km²','<circle cx="6" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="14" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="18" cy="14" r="2"/><path d="M3 20h18"/>'],['wa','Waldanteil','Wald an der Landesfläche',v=>v[2]?(v[10]||0)/v[2]:0,n=>Math.round(n*100)+' %','<path d="M12 3l-5 7h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3"/>']];
 let WKR=null;function wkRang(){if(WKR)return WKR;const P=QN.filter(c=>{const v=QD[c];return cname(c)&&FG[c]&&v[0]&&v[1]&&v[2]&&v[3]&&v[4]});WKR={P,N:P.length,r:{}};for(const[k,, ,f]of WK){const L=[...P].sort((a,b)=>f(QD[b])-f(QD[a]));WKR.r[k]=Object.fromEntries(L.map((c,i)=>[c,i+1]))}return WKR}
 const wkPkt=(k,c)=>{const R=wkRang();return Math.round(100*(R.N-R.r[k][c])/(R.N-1))};
-function wurfStart(){if(!QN.length||!W.length){toast('Die Länderdaten laden noch');return}sgAuf('wurf');const g=SG,R=wkRang(),F=QF().filter(c=>R.P.includes(c));g.pool=F.slice(0,150);g.slot={};g.cur=null;g.neu=1;g.had=new Set();g.pkt=0;g.st='bereit';
+function wurfStart(){if(!QN.length||!W.length){toast('Die Länderdaten laden noch');return}sgAuf('wurf');const g=SG,R=wkRang(),F=QF().filter(c=>R.P.includes(c));g.pool=F.slice(0,150);g.v20=v20Mix(F);g.slot={};g.cur=null;g.neu=1;g.had=new Set();g.pkt=0;g.st='bereit';
  sgW().innerHTML=`<div class="wkd"><div class="wkw" data-a="wkroll" role="button" aria-label="Würfeln"><div class="wkc">${[1,2,3,4,5,6].map(n=>`<i class="f${n}">${'<b></b>'.repeat(n)}</i>`).join('')}</div></div><div class="wkl"><span class="wkh">Tippe auf den Würfel</span></div></div>
- <div class="wkk"><div class="wkt"><b>Länder-Würfel</b><span><b class="wkp">0</b> / 700</span></div>${WK.map(([k,n,s,,,i])=>`<button class="wkz" data-a="wkz" data-k="${k}" disabled><svg class="wki" viewBox="0 0 24 24">${i}</svg><span class="wkn"><b>${n}</b><small>${s}</small></span><span class="wkv">…</span></button>`).join('')}</div>
+ <div class="wkk v20-wk"><div class="wkt"><b>Länder-Würfel</b><span><b class="wkp">0</b> / ${WK.length*100}</span></div>${WK.map(([k,n,s,,,i])=>`<button class="wkz" data-a="wkz" data-k="${k}" disabled><svg class="wki" viewBox="0 0 24 24">${i}</svg><span class="wkn"><b>${n}</b><small>${s}</small></span><span class="wkv">…</span></button>`).join('')}</div>
  <div class="wka"><button class="btn s" data-a="wkneu" hidden>${ic('play')}Neu würfeln (1×)</button></div>`;setTimeout(()=>{if(SG==g)wkRoll()},500)}
-function wkRoll(){const g=SG;if(!g||g.st=='roll'||g.st=='wahl'||g.st=='ende')return;g.st='roll';const c=rnd(g.pool.filter(x=>!g.had.has(x)));g.had.add(c);g.cur=c;
+function wkRoll(){const g=SG;if(!g||g.st=='roll'||g.st=='wahl'||g.st=='ende')return;g.st='roll';const c=v20Zieh(g);g.had.add(c);g.cur=c;
  const w=sgW(),cube=w.querySelector('.wkc'),l=w.querySelector('.wkl');w.querySelector('[data-a=wkneu]').hidden=true;w.querySelectorAll('.wkz').forEach(b=>{b.disabled=true;b.classList.remove('frei')});cube.classList.remove('roll');void cube.offsetWidth;cube.style.setProperty('--x',(720+90*Math.floor(Math.random()*4))+'deg');cube.style.setProperty('--y',(720+90*Math.floor(Math.random()*4))+'deg');cube.classList.add('roll');navigator.vibrate?.(10);
  // Flaggen laufen durch wie bei einem Spielautomaten und werden langsamer
  let n=0;const T=still?[0]:[60,60,60,70,80,90,110,130,160,200,250];const tick=()=>{if(SG!=g)return;if(n<T.length){const x=rnd(g.pool);l.innerHTML=`<span class="wkf spin">${flagB(x)}</span><span class="wkx">${esc(cname(x))}</span>`;g.to=setTimeout(tick,T[n++])}else{
@@ -1330,8 +1330,8 @@ function wkSetz(k){const g=SG;if(g?.st!='wahl'||g.slot[k])return;const c=g.cur,R
  const w=sgW(),b=w.querySelector(`.wkz[data-k="${k}"]`);b.classList.add('voll');b.classList.remove('frei');b.querySelector('.wkv').innerHTML=`<span class="wkm">${flagB(c)}<b>${esc(cname(c))}</b></span><span class="wks">${d[4](v)} · <em>#${rk}</em></span><span class="wkpt ${p>=80?'top':p>=50?'gut':''}">+${p}</span>`;
  w.querySelectorAll('.wkz').forEach(x=>{x.disabled=true;x.classList.remove('frei')});w.querySelector('[data-a=wkneu]').hidden=true;navigator.vibrate?.(p>=80?[15,30,15]:12);
  const z=w.querySelector('.wkp'),a0=g.pkt-p,t0=performance.now(),an=t=>{const u=Math.min(1,(t-t0)/600);z.textContent=Math.round(a0+p*u);if(u<1)requestAnimationFrame(an)};requestAnimationFrame(an);
- w.querySelector('.wkl').innerHTML=`<span class="wkh">${Object.keys(g.slot).length<7?'Tippe auf den Würfel':''}</span>`;
- if(Object.keys(g.slot).length==7){g.st='ende';g.to=setTimeout(()=>{if(SG!=g)return;const rek=g.pkt>gsGet('wurf');if(rek)gsSet('wurf',g.pkt);w.querySelector('.wkd').innerHTML=`<div class="wke ${rek?'sieg':''}"><b>${g.pkt} Punkte</b><span>${rek?'Neuer Rekord!':`Rekord: ${gsGet('wurf')}`}</span></div>`;w.querySelector('.wka').innerHTML=`<div class="row" style="width:100%;max-width:340px;margin:auto"><button class="btn s grow" data-a="sgx">Fertig</button><button class="btn g grow" data-a="sgwurf">Nochmal</button></div><div class="rkbox"></div>`;if(rek&&!still)burst(g.o);rkZeig(w.querySelector('.rkbox'),'wurf')},700)}
+ w.querySelector('.wkl').innerHTML=`<span class="wkh">${Object.keys(g.slot).length<WK.length?'Tippe auf den Würfel':''}</span>`;
+ if(Object.keys(g.slot).length==WK.length){g.st='ende';g.to=setTimeout(()=>{if(SG!=g)return;const rek=g.pkt>gsGet('wurf');if(rek)gsSet('wurf',g.pkt);w.querySelector('.wkd').innerHTML=`<div class="wke ${rek?'sieg':''}"><b>${g.pkt} Punkte</b><span>${rek?'Neuer Rekord!':`Rekord: ${gsGet('wurf')}`}</span></div>`;w.querySelector('.wka').innerHTML=`<div class="row" style="width:100%;max-width:340px;margin:auto"><button class="btn s grow" data-a="sgx">Fertig</button><button class="btn g grow" data-a="sgwurf">Nochmal</button></div><div class="rkbox"></div>`;if(rek&&!still)burst(g.o);if(rek)v20Rek(w.querySelector('.wke'),g.pkt,'wurf');rkZeig(w.querySelector('.rkbox'),'wurf')},700)}
  else g.to=setTimeout(()=>{if(SG==g&&g.st=='bereit')wkRoll()},900)}
 function wkNeu(){const g=SG;if(g?.st!='wahl'||!g.neu)return;g.neu=0;g.st='bereit';wkRoll()}
 
@@ -2341,19 +2341,19 @@ const pzWeg=t=>{try{return(localStorage['rg-bkx']||'').split(',').includes(t.id)
 // ---------- Reiseplan ----------
 const pzReise=()=>{const L=pzWal();return(sel&&TL(sel))||runs()||L.find(t=>t.end>=now())||L[0]};
 const pzWahl=t=>{const L=pzWal();if(!L.includes(t))L.push(t);return L.length>1?`<div class="pzwl" role="tablist" aria-label="Reise wählen">${L.map(x=>`<button role="tab" data-a="sel" data-id="${x.id}" aria-selected="${x.id==t.id}">${esc(x.title)}</button>`).join('')}</div>`:''};
-function pzPlan(){const t=pzReise();if(!t)return`<header class="pzh"><div><h1>Reiseplan</h1></div></header><div class="pzun"><p class="pzleer gr">Noch keine Reise geplant. Leg eine an, dann planst du hier Tage, Ideen, Kosten und die Packliste.</p><button class="pzgold" data-a="new">${pzi('plus',20,2.2)}Reise anlegen</button></div>`;
+function pzPlan(){const t=pzReise();if(!t)return`<header class="pzh"><div><h1>Reiseplan</h1></div></header><div class="pzun">${PL18_AN?pl18Einl():''}${PF19_AN?pf19Einstieg():''}<p class="pzleer gr">Noch keine Reise geplant. Leg eine an, dann planst du hier Tage, Ideen, Kosten und die Packliste.</p><button class="pzgold" data-a="new">${pzi('plus',20,2.2)}Reise anlegen</button></div>`;
  sel=t.id;if($('#ov').hidden){cur=t.id;mode='plan';tab=RPT=='idee'?'idee':RPT||'tage'}
- if(RPT=='sos'||RPT=='team')return`<header class="pzh"><button class="pzrb pzbk" data-a="pzrpt" data-v="" aria-label="Zurück">${pzi('back',22,2.2)}</button><div class="grow"><div class="pzeb">${esc(t.title.toUpperCase())}${RPT=='sos'?' · OFFLINE DABEI':''}</div><h1>${RPT=='sos'?'Notfall':'Gemeinsam planen'}</h1></div></header><div class="pzun pzrp">${RPT=='sos'?pzSos(t):pzTeam(t)}</div>`;
+ if(RPT=='sos'||RPT=='team')return`<header class="pzh"><button class="pzrb pzbk" data-a="pzrpt" data-v="" aria-label="Zurück">${pzi('back',22,2.2)}</button><div class="grow"><div class="pzeb">${esc(t.title.toUpperCase())}${RPT=='sos'?' · OFFLINE DABEI':''}</div><h1>${RPT=='sos'?'Notfall':'Gemeinsam planen'}</h1></div></header><div class="pzun pzrp">${RPT=='sos'?pzSos(t):pzTeam(t)+(PL18_AN?pl18Karte(t):'')}</div>`;
  if(!RPT){const n=days(t).length,A=t.acts.length,lk=(t.likes||[]).length,s=spent(t),pk=t.pack,dk=[...pzE(t),...(showL(t)?LATE:[])],dok=dk.filter(k=>t.check.includes(k)).length,dd=days(t).filter(d=>t.acts.some(a=>a.day==d)||bOn(t,d).length).length;
   const row=(k,i,h,s,b='')=>`<button class="pzrow" data-a="pzrpt" data-v="${k}"><span class="pzib">${pzi(i,20)}</span><span class="grow"><b>${h}</b><small>${s}</small>${b}</span>${pzi('chev',18,2)}</button>`;
-  return`<header class="pzh"><div class="grow"><div class="pzeb">${esc(pzRng(t).toUpperCase())} · ${pzDur(t).toUpperCase()}</div><h1>${esc(t.title)}</h1></div><button class="pzrb" data-a="pzrpt" data-v="team" aria-label="Gemeinsam planen">${pzi('users',21)}</button></header>${pzWahl(t)}<div class="pzun pzrp">
+  return`<header class="pzh"><div class="grow"><div class="pzeb">${esc(pzRng(t).toUpperCase())} · ${pzDur(t).toUpperCase()}</div><h1>${esc(t.title)}</h1></div><button class="pzrb" data-a="${PL18_AN?'pl18auf':'pzrpt'}" data-v="team" aria-label="Gemeinsam planen">${pzi('users',21)}</button></header>${pzWahl(t)}<div class="pzun pzrp">${PL18_AN?pl18Einl():''}${PF19_AN?pf19Einstieg():''}
   <section class="pzbox pzlist">${row('tage','cal','Tage',`${pzDur(t)} · ${A} ${A==1?'Aktivität':'Aktivitäten'}`,pzSegD(t))}${row('idee','heart','Ideen',t.places.length?`${lk} gemerkt · Vorschläge für ${esc(t.places[0].name)}`:'Füge zuerst einen Ort hinzu')}${row('geld','coin','Kosten',t.budget?`${eur(Math.round(s))} von ${eur(t.budget)}`:`${eur(Math.round(s))} ausgegeben`,t.budget?pzBar(s/t.budget*100,s>t.budget?'rot':''):'')}${row('pack','bag','Packliste',(pk?`${pk.filter(p=>p.ok).length} von ${pk.length} gepackt · `:'')+`${dok} von ${dk.length} Dokumente`,pk?pzBar(pk.filter(p=>p.ok).length/Math.max(1,pk.length)*100):'')}</section>
-  ${t.start<=now()&&t.end>=now()?`${new Date().toTimeString().slice(0,5)>='17:00'&&!t.diary[now()]?.trim()&&!(t.afx||[]).includes(now())?`<div class="afr pzbox"><div class="row"><b class="grow">Was war heute schön?</b><button class="ib" data-a="afx" data-t="${t.id}" aria-label="Heute nicht">${ic('x')}</button></div><textarea id="afi" rows="2" placeholder="Ein Satz reicht, wenn du magst"></textarea><button class="btn s" data-a="afs" data-t="${t.id}">Speichern</button></div>`:''}<div class="pz2"><button class="pzghost" data-a="cost">${pzi('coin',19)}Ausgabe</button><button class="pzghost" data-a="hmom" data-id="${t.id}">${pzi('cam',19)}Moment festhalten</button></div>`:''}<div class="pz2"><button class="pzghost" data-a="pzrpt" data-v="team">${pzi('users',19)}Gemeinsam planen</button><button class="pzghost" data-a="pzrpt" data-v="sos">${pzi('shield',19)}Notfall</button></div>
+  ${t.start<=now()&&t.end>=now()?`${new Date().toTimeString().slice(0,5)>='17:00'&&!t.diary[now()]?.trim()&&!(t.afx||[]).includes(now())?`<div class="afr pzbox"><div class="row"><b class="grow">Was war heute schön?</b><button class="ib" data-a="afx" data-t="${t.id}" aria-label="Heute nicht">${ic('x')}</button></div><textarea id="afi" rows="2" placeholder="Ein Satz reicht, wenn du magst"></textarea><button class="btn s" data-a="afs" data-t="${t.id}">Speichern</button></div>`:''}<div class="pz2"><button class="pzghost" data-a="cost">${pzi('coin',19)}Ausgabe</button><button class="pzghost" data-a="hmom" data-id="${t.id}">${pzi('cam',19)}Moment festhalten</button></div>`:''}<div class="pz2"><button class="pzghost" data-a="${PL18_AN?'pl18auf':'pzrpt'}" data-v="team">${pzi('users',19)}Gemeinsam planen</button><button class="pzghost" data-a="pzrpt" data-v="sos">${pzi('shield',19)}Notfall</button></div>${PF19_AN?pf19Karte(t):''}
   <p class="pzhint">${pzi('ticket',16)}<span>Buchungen findest du unter <button class="pzil" data-a="psgeh" data-v="tk" data-art="hoch" data-nt>${tr('Tickets')} ›</button></span></p>
   <div class="pzlinks"><button class="pztx" data-a="edit">${pzi('edit',16)}Reise bearbeiten</button><button class="pztx" data-a="cover" data-id="${t.id}">${pzi('img',16)}Cover gestalten</button></div>
   ${t.end>=now()?`<div class="pzcta"><button class="pzgold" data-a="pzgo" data-v="tage" data-t="${t.id}" data-d="${(days(t).find(d=>d>=now()&&!t.acts.some(a=>a.day==d))||days(t).find(d=>d>=now())||t.start)}">${pzi('cal',20,2)}Nächsten Tag planen</button></div>`:''}</div>`}
  const seg=[['tage','Tage'],['idee','Ideen'],['geld','Kosten'],['pack','Packliste']];
- return`<header class="pzh pzkl"><button class="pzrb pzbk" data-a="pzrpt" data-v="" aria-label="Zurück zur Übersicht">${pzi('back',22,2.2)}</button><div class="grow pzhk"><h1>${esc(t.title)}</h1><span>${esc(pzRngK(t))}</span></div>${pzAv(t,0)}</header><div class="pzseg" role="tablist" aria-label="Reiseplan">${seg.map(([k,n])=>`<button role="tab" data-a="pzrpt" data-v="${k}" aria-selected="${RPT==k}">${LANG=='de'?n:tr(n+' (Reiter)')}</button>`).join('')}</div><div class="pzun pzrp">${{tage:pzTage,idee:pzIdeen,geld:pzKosten,pack:pzPack}[RPT](t)}</div>`}
+ return`<header class="pzh pzkl"><button class="pzrb pzbk" data-a="pzrpt" data-v="" aria-label="Zurück zur Übersicht">${pzi('back',22,2.2)}</button><div class="grow pzhk"><h1>${esc(t.title)}</h1><span>${esc(pzRngK(t))}</span></div>${pzAv(t,0)}</header><div class="pzseg" role="tablist" aria-label="Reiseplan">${seg.map(([k,n])=>`<button role="tab" data-a="pzrpt" data-v="${k}" aria-selected="${RPT==k}">${LANG=='de'?n:tr(n+' (Reiter)')}</button>`).join('')}</div><div class="pzun pzrp">${{tage:pzTage,idee:pzIdeen,geld:t=>PL18_AN?pl18Kosten(t):pzKosten(t),pack:pzPack}[RPT](t)}</div>`}
 function pzSegD(t){const D0=days(t),f=D0.map(d=>t.acts.some(a=>a.day==d)||bOn(t,d).length>0);return D0.length>20?pzBar(f.filter(Boolean).length/D0.length*100,'dk'):`<span class="pzsg dk">${f.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</span>`}
 function pzTage(t){if(!t.places.length)return`<p class="pzleer gr">Füge der Reise zuerst einen Ort hinzu.</p><button class="pzgold" data-a="edit">${pzi('pin',20)}Orte hinzufügen</button>`;
  const D0=days(t),h=now();if(RPD!='—'&&(!RPD||!D0.includes(RPD)))RPD=D0.includes(h)?h:D0[0];const last=Math.max(0,...Object.values(t.wx).map(w=>w.at||0));
@@ -3814,18 +3814,21 @@ const erDjNeu=y=>{try{return!!y&&localStorage['rg-dj']!=y}catch(e){return false}
 function erStory(t,start=0){erStoryZu();const L=erFotos(t).slice(0,30);if(!L.length)return;const gs=erLS('rg-er-gesehen')||{};gs[t.id]=erFotos(t).length;erLS('rg-er-gesehen',gs);
  const o=document.createElement('div');o.className='erst8';o.setAttribute('role','dialog');o.setAttribute('aria-label',tr('Rückblick')+' '+t.title);const N=L.length+1,D=4000;ERS={t,L,i:start,o,t0:0,pause:false,raf:0,lauf:0};
  o.innerHTML=`<div class="st0"></div><div class="bars">${Array.from({length:N},()=>'<i><b></b></i>').join('')}</div><div class="sh0"><span class="er8-mini">${erBild(erTitel(t))}</span><b>${esc(t.title)}</b><span class="er8-cnt"></span><button class="x" data-a="erstoryzu" aria-label="${esc(tr('Schließen'))}">${eri('x')}</button></div><div class="sb0"></div><div class="sact"><button class="er8-g" data-a="erteilen" data-v="story" data-id="${t.id}">${eri('share')}${tr('Als Story teilen')}</button><button data-a="erteilen" data-v="video" data-id="${t.id}">${eri('film')}${tr('Video speichern')}</button></div>`;
- document.body.append(o);const st=o.querySelector('.st0'),bars=[...o.querySelectorAll('.bars b')];
+ document.body.append(o);v20StAuf(o);const st=o.querySelector('.st0'),bars=[...o.querySelectorAll('.bars b')];
  const zeig=i=>{ERS.i=i;ERS.lauf=0;const f=L[i],ru=erRuhig();o.querySelector('.er8-cnt').textContent=i<L.length?`${i+1} / ${L.length}`:'';bars.forEach((b,k)=>b.style.width=k<i?'100%':'0%');
   if(i>=L.length){st.innerHTML=`<div class="ende">${erCov(t,{w:200,gr:1})}<p>${tv('{0} Tage · {1} Fotos · {2} Orte',[diff(t.start,t.end)+1,erFotos(t).length,erOrte(t).length||1])}</p></div>`;o.querySelector('.sb0').innerHTML='';o.classList.add('am-ende');return}
-  o.classList.remove('am-ende');const dir=[[-3,1],[3,-2],[-2,-2],[2,2]][i%4];st.innerHTML=`<div class="er8-kbs" style="--x:${dir[0]}%;--y:${dir[1]}%">${erBild(f.p,1)}</div>`;if(!ru)st.firstChild.classList.add('er8-an');
+  o.classList.remove('am-ende');const dir=[[-3,1],[3,-2],[-2,-2],[2,2]][i%4];v20StBild(st,f.p,dir,ru,L,i);
   const tag=diff(t.start,f.d)+1,q=(t.diary?.[f.d]||'').trim(),erst=L.findIndex(x=>x.d==f.d)==i;
   o.querySelector('.sb0').innerHTML=`<div class="er8-o" data-nt>${esc(f.o.toLocaleUpperCase(LOC))}</div><b>${tv('Tag {0}',[tag])}</b><div class="d">${esc(fd(f.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${f.h?' · '+esc(f.h):''}</div>${q&&erst?`<q>${esc(q.slice(0,160))}</q>`:''}`};
  const tick=ts=>{if(!o.isConnected)return;if(!ERS.t0)ERS.t0=ts;const dt=ts-ERS.t0;ERS.t0=ts;if(!ERS.pause&&ERS.i<L.length){ERS.lauf+=dt;const b=bars[ERS.i];if(b)b.style.width=Math.min(100,ERS.lauf/D*100)+'%';if(ERS.lauf>=D)zeig(ERS.i+1)}ERS.raf=requestAnimationFrame(tick)};
- let hold=0,y0=null,lang=false;o.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;lang=false;hold=setTimeout(()=>{lang=true;ERS.pause=true;o.classList.add('pause')},260)});
- o.addEventListener('pointerup',e=>{if(e.target.closest('button')||y0==null)return;clearTimeout(hold);const dy=e.clientY-y0;y0=null;if(lang){ERS.pause=false;o.classList.remove('pause');return}if(dy>90){erStoryZu();return}
-  if(e.clientX<innerWidth*.3)zeig(Math.max(0,ERS.i-1));else zeig(Math.min(L.length,ERS.i+1))});
+ let hold=0,y0=null,x0=0,lang=false,zg=false;o.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;x0=e.clientX;lang=false;zg=false;hold=setTimeout(()=>{lang=true;ERS.pause=true;o.classList.add('pause')},260)});
+ o.addEventListener('pointermove',e=>{if(y0==null||!ERS)return;const dy=e.clientY-y0,dx=e.clientX-x0;if(!zg&&Math.hypot(dx,dy)>12){zg=true;clearTimeout(hold);ERS.pause=true}if(zg)v20StZieh(o,dx,dy)});
+ o.addEventListener('pointercancel',()=>{clearTimeout(hold);y0=null;zg=false;if(ERS){ERS.pause=false;o.classList.remove('pause')}v20StZieh(o,0,0,1)});
+ o.addEventListener('pointerup',e=>{if(e.target.closest('button')||y0==null)return;clearTimeout(hold);const dy=e.clientY-y0,dx=e.clientX-x0,war=zg;y0=null;zg=false;if(lang||war){ERS.pause=false;o.classList.remove('pause')}if(lang&&!war)return;
+  if(dy>90&&dy>Math.abs(dx)){erStoryZu();return}v20StZieh(o,0,0,1);const sw=war&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy);if(war&&!sw)return;
+  if(sw?dx>0:e.clientX<innerWidth*.3)zeig(Math.max(0,ERS.i-1));else zeig(Math.min(L.length,ERS.i+1))});
  zeig(start);ERS.raf=requestAnimationFrame(tick);ERS.zeig=zeig}
-function erStoryZu(){if(ERS){cancelAnimationFrame(ERS.raf);ERS.o.remove();ERS=null}}
+function erStoryZu(){if(ERS){cancelAnimationFrame(ERS.raf);v20StZu(ERS.o);ERS=null}}
 // ---------- Vollansicht eines Fotos (wischen) ----------
 function erVoll(t,p){erVollZu();const L=erFotos(t);let i=Math.max(0,L.findIndex(f=>f.p==p));const o=document.createElement('div');o.className='ervoll';o.setAttribute('role','dialog');document.body.append(o);ERV={o,t,L};
  const mal=()=>{const f=L[i],fv=erFav(t,f.p),cv=t.cover?.photo==f.p;o.innerHTML=`<button class="x erib" data-a="ervollzu" aria-label="${esc(tr('Schließen'))}">${eri('x')}</button><div class="vb">${erBild(f.p,1)}</div><div class="vi"><b>${esc(f.o)}</b><span>${esc(fd(f.d,{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}${f.h?' · '+esc(f.h):''} · ${i+1}/${L.length}</span></div><div class="va"><button data-a="ercover" data-id="${t.id}" data-p="${esc(f.p)}" aria-pressed="${cv}">${eri('img')}${cv?tr('Ist das Cover'):tr('Als Cover')}</button><button data-a="erfav" data-id="${t.id}" data-p="${esc(f.p)}" aria-pressed="${fv}" class="${fv?'on':''}">${eri('star')}${tr('Favorit')}</button><button data-a="erfotoshare" data-p="${esc(f.p)}">${eri('share')}${tr('Teilen')}</button></div>`};
@@ -5694,6 +5697,546 @@ function kl17Leer(o={}){const konto=o.konto!==false,t=konto?kl17Reise():null,oe=
  <ul class="kl17-fakten"><li>${esc(tv('Bis {0} Fotos und Videos pro Person',[KL17.inhalte]))}</li><li>${esc(tv('Öffnet frühestens {0} Tage nach dem Anlegen',[KL17.min_tage]))}</li><li>${esc(tv('Nach dem Öffnen wird sie geleert, sobald alle ihre Fotos übernommen haben, spätestens nach {0} Tagen',[KL17.loeschen]))}</li></ul></section>`}
 
 if(navigator.webdriver)window.__ry14={S:()=>RY14,ed:()=>FD10.ed};
+// ---- s18 Planer 2.0: Rechenkern (ohne DOM, auch in Node testbar) ----
+// Beträge intern als ganze kleinste Einheiten der Reisewährung (Cent; JPY/KRW … ohne Nachkommastellen).
+// Kurse wie im bestehenden Kostenformular: „1 Euro entspricht x“ (c.rate, t.kurse, CUR). Pro Ausgabe kann c.rk = „1 Reisewährung entspricht x“ gelten (c.rw = dafür benutzte Reisewährung).
+const PL18_ST={};
+function pl18Stellen(cur){if(cur in PL18_ST)return PL18_ST[cur];let d=2;try{d=new Intl.NumberFormat('en',{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits}catch(e){}return PL18_ST[cur]=d}
+function pl18RW(t){return/^[A-Z]{3}$/.test(t?.cur||'')?t.cur:'EUR'}
+// 1 Euro = x Einheiten von cur (Kurs der Ausgabe > eigener Kurs der Reise > Richtwert CUR)
+function pl18EurKurs(t,cur,c){if(cur=='EUR')return 1;if(c&&c.cur==cur&&c.rate>0)return c.rate;const k=t?.kurse?.[cur];if(k>0)return k;const R=typeof CUR!='undefined'?CUR:{};return R[cur]>0?R[cur]:0}
+// Kurs „1 Reisewährung = x cur“ für eine Ausgabe
+function pl18Rk(t,c){const rw=pl18RW(t),cur=c.cur||'EUR';if(cur==rw)return 1;if(c.rk>0&&c.rw==rw)return c.rk;const a=pl18EurKurs(t,cur,c),b=pl18EurKurs(t,rw);return a>0&&b>0?a/b:0}
+function pl18InCent(t,amt,cur,c){const rw=pl18RW(t),k=pl18Rk(t,{...(c||{}),cur});if(!(k>0)||!(amt>=0))return null;return Math.round(amt/k*10**pl18Stellen(rw))}
+// Gleichmäßig auf n Personen: Rest-Cent der Reihe nach an die Ersten (Summe bleibt exakt)
+function pl18Teile(cent,n){if(n<=0)return[];const b=Math.floor(cent/n),r=cent-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))}
+// Salden: + = bekommt Geld, − = muss zahlen. Ausgaben (t.costs) und erledigte Überweisungen (t.ausgl)
+function pl18Salden(t){const P=t.people||[],S=Object.fromEntries(P.map(p=>[p,0])),fehlt=[];
+ for(const c of t.costs||[]){const ce=pl18InCent(t,+c.amt||0,c.cur||'EUR',c);const fr=P.filter(p=>(c.for||[]).includes(p));
+  if(ce==null){fehlt.push(c.id);continue}if(!(c.by in S)||!fr.length)continue;S[c.by]+=ce;pl18Teile(ce,fr.length).forEach((x,i)=>S[fr[i]]-=x)}
+ for(const a of t.ausgl||[]){if(!(a.von in S)||!(a.an in S)||a.von==a.an)continue;const ce=pl18InCent(t,+a.amt||0,a.cur||pl18RW(t),a);if(ce==null){fehlt.push(a.id);continue}S[a.von]+=ce;S[a.an]-=ce}
+ return{S,fehlt}}
+// Möglichst wenige Überweisungen: maximale Zerlegung in Gruppen mit Summe 0 (exakt bis 14 Personen mit Saldo ≠ 0), sonst gierig
+function pl18Ausgleich(S){const L=Object.entries(S).filter(x=>x[1]).sort((a,b)=>a[0]<b[0]?-1:1),n=L.length,R=[];if(!n)return R;
+ const gierig=G=>{const g=G.filter(x=>x[1]>0).map(x=>[...x]).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),o=G.filter(x=>x[1]<0).map(x=>[x[0],-x[1]]).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
+  while(g.length&&o.length){const m=Math.min(g[0][1],o[0][1]);R.push({von:o[0][0],an:g[0][0],cent:m});g[0][1]-=m;o[0][1]-=m;if(!g[0][1])g.shift();if(!o[0][1])o.shift();g.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));o.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))}};
+ if(n>14){gierig(L);return R}
+ const N=1<<n,sum=new Float64Array(N),dp=new Int8Array(N);for(let m=1;m<N;m++){const i=31-Math.clz32(m&-m);sum[m]=sum[m&(m-1)]+L[i][1]}
+ for(let m=1;m<N;m++){let b=0;for(let i=0;i<n;i++)if(m>>i&1){const v=dp[m^(1<<i)];if(v>b)b=v}dp[m]=b+(sum[m]===0?1:0)}
+ // Gruppen rekonstruieren: Personen einzeln abziehen, jede Nullsummen-Teilmenge schließt eine Gruppe ab
+ let m=N-1;const ord=[];while(m){for(let i=0;i<n;i++)if(m>>i&1){const r=m^(1<<i);if(dp[r]+(sum[m]===0?1:0)===dp[m]){ord.push([i,sum[m]===0]);m=r;break}}}
+ // ord läuft vom vollen Satz rückwärts: Grenze dort, wo die Restmenge (vor dem Abziehen) Summe 0 hatte
+ const gr=[];let cur=[];for(let k=ord.length-1;k>=0;k--){cur.push(L[ord[k][0]]);if(ord[k][1]){gr.push(cur);cur=[]}}if(cur.length)gr.push(cur);
+ for(const G of gr)gierig(G);return R}
+// Umfrage zählen: Optionen [{id,text,n}] (Server) oder Stimmen [{option,nutzer}] (lokal) → sortiert für die Anzeige
+function pl18Zaehlen(opt,stimmen,mehrfach){const N=Object.fromEntries(opt.map(o=>[o.id,stimmen?0:(+o.n||0)]));
+ if(stimmen){const seen={};for(const s of stimmen){if(!(s.option in N))continue;if(!mehrfach){if(seen[s.nutzer])continue;seen[s.nutzer]=1}else{const k=s.nutzer+'|'+s.option;if(seen[k])continue;seen[k]=1}N[s.option]++}}
+ const max=Math.max(0,...Object.values(N)),ges=Object.values(N).reduce((a,b)=>a+b,0);
+ return opt.map(o=>({...o,n:N[o.id],anteil:ges?N[o.id]/ges:0,vorne:max>0&&N[o.id]==max}))}
+function pl18Geld(cent,cur,loc){const d=pl18Stellen(cur);try{return new Intl.NumberFormat(loc||(typeof LOC!='undefined'?LOC:'de-DE'),{style:'currency',currency:cur,minimumFractionDigits:d,maximumFractionDigits:d}).format(cent/10**d)}catch(e){return(cent/10**d).toFixed(d)+' '+cur}}
+// Plan-Daten, die mit Mitreisenden geteilt werden (keine Fotos, Tickets, Tagebuch, Notfall, Packliste)
+const PL18_BK_WEG=/^(tk|pk|pdf|file|f|img|bild|raw|bc|code|qr|blob|anh|att|datei|scan)/i;
+function pl18PlanDaten(t){const sauber=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>!PL18_BK_WEG.test(k)&&!(typeof v=='string'&&(v.length>2000||/^data:|^blob:/.test(v)))));
+ return{places:(t.places||[]).map(sauber),acts:(t.acts||[]).map(sauber),books:(t.books||[]).map(sauber)}}
+
+// ---- s18 Planer 2.0 (Lead, 25.12.): Zusammen planen (Freunde einladen, gemeinsame Reise, Abstimmungen) + Kosten teilen ----
+// Schalter PL18_AN (Standard false bis Abnahme + SQL live). Ohne Konto/offline: Kosten teilen lokal mit frei eingetragenen Namen.
+// Ebenen: #pl18v (Zusammen planen) und #pl18u (eine Abstimmung) sind Vollbild-Ebenen am <body> → s16-Stapel erkennt sie selbst; Formulare = Blätter (#dl, creme).
+// Daten lokal: t.cur (Reisewährung), t.kurse {CUR: 1 € = x}, t.costs[] (+ rk/rw), t.ausgl[] (erledigte Überweisungen), t.pl18 {id,ver,rolle,m,h,hp} bei geteilter Reise.
+const PL18_AN=false;
+const PL18={tid:null,uid:null,d:{},liste:null,lt:0,lp:null,tm:{},busy:0};
+const PL18_ART=[['datum','Datum','cal','Wann fahren wir?'],['unterkunft','Unterkunft','bed','Wo übernachten wir?'],['aktivitaet','Aktivität','ticket','Was machen wir?'],['frei','Eigene Frage','info','']];
+if(typeof EB_ZU=='object'){EB_ZU.pl18v=()=>pl18Zu();EB_ZU.pl18u=()=>pl18UZu()}
+const pl18T=()=>S.trips[PL18.tid]||null;
+const pl18Wer=n=>n=='Ich'?tr('Du'):n;
+const pl18Neu=()=>{try{if(page==0&&!$('#dl').open)pzMal()}catch(e){}};
+const pl18Blatt=(h,f)=>{pzDl=1;sheet(h,f);$('#dl').classList.add('pzdl')};
+async function pl18Rpc(n,b={}){if(!KO)throw Error('konto');const r=await sbf('/rest/v1/rpc/'+n,{method:'POST',json:b});if(!r.ok)throw Error('netz '+r.status);return r.json()}
+const pl18Grund=g=>tr({nicht_moeglich:'Das geht leider nicht.',voll:'Grenze erreicht.',langsam:'Zu viele Einladungen heute. Versuch es morgen wieder.',unbekannt:'Diese Reise gibt es für dich nicht mehr.',geschlossen:'Die Abstimmung ist beendet.',ungueltig:'Bitte Eingaben prüfen.',zu_gross:'Die Reise ist zu groß zum Teilen.'}[g]||'Hat nicht geklappt. Prüf deine Verbindung.');
+
+// ================= Kosten teilen (Reiter „Kosten“ im Reiseplan) =================
+function pl18Kosten(t){t.ausgl||=[];const rw=pl18RW(t),{S:Sd,fehlt}=pl18Salden(t),R=pl18Ausgleich(Sd),d=pl18Stellen(rw);
+ const ges=(t.costs||[]).reduce((s,c)=>s+(pl18InCent(t,+c.amt||0,c.cur||'EUR',c)||0),0),n=t.people.length;
+ const av=p=>`<span style="background:${PZF[Math.max(0,t.people.indexOf(p))%5]}">${esc(pzIn(p))}</span>`;
+ const bud=t.budget>0?Math.round(t.budget*pl18EurKurs(t,rw)*10**d):0;
+ const satz=r=>r.von=='Ich'?tr('Du zahlst {0}').replace('{0}',esc(pl18Wer(r.an))):r.an=='Ich'?tr('{0} zahlt dir').replace('{0}',esc(r.von)):tr('{0} zahlt {1}').replace('{0}',esc(r.von)).replace('{1}',esc(r.an));
+ return`<section class="pzbox pl18-kk"><div><small>${tr('BISHER')}</small><b>${pl18Geld(ges,rw)}</b>${n>1&&ges?`<em>${tr('ca. {0} pro Person').replace('{0}',pl18Geld(Math.round(ges/n),rw))}</em>`:''}</div>
+  ${bud?`<div class="pl18-kb"><small>${tr('BUDGET')}</small><b>${pl18Geld(bud,rw)}</b><em class="${ges>bud?'rot':''}">${ges>bud?tr('{0} drüber').replace('{0}',pl18Geld(ges-bud,rw)):tr('{0} übrig').replace('{0}',pl18Geld(bud-ges,rw))}</em></div>`:''}
+  <button type="button" class="pl18-rw" data-a="pl18rw" aria-label="${esc(tr('Reisewährung und Kurse'))}">${esc(rw)}${pzi('chev',14,2.4)}</button></section>
+ ${fehlt.length?`<p class="pzhint pl18-warn">${pzi('info',16)}<span>${tr('Für {0} Ausgaben fehlt ein Kurs. Tipp auf die Währung oben.').replace('{0}',fehlt.length)}</span></p>`:''}
+ ${n>1?`<div class="pzsl">${tr('WER ZAHLT WEM')}</div><section class="pzbox pzlist pl18-au">${R.length?R.map((r,i)=>`<div class="pzrow pl18-ue"><span class="pzav dk">${av(r.von)}${av(r.an)}</span><span class="grow"><small>${satz(r)}</small><b>${pl18Geld(r.cent,rw)}</b></span><button type="button" class="pl18-erl" data-a="pl18erl" data-i="${i}">${pzi('check',16,2.6)}${tr('Erledigt')}</button></div>`).join(''):`<div class="pzrow"><span class="pzib gr">${pzi('check',20,2.4)}</span><span class="grow"><b>${tr('Alles ausgeglichen')}</b><small>${tr('Niemand schuldet jemandem etwas.')}</small></span></div>`}</section>
+  ${R.length>1?`<p class="pzhint">${pzi('info',16)}<span>${tr('So wenige Überweisungen wie möglich: {0} statt jeder an jeden.').replace('{0}',R.length)}</span></p>`:''}
+  ${t.ausgl.length?`<details class="pl18-det"><summary>${tr('Schon bezahlt ({0})').replace('{0}',t.ausgl.length)}</summary><section class="pzbox pzlist">${[...t.ausgl].reverse().map(a=>`<div class="pzrow"><span class="grow"><small>${esc(pl18Wer(a.von))} → ${esc(pl18Wer(a.an))}</small><b>${pl18Geld(Math.round((+a.amt||0)*10**pl18Stellen(a.cur||rw)),a.cur||rw)}</b></span><button type="button" class="pztx sm" data-a="pl18erlx" data-id="${esc(a.id)}">${tr('Rückgängig')}</button></div>`).join('')}</section></details>`:''}`:''}
+ <button class="pzghost" data-a="people">${pzi('users',19)}${tr('Mitreisende und Budget')}</button>
+ ${t.costs.length?`<div class="pzsl">${tr('AUSGABEN')}</div><section class="pzbox pzlist">${[...t.costs].reverse().map(c=>{const ce=pl18InCent(t,+c.amt||0,c.cur||'EUR',c);return`<button class="pzrow" data-a="pl18aus" data-id="${esc(c.id)}"><span class="pzib gr">${pzi('coin',19)}</span><span class="grow"><b>${esc(c.title)}</b><small>${esc([tr('bezahlt von {0}').replace('{0}',c.by=='Ich'?tr('dir'):c.by),n>1?(c.for.length==n?tr('alle'):c.for.map(pl18Wer).join(', ')):'',(c.cur||'EUR')!=rw?(+c.amt).toLocaleString(LOC)+' '+c.cur:''].filter(Boolean).join(' · '))}</small></span><b class="pzbt">${ce==null?'?':pl18Geld(ce,rw)}</b></button>`}).join('')}</section>`:`<p class="pzleer gr">${tr('Noch keine Ausgaben. Trag ein, was ihr bezahlt, dann rechnet die App aus, wer wem was schuldet.')}</p>`}
+ <div class="pzcta"><button class="pzgold" data-a="pl18aus">${pzi('plus',20,2.2)}${tr('Ausgabe eintragen')}</button></div>`}
+
+function pl18Form(t,c){const rw=pl18RW(t),P=t.people,cu=c?.cur||rw,L=[...new Set([rw,'EUR',...Object.keys(typeof CUR!='undefined'?CUR:{}),...(c?.cur?[c.cur]:[])])];
+ const rk=c?pl18Rk(t,c):pl18Rk(t,{cur:cu}),fz=x=>x?String(+x.toPrecision(6)).replace('.',','):'';
+ pl18Blatt(`<h2>${tr(c?'Ausgabe ändern':'Neue Ausgabe')}</h2><label>${tr('Wofür?')}<input name="title" required maxlength="60" value="${esc(c?.title||'')}"></label>
+  <div class="two"><label>${tr('Betrag')}<input name="amt" inputmode="decimal" required value="${c?String(c.amt).replace('.',','):''}"></label><label>${tr('Währung')}<select name="cur">${L.map(k=>`<option ${k==cu?'selected':''}>${k}</option>`).join('')}</select></label></div>
+  <div class="pl18-kurs" ${cu==rw?'hidden':''}><label><span class="pl18-kl">${tr('1 {0} entspricht').replace('{0}',rw)}</span><input name="rk" inputmode="decimal" value="${fz(rk)}"></label><p class="sm mut">${tr('Kurs vom Tag der Zahlung eintragen. Vorgabe ist ein grober Richtwert, geht auch offline.')}</p></div>
+  <label>${tr('Bezahlt von')}</label><div class="opt">${P.map((p,i)=>`<label><input type="radio" name="by" value="${i}" ${c?(c.by==p?'checked':''):(i?'':'checked')}><span>${esc(pl18Wer(p))}</span></label>`).join('')}</div>
+  ${P.length>1?`<label>${tr('Aufgeteilt auf')}</label><div class="opt">${P.map((p,i)=>`<label><input type="checkbox" name="for" value="${i}" ${!c||c.for.includes(p)?'checked':''}><span>${esc(pl18Wer(p))}</span></label>`).join('')}</div>`:''}
+  ${acts2}${c?`<button type="button" class="btn r" style="width:100%;margin-top:12px" data-a="pl18ausx" data-id="${esc(c.id)}">${tr('Ausgabe löschen')}</button>`:''}`,(f,al)=>{
+  const amt=num(f.amt),cur=f.cur||rw,k=cur==rw?1:num(f.rk),fr=P.length>1?al('for').map(i=>P[i]):[...P];
+  if(!(amt>0)){toast(tr('Bitte einen Betrag größer als 0 eintragen'));return false}if(!(k>0)){toast(tr('Bitte einen Kurs eintragen'));return false}if(!fr.length){toast(tr('Wähle mindestens eine Person'));return false}
+  const n=c||{id:id()},ek=pl18EurKurs(t,rw),rate=cur=='EUR'?1:ek>0?k*ek:(c?.rate||0);
+  Object.assign(n,{title:f.title.trim(),amt,cur,rk:k,rw,rate,eur:rate>0?amt/rate:0,by:P[f.by]||P[0],for:fr,auto:false});if(!c)t.costs.push(n);save(t);pl18Neu()});
+ const s=$('#dl select[name=cur]'),k=$('#dl .pl18-kurs'),ki=$('#dl [name=rk]');
+ if(s)s.onchange=()=>{const v=s.value;k.hidden=v==rw;if(v!=rw){ki.value=fz(pl18Rk(t,{cur:v}));$('#dl .pl18-kl').textContent=tr('1 {0} entspricht').replace('{0}',rw)+' … '+v}};
+ if(cu!=rw)$('#dl .pl18-kl').textContent=tr('1 {0} entspricht').replace('{0}',rw)+' … '+cu}
+
+function pl18RwForm(t){const rw=pl18RW(t),L=[...new Set([rw,...Object.keys(typeof CUR!='undefined'?CUR:{'EUR':1})])],used=[...new Set((t.costs||[]).map(c=>c.cur||'EUR'))].filter(c=>c!=rw&&c!='EUR');
+ const fz=x=>x>0?String(+x.toPrecision(6)).replace('.',','):'';
+ pl18Blatt(`<h2>${tr('Reisewährung')}</h2><p class="sm mut">${tr('Alle Beträge und Schulden werden in diese Währung umgerechnet.')}</p><label>${tr('Währung der Reise')}<select name="rw">${L.map(k=>`<option ${k==rw?'selected':''}>${k}</option>`).join('')}</select></label>
+  <label>${tr('1 Euro entspricht')} <span class="pl18-rwn">${esc(rw)}</span><input name="k_rw" inputmode="decimal" value="${fz(pl18EurKurs(t,rw))}"></label>
+  ${used.map(c=>`<label>${tr('1 Euro entspricht')} ${esc(c)}<input name="k_${esc(c)}" inputmode="decimal" value="${fz(pl18EurKurs(t,c))}"></label>`).join('')}
+  <p class="sm mut">${tr('Kurse kannst du selbst eintragen, dann klappt es auch ohne Internet. Ausgaben mit eigenem Kurs behalten ihren Kurs.')}</p>${acts2}`,f=>{
+  const nw=f.rw||rw,k=num(f.k_rw);t.kurse||={};if(nw!='EUR'){if(!(k>0)){toast(tr('Bitte einen Kurs eintragen'));return false}t.kurse[nw]=k}
+  for(const c of used){const v=num(f['k_'+c]);if(v>0)t.kurse[c]=v}t.cur=nw;save(t);pl18Neu()});
+ const s=$('#dl select[name=rw]');if(s)s.onchange=()=>{$('#dl .pl18-rwn').textContent=s.value;$('#dl [name=k_rw]').value=fz(pl18EurKurs(t,s.value));$('#dl [name=k_rw]').closest('label').hidden=s.value=='EUR'};
+ if(rw=='EUR')$('#dl [name=k_rw]').closest('label').hidden=true}
+
+// ================= Zusammen planen =================
+// Karte in der Reiseplan-Übersicht (unter „Mitreisende“)
+function pl18Einl(){pl18ListeLaden();return(PL18.liste?.einladungen||[]).map(e=>`<section class="pzbox pl18-ein"><span class="pzib gr">${pzi('users',19)}</span><span class="grow"><small>${tr('{0} lädt dich ein').replace('{0}',esc(e.wer?.name||(e.wer?.nutzername?'@'+e.wer.nutzername:tr('Ein Freund'))))}</small><b>${esc(e.titel)}</b></span><button type="button" class="pztx sm" data-a="pl18ant" data-id="${esc(e.id)}" data-v="0">${tr('Nein')}</button><button type="button" class="pl18-erl" data-a="pl18ant" data-id="${esc(e.id)}" data-v="1">${tr('Mitplanen')}</button></section>`).join('')}
+function pl18Karte(t){const ein=pl18Einl(),D=t.pl18&&PL18.d[t.pl18.id],M=(D?.mitglieder||[]).filter(m=>m.status=='dabei'),U=(D?.umfragen||[]).filter(u=>u.offen);
+ if(!KO)return ein+`<button class="pzbox pl18-zk" data-a="konto"><span class="pzib gr">${pzi('users',19)}</span><span class="grow"><b>${tr('Zusammen planen')}</b><small>${tr('Mit kostenlosem Konto lädst du Freunde ein und stimmt gemeinsam ab. Kosten teilen klappt auch ohne.')}</small></span>${pzi('chev',18,2)}</button>`;
+ return ein+`<button class="pzbox pl18-zk" data-a="pl18auf" data-id="${esc(t.id)}"><span class="pzib gr">${pzi('users',19)}</span><span class="grow"><b>${tr('Zusammen planen')}</b><small>${t.pl18?esc([tr('{0} dabei').replace('{0}',M.length||'…'),U.length?tr('{0} Abstimmungen offen').replace('{0}',U.length):''].filter(Boolean).join(' · ')):tr('Freunde einladen, abstimmen, Kosten teilen')}</small></span>${pzi('chev',18,2)}</button>`}
+function pl18ListeLaden(f){if(!PL18_AN||!KO||PL18.lp||(!f&&Date.now()-PL18.lt<6e4))return;PL18.lt=Date.now();
+ PL18.lp=pl18Rpc('pl18_liste').then(r=>{const a=JSON.stringify(PL18.liste?.einladungen||[]),b=JSON.stringify(r.einladungen||[]);PL18.liste=r;
+  for(const t of Object.values(S.trips))if(t.pl18&&!PL18.d[t.pl18.id]&&!PL18.tm['h'+t.id])PL18.tm['h'+t.id]=1,pl18Holen(t).catch(()=>{});if(a!=b)pl18Neu()}).catch(()=>{}).finally(()=>{PL18.lp=null})}
+
+// Namen: ich = 'Ich', Mitglieder = Anzeigename (eindeutig), frei eingetragene Gäste bleiben Namen
+function pl18Namen(t,M){const me=KO?.uid,alt=t.pl18.m||{},m={},vergeben=new Set(['Ich']);
+ for(const x of M){if(x.id==me||x.status!='dabei')continue;let n=String(x.name||(x.nutzername?'@'+x.nutzername:tr('Mitreisende'))).trim().slice(0,30)||tr('Mitreisende');let k=n,i=2;while(vergeben.has(k))k=n+' '+i++;vergeben.add(k);m[x.id]=k}
+ const ren=Object.fromEntries(Object.entries(alt).filter(([u,n])=>m[u]&&m[u]!=n).map(([u,n])=>[n,m[u]]));
+ const gaeste=t.people.filter(p=>p!='Ich'&&!Object.values(alt).includes(p)&&!Object.values(m).includes(p));
+ if(Object.keys(ren).length){const R=p=>ren[p]||p;for(const c of t.costs){c.by=R(c.by);c.for=c.for.map(R)}for(const a of t.ausgl||[]){a.von=R(a.von);a.an=R(a.an)}}
+ t.pl18.m=m;t.people=['Ich',...Object.values(m),...gaeste]}
+const pl18Kod=(t,p)=>{if(p=='Ich')return'u:'+KO.uid;const u=Object.entries(t.pl18.m||{}).find(x=>x[1]==p);return u?'u:'+u[0]:'g:'+p};
+function pl18Dek(t,k,nm){if(typeof k!='string')return'?';if(k.startsWith('g:'))return k.slice(2);const u=k.slice(2);if(u==KO?.uid)return'Ich';if(t.pl18.m?.[u])return t.pl18.m[u];const n=(nm||{})[u]||tr('Ehemalige');if(!t.people.includes(n))t.people.push(n);return n}
+function pl18Enc(t,x,art){const nm={};const K=p=>{const k=pl18Kod(t,p);if(k.startsWith('u:'))nm[k.slice(2)]=p=='Ich'?(KO?.name||''):p;return k};
+ const d=art=='ausgabe'?{title:x.title,amt:x.amt,cur:x.cur,rk:x.rk,rw:x.rw,rate:x.rate,eur:x.eur,by:K(x.by),for:x.for.map(K),act:x.act||undefined}:{von:K(x.von),an:K(x.an),amt:x.amt,cur:x.cur,at:x.at};
+ d.nm=nm;return JSON.parse(JSON.stringify(d))}
+function pl18Dec(t,p){const d=p.data||{};if(p.art=='ausgabe')return{id:p.id,title:String(d.title||'').slice(0,60),amt:+d.amt||0,cur:d.cur||'EUR',rk:d.rk,rw:d.rw,rate:d.rate,eur:d.eur,by:pl18Dek(t,d.by,d.nm),for:(d.for||[]).map(k=>pl18Dek(t,k,d.nm)),act:d.act,auto:false};
+ return{id:p.id,von:pl18Dek(t,d.von,d.nm),an:pl18Dek(t,d.an,d.nm),amt:+d.amt||0,cur:d.cur,at:d.at}}
+const pl18Plan=t=>({titel:String(t.title||tr('Reise')).slice(0,80),von:t.start||null,bis:t.end||null,cur:pl18RW(t),data:{...pl18PlanDaten(t),kurse:t.kurse||{}}});
+
+// Server → lokal
+async function pl18Holen(t){const r=await pl18Rpc('pl18_holen',{reise:t.pl18.id});
+ if(!r.ok){if(r.grund=='unbekannt'){delete PL18.d[t.pl18.id];delete t.pl18;save(t);toast(tr('Du bist nicht mehr Teil der gemeinsamen Reise. Deine Kopie bleibt.'));pl18Neu()}return r}
+ PL18.d[t.pl18.id]=r;PL18.uid=r.ich;const z=r.reise,me=KO?.uid;t.pl18.rolle=(r.mitglieder.find(m=>m.id==me)||{}).rolle||'mitglied';pl18Namen(t,r.mitglieder);
+ const hp=JSON.stringify(pl18Plan(t));
+ if(z.ver>(t.pl18.ver||0)){if(t.pl18.hp&&hp!=t.pl18.hp&&t.pl18.ver)toast(tr('Die Reise wurde von Mitreisenden geändert und neu geladen.'));
+  Object.assign(t,{title:z.titel,start:z.von||t.start,end:z.bis||t.end,cur:z.cur,places:z.data.places||[],acts:z.data.acts||[],books:z.data.books||[],kurse:z.data.kurse||t.kurse||{}});t.pl18.ver=z.ver;t.pl18.hp=JSON.stringify(pl18Plan(t))}
+ // Posten: Server ist Stand; lokal geänderte, noch nicht gesendete bleiben
+ const h=t.pl18.h||={},lok={};for(const c of t.costs)lok[c.id]=['ausgabe',c];for(const a of t.ausgl||=[])lok[a.id]=['ausgleich',a];
+ const neuC=[],neuA=[],srv=new Set();
+ for(const p of r.posten){srv.add(p.id);const l=lok[p.id];if(l&&h[p.id]!=null&&JSON.stringify(pl18Enc(t,l[1],l[0]))!=h[p.id]){(l[0]=='ausgabe'?neuC:neuA).push(l[1]);continue}
+  const x=pl18Dec(t,p);(p.art=='ausgabe'?neuC:neuA).push(x);h[p.id]=JSON.stringify(pl18Enc(t,x,p.art))}
+ for(const[k,[art,x]]of Object.entries(lok))if(!srv.has(k)){if(h[k]!=null)delete h[k];else(art=='ausgabe'?neuC:neuA).push(x)}
+ t.costs=neuC;t.ausgl=neuA;save(t);pl18Mal();pl18Neu();return r}
+// lokal → Server (verzögert, aus save())
+function pl18Merk(t){if(!PL18_AN||!KO||!t?.pl18||PL18.zieh)return;clearTimeout(PL18.tm[t.id]);PL18.tm[t.id]=setTimeout(()=>pl18Push(t).catch(()=>{}),1500)}
+async function pl18Push(t){if(!t.pl18||!KO)return;const id=t.pl18.id,h=t.pl18.h||={},P=pl18Plan(t),hp=JSON.stringify(P);
+ if(hp!=t.pl18.hp){const r=await pl18Rpc('pl18_speichern',{reise:id,...P,ver:t.pl18.ver||1});
+  if(r.ok){t.pl18.ver=r.ver;t.pl18.hp=hp}else if(r.grund=='veraltet'){await pl18Holen(t);return}else if(r.grund=='unbekannt'){await pl18Holen(t);return}}
+ const da=new Set();for(const[art,L]of[['ausgabe',t.costs],['ausgleich',t.ausgl||[]]])for(const x of L){da.add(x.id);const e=pl18Enc(t,x,art),s=JSON.stringify(e);if(h[x.id]===s)continue;
+  const r=await pl18Rpc('pl18_posten_setzen',{reise:id,id:x.id,art,data:e});if(r.ok)h[x.id]=s}
+ for(const k of Object.keys(h))if(!da.has(k)){const r=await pl18Rpc('pl18_posten_loeschen',{reise:id,id:k});if(r.ok)delete h[k]}
+ PL18.zieh=1;try{save(t)}finally{PL18.zieh=0}}
+
+// ---- Vollbild „Zusammen planen“ ----
+function pl18Auf(tid){PL18.tid=tid;const t=pl18T();if(!t)return;let v=$('#pl18v');if(!v){v=document.createElement('div');v.id='pl18v';v.className='pz pl18-v';document.body.append(v)}pl18Mal();
+ if(t.pl18&&KO)pl18Holen(t).catch(()=>{const e=$('#pl18v .pl18-lad');if(e)e.textContent=tr('Offline: zeigt den letzten Stand.')});if(KO)frLaden(false)}
+function pl18Zu(){$('#pl18u')?.remove();$('#pl18v')?.remove();pl18Neu()}
+function pl18UZu(){$('#pl18u')?.remove()}
+function pl18Mal(){const v=$('#pl18v'),t=pl18T();if(!v||!t)return;const D=t.pl18&&PL18.d[t.pl18.id],M=D?.mitglieder||[],U=D?.umfragen||[],me=KO?.uid,own=t.pl18?.rolle=='owner';
+ const nm=m=>m.id==me?tr('Du'):esc(m.name||(m.nutzername?'@'+m.nutzername:tr('Mitreisende')));
+ v.innerHTML=`<header class="pzh pl18-h"><button type="button" class="pzrb" data-a="pl18zu" aria-label="${esc(tr('Zurück'))}">${pzi('back',22,2.2)}</button><div class="grow"><small>${esc(t.title)}</small><h1>${tr('Zusammen planen')}</h1></div></header><div class="pzun pl18-in">
+  ${!KO||!t.pl18?pzTeam(t):''}<button class="pzghost" data-a="pl18ppl">${pzi('users',19)}${tr('Mitreisende und Budget')}</button>${!KO?`<p class="pzhint">${pzi('info',16)}<span>${tr('Mit kostenlosem Konto lädst du Freunde ein und stimmt gemeinsam ab. Kosten teilen klappt auch ohne.')}</span></p><div class="pzcta"><button class="pzgold" data-a="konto">${tr('Kostenloses Konto anlegen')}</button></div>`:`
+  <div class="pzsl">${tr('MITREISENDE')}</div><section class="pzbox pzlist">${t.pl18?(M.length?M.map(m=>`<div class="pzrow"><span class="pzav"><span style="background:${PZF[M.indexOf(m)%5]}">${esc(String(m.name||m.nutzername||'?').trim()[0]?.toUpperCase()||'?')}</span></span><span class="grow"><b>${nm(m)}</b><small>${esc([m.nutzername?'@'+m.nutzername:'',m.rolle=='owner'?tr('Organisiert'):'',m.status=='eingeladen'?tr('eingeladen'):''].filter(Boolean).join(' · '))}</small></span>${own&&m.id!=me?`<button type="button" class="pztx sm" data-a="pl18weg" data-id="${esc(m.id)}">${tr('Entfernen')}</button>`:''}</div>`).join(''):`<p class="pl18-lad">${tr('Lädt …')}</p>`):`<div class="pzrow"><span class="grow"><b>${tr('Bisher nur du')}</b><small>${tr('Lade Freunde ein. Sie sehen dann Plan, Abstimmungen und Kosten dieser Reise.')}</small></span></div>`}</section>
+  <button class="pzghost" data-a="pl18einl">${pzi('plus',19)}${tr('Freunde einladen')}</button>
+  ${t.pl18?`<div class="pzsl">${tr('ABSTIMMUNGEN')}</div>${U.length?`<section class="pzbox pzlist">${U.map(u=>{const Z=pl18Zaehlen(u.optionen),v0=Z.filter(z=>z.vorne);return`<button class="pzrow" data-a="pl18um" data-id="${esc(u.id)}"><span class="pzib gr">${pzi((PL18_ART.find(a=>a[0]==u.art)||PL18_ART[3])[2],19)}</span><span class="grow"><b>${esc(u.frage)}</b><small>${esc([u.offen?tr('offen'):tr('beendet'),v0.length==1?tr('vorne: {0}').replace('{0}',v0[0].text):v0.length>1?tr('Gleichstand'):'',tr('{0} abgestimmt').replace('{0}',u.waehler)].filter(Boolean).join(' · '))}</small></span>${pzi('chev',18,2)}</button>`}).join('')}</section>`:`<p class="pzleer gr">${tr('Noch keine Abstimmung. Lasst über Datum, Unterkunft oder Aktivitäten abstimmen.')}</p>`}
+   <div class="pzcta"><button class="pzgold" data-a="pl18uneu">${pzi('plus',20,2.2)}${tr('Neue Abstimmung')}</button></div>
+   <button class="pzghost pl18-raus" data-a="pl18raus">${tr('Gemeinsame Reise verlassen')}</button>`:''}`}
+  <p class="pzhint">${pzi('info',16)}<span>${tr('Kosten teilt ihr im Reiseplan unter „Kosten“. Fotos, Tickets und Notfall-Daten bleiben privat.')}</span></p></div>`}
+
+async function pl18Teilen(t){if(t.pl18)return true;const P=pl18Plan(t),r=await pl18Rpc('pl18_teilen',P);if(!r.ok){toast(pl18Grund(r.grund));return false}
+ t.pl18={id:r.id,ver:r.ver,rolle:'owner',m:{},h:{},hp:JSON.stringify(P)};save(t);await pl18Push(t);await pl18Holen(t);return true}
+function pl18Einladen(){const t=pl18T();if(!t)return;const D=t.pl18&&PL18.d[t.pl18.id],drin=new Set((D?.mitglieder||[]).map(m=>m.id)),L=(FR.L||[]).filter(f=>!drin.has(f.id));
+ if(!L.length){pl18Blatt(`<h2>${tr('Freunde einladen')}</h2><p class="pzleer">${(FR.L||[]).length?tr('Alle deine Freunde sind schon dabei.'):tr('Du hast noch keine Freunde in der App. Füge sie unter Posten › Freunde hinzu.')}</p><div class="row" style="margin-top:20px"><button type="button" class="btn grow" data-a="close">${tr('OK')}</button></div>`);return}
+ pl18Blatt(`<h2>${tr('Freunde einladen')}</h2><p class="sm mut">${tr('Nur bestätigte Freunde. Sie sehen Plan, Abstimmungen und Kosten dieser Reise.')}</p><div class="opt pl18-fl">${L.map(f=>`<label><input type="checkbox" name="f" value="${esc(f.id)}"><span>${esc(f.name)}</span></label>`).join('')}</div>${acts2.replace('Speichern',tr('Einladen'))}`,(f,al)=>{
+  const ids=al('f');if(!ids.length){toast(tr('Wähle mindestens eine Person'));return false}
+  (async()=>{try{if(!await pl18Teilen(t))return;let n=0,g='';for(const w of ids){const r=await pl18Rpc('pl18_einladen',{reise:t.pl18.id,wer:w});if(r.ok)n++;else g=r.grund}
+   toast(n?tr('{0} eingeladen').replace('{0}',n):pl18Grund(g));await pl18Holen(t)}catch(e){toast(pl18Grund())}})()})}
+function pl18UmfrageForm(art){const t=pl18T();if(!t)return;art=PL18_ART.some(a=>a[0]==art)?art:'datum';const a=PL18_ART.find(x=>x[0]==art);
+ const vor=art=='aktivitaet'?(t.acts||[]).filter(x=>!x.day).map(x=>x.title).slice(0,4):art=='datum'&&t.start?[t.start+' – '+t.end]:[];const O=[...vor,'','',''].slice(0,Math.max(3,vor.length+1));
+ pl18Blatt(`<h2>${tr('Neue Abstimmung')}</h2><div class="pl18-arten">${PL18_ART.map(x=>`<button type="button" data-a="pl18uart" data-v="${x[0]}" aria-pressed="${x[0]==art}">${pzi(x[2],18)}${tr(x[1])}</button>`).join('')}</div>
+  <input type="hidden" name="art" value="${art}"><label>${tr('Frage')}<input name="frage" required maxlength="120" value="${esc(a[3]?tr(a[3]):'')}"></label><label>${tr('Antworten')}</label><div class="pl18-opts">${O.map((o,i)=>`<input name="o" maxlength="80" value="${esc(o)}" placeholder="${esc(tr('Antwort {0}').replace('{0}',i+1))}">`).join('')}</div>
+  <button type="button" class="pztx sm" data-a="pl18uplus">${tr('+ Antwort')}</button><label class="pl18-mf"><input type="checkbox" name="mehrfach"> ${tr('Mehrere Antworten erlaubt')}</label>${acts2}`,(f,al)=>{
+  const o=al('o').map(x=>x.trim()).filter(Boolean);if(o.length<2){toast(tr('Mindestens 2 Antworten'));return false}if(o.length>10){toast(tr('Höchstens 10 Antworten'));return false}
+  (async()=>{try{const r=await pl18Rpc('pl18_umfrage_neu',{reise:t.pl18.id,art:f.art,frage:f.frage.trim(),optionen:[...new Set(o)],mehrfach:!!f.mehrfach});if(!r.ok){toast(pl18Grund(r.grund));return}await pl18Holen(t)}catch(e){toast(pl18Grund())}})()})}
+// Eine Abstimmung (eigene Ebene über „Zusammen planen“)
+function pl18Umfrage(uid){const t=pl18T(),D=t?.pl18&&PL18.d[t.pl18.id],u=D?.umfragen?.find(x=>x.id==uid);if(!u){pl18UZu();return}PL18.um=uid;
+ let e=$('#pl18u');if(!e){e=document.createElement('div');e.id='pl18u';e.className='pz pl18-v';document.body.append(e)}
+ const Z=pl18Zaehlen(u.optionen),me=KO?.uid,darf=u.von==me||t.pl18.rolle=='owner',dabei=(D.mitglieder||[]).filter(m=>m.status=='dabei').length;
+ e.innerHTML=`<header class="pzh pl18-h"><button type="button" class="pzrb" data-a="pl18uzu" aria-label="${esc(tr('Zurück'))}">${pzi('back',22,2.2)}</button><div class="grow"><small>${tr((PL18_ART.find(a=>a[0]==u.art)||PL18_ART[3])[1])}</small><h1>${esc(u.frage)}</h1></div></header><div class="pzun pl18-in">
+  <p class="pzhint">${pzi('info',16)}<span>${esc([tr('{0} von {1} haben abgestimmt').replace('{0}',u.waehler).replace('{1}',dabei),u.mehrfach?tr('mehrere Antworten erlaubt'):tr('eine Antwort'),u.offen?'':tr('beendet')].filter(Boolean).join(' · '))}</span></p>
+  <section class="pzbox pzlist pl18-um">${Z.map(z=>`<button class="pzrow pl18-op ${z.ich?'ich':''} ${z.vorne&&u.waehler?'vorne':''}" data-a="pl18st" data-id="${esc(z.id)}" ${u.offen?'':'disabled'} aria-pressed="${!!z.ich}"><span class="pl18-bx">${z.ich?pzi('check',15,2.8):''}</span><span class="grow"><b>${esc(z.text)}</b><i class="pl18-bar"><i style="width:${Math.round(z.anteil*100)}%"></i></i></span><em>${z.n}</em></button>`).join('')}</section>
+  ${!u.offen&&Z.some(z=>z.vorne)?`<p class="pl18-erg">${tr('Ergebnis')}: <b>${esc(Z.filter(z=>z.vorne).map(z=>z.text).join(' / '))}</b></p>`:''}
+  ${darf?`<div class="row pl18-um2"><button type="button" class="pzghost" data-a="pl18uoff" data-v="${u.offen?0:1}">${tr(u.offen?'Abstimmung beenden':'Wieder öffnen')}</button><button type="button" class="pzghost rot" data-a="pl18udel">${tr('Löschen')}</button></div>`:''}</div>`}
+function pl18Frage(txt,ja,fn){pl18Blatt(`<h2>${txt}</h2><div class="row" style="margin-top:20px"><button type="button" class="btn s" data-a="close">${tr('Abbrechen')}</button><button type="button" class="btn r grow" data-a="pl18ja">${ja}</button></div>`);PL18.ja=fn}
+
+function pl18Akt(){if(!PL18_AN)return{};const T0=()=>T()||pl18T();return{
+ pl18aus:d=>{const t=T0();if(t)pl18Form(t,d.id&&t.costs.find(c=>c.id==d.id))},
+ pl18ausx:d=>{const t=T0();if(!t)return;t.costs=t.costs.filter(c=>c.id!=d.id);save(t);close();pl18Neu()},
+ pl18rw:()=>{const t=T0();if(t)pl18RwForm(t)},
+ pl18erl:d=>{const t=T0();if(!t)return;const rw=pl18RW(t),r=pl18Ausgleich(pl18Salden(t).S)[+d.i];if(!r)return;t.ausgl||=[];t.ausgl.push({id:id(),von:r.von,an:r.an,amt:r.cent/10**pl18Stellen(rw),cur:rw,at:Date.now()});save(t);pl18Neu();toast(tr('Als bezahlt markiert'))},
+ pl18erlx:d=>{const t=T0();if(!t)return;t.ausgl=(t.ausgl||[]).filter(a=>a.id!=d.id);save(t);pl18Neu()},
+ pl18auf:d=>pl18Auf(d.id||T()?.id||sel),pl18ppl:()=>{cur=PL18.tid;pzDl=1;peopleForm()},pl18zu:()=>pl18Zu(),pl18uzu:()=>pl18UZu(),
+ pl18einl:()=>pl18Einladen(),pl18uneu:()=>pl18UmfrageForm('datum'),
+ pl18uart:d=>{const f=$('#dl form');if(!f)return;const a=PL18_ART.find(x=>x[0]==d.v);f.art.value=d.v;f.frage.value=a[3]?tr(a[3]):'';f.querySelectorAll('[data-a=pl18uart]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==d.v))},
+ pl18uplus:()=>{const o=$('#dl .pl18-opts');if(o&&o.children.length<10){o.insertAdjacentHTML('beforeend',`<input name="o" maxlength="80" placeholder="${esc(tr('Antwort {0}').replace('{0}',o.children.length+1))}">`);o.lastElementChild.focus()}},
+ pl18um:d=>pl18Umfrage(d.id),
+ pl18st:async d=>{const t=pl18T(),u=PL18.d[t?.pl18?.id]?.umfragen?.find(x=>x.id==PL18.um);if(!u||!u.offen||PL18.busy)return;const ich=u.optionen.filter(o=>o.ich).map(o=>o.id);
+  const neu=u.mehrfach?(ich.includes(d.id)?ich.filter(x=>x!=d.id):[...ich,d.id]):(ich.includes(d.id)?[]:[d.id]);PL18.busy=1;
+  try{const r=await pl18Rpc('pl18_abstimmen',{umfrage:u.id,optionen:neu});if(!r.ok)toast(pl18Grund(r.grund));await pl18Holen(t)}catch(e){toast(pl18Grund())}finally{PL18.busy=0}if($('#pl18u'))pl18Umfrage(u.id)},
+ pl18uoff:async d=>{const t=pl18T();try{const r=await pl18Rpc('pl18_umfrage_status',{umfrage:PL18.um,offen:d.v=='1'});if(!r.ok)toast(pl18Grund(r.grund));await pl18Holen(t);pl18Umfrage(PL18.um)}catch(e){toast(pl18Grund())}},
+ pl18udel:()=>pl18Frage(tr('Abstimmung löschen?'),tr('Löschen'),async()=>{const t=pl18T();try{await pl18Rpc('pl18_umfrage_status',{umfrage:PL18.um,offen:null,loeschen:true});pl18UZu();await pl18Holen(t)}catch(e){toast(pl18Grund())}}),
+ pl18weg:d=>pl18Frage(tr('Aus der Reise entfernen?'),tr('Entfernen'),async()=>{const t=pl18T();try{const r=await pl18Rpc('pl18_entfernen',{reise:t.pl18.id,wer:d.id});if(!r.ok)toast(pl18Grund(r.grund));await pl18Holen(t)}catch(e){toast(pl18Grund())}}),
+ pl18raus:()=>pl18Frage(tr('Gemeinsame Reise verlassen?'),tr('Verlassen'),async()=>{const t=pl18T();try{await pl18Rpc('pl18_verlassen',{reise:t.pl18.id});delete PL18.d[t.pl18.id];delete t.pl18;save(t);toast(tr('Verlassen. Deine Kopie der Reise bleibt.'));pl18Zu()}catch(e){toast(pl18Grund())}}),
+ pl18ja:()=>{const f=PL18.ja;PL18.ja=null;close();f&&f()},
+ pl18ant:async d=>{if(PL18.busy)return;PL18.busy=1;try{const r=await pl18Rpc('pl18_antworten',{reise:d.id,ja:d.v=='1'});if(!r.ok){toast(pl18Grund(r.grund));return}
+  if(r.dabei){const e=PL18.liste?.einladungen?.find(x=>x.id==d.id)||{};const n={id:'t'+id(),title:e.titel||tr('Reise'),start:e.von||now(),end:e.bis||e.von||now(),places:[],acts:[],books:[],costs:[],people:['Ich'],budget:0,pack:null,check:[],wx:{},photos:[],diary:{},cover:{src:'bild',style:typeof nextSty=='function'?nextSty():0,pal:Object.keys(PAL)[trips().length%4]},pl18:{id:d.id,ver:0,rolle:'mitglied',m:{},h:{}}};
+   S.trips[n.id]=n;sel=n.id;await pl18Holen(n);toast(tr('Du planst jetzt mit.'))}
+  PL18.liste.einladungen=(PL18.liste.einladungen||[]).filter(x=>x.id!=d.id);pl18Neu()}catch(e){toast(pl18Grund())}finally{PL18.busy=0}}}}
+if(navigator.webdriver)window.__pl18={S:PL18,L:{pl18Salden,pl18Ausgleich},T:id=>S.trips[id]};
+
+// ---- s19 Logik (rein, ohne DOM): Deal-Bewertung, Kalender, Wochenende, Alarm-Bedingung, eSIM-Sortierung, Partner-Links ----
+// Gleiche Alarm-Bedingung steckt in build/s19/index.ts (pf19Trifft) – test_logik.cjs prüft beide mit denselben Fällen.
+const PF19_MARKER='829852';
+// Travelpayouts-Programme für tp.media-Links (p = Programm-ID, c = campaign_id). Airalo laut Travelpayouts-Hilfe (p=8310, campaign_id=541).
+// Andere: Werte aus dem Travelpayouts-Dashboard (Tools › Links) eintragen; ohne Eintrag = normaler Link OHNE Partner-Kennzeichnung (Aviasales: ?marker=).
+// PF19_TRS = Projekt-ID (öffentlich, steht in jedem Partner-Link) – Noah trägt sie ein.
+const PF19_TRS='625010';
+const PF19_PROG={airalo:{p:8310,c:541},aviasales:{p:4114,c:100},saily:{p:8979,c:629},yesim:{p:5998,c:224}};
+const pf19Med=a=>{const s=a.filter(x=>x>0).sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+// Preis gegen Vergleichswert: top ≥ 25 % unter, gut ≥ 10 % unter, teuer ≥ 15 % über, sonst normal. Ohne Vergleich: null.
+function pf19Bewerte(p,ref){if(!(p>0)||!(ref>0))return null;const proz=Math.round((1-p/ref)*100);return{proz,stufe:proz>=25?'top':proz>=10?'gut':proz<=-15?'teuer':'normal'}}
+// Kalender: Antwort der Edge (liste mit hin) → sortiert, je Tag günstigster Preis, Stufe 0/1/2 nach Dritteln
+function pf19Kal(L){const m={};for(const x of L||[]){const t=String(x.hin||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(t)||!(x.p>0))continue;if(!m[t]||x.p<m[t].p)m[t]={...x,tag:t}}
+ const R=Object.values(m).sort((a,b)=>a.tag<b.tag?-1:1),P=R.map(x=>x.p).sort((a,b)=>a-b),q1=P[Math.floor(P.length/3)],q2=P[Math.floor(P.length*2/3)];
+ for(const x of R)x.s=P.length<3?1:x.p<=q1?0:x.p<=q2?1:2;return R}
+const pf19Tag=s=>new Date(String(s).slice(0,10)+'T12:00:00Z');
+const pf19Diff=(a,b)=>Math.round((pf19Tag(b)-pf19Tag(a))/864e5);
+// Günstigstes Wochenende: Abflug Do/Fr/Sa, Rückflug So/Mo, 1–4 Nächte. Bis zu n Vorschläge, billigste zuerst.
+function pf19Wochenende(L,n=3){return(L||[]).filter(x=>{if(!x.hin||!x.zur||!(x.p>0))return false;const a=pf19Tag(x.hin).getUTCDay(),b=pf19Tag(x.zur).getUTCDay(),d=pf19Diff(x.hin,x.zur);return[4,5,6].includes(a)&&[0,1].includes(b)&&d>=1&&d<=4}).sort((a,b)=>a.p-b.p||(a.hin<b.hin?-1:1)).slice(0,n)}
+// Monatsübersicht: je Monat günstigster Preis
+function pf19Monate(L){const m={};for(const x of L||[]){const k=String(x.hin||'').slice(0,7);if(!/^\d{4}-\d\d$/.test(k)||!(x.p>0))continue;if(!m[k]||x.p<m[k].p)m[k]={...x,m:k}}return Object.values(m).sort((a,b)=>a.m<b.m?-1:1)}
+// Passt ein Angebot zu Zeitraum, Nächten und Direktflug?
+function pf19Passt(a,x){const h=String(x.hin||'').slice(0,10);if(!h||h<a.von||h>a.bis)return false;if(a.direkt&&+x.um>0)return false;
+ if((a.nmin||a.nmax)&&x.zur){const d=pf19Diff(x.hin,x.zur);if(a.nmin&&d<a.nmin)return false;if(a.nmax&&d>a.nmax)return false}else if((a.nmin||a.nmax)&&!x.zur)return false;return true}
+// Alarm-Bedingung. a = {art:'preis'|'prozent', max_eur, prozent, von, bis, direkt, nmin, nmax}; L = Angebote; Ergebnis {best, ueblich, treffer}
+// „Üblich“ = Median der günstigsten Tagespreise im Zeitraum (mind. 5 Tage mit Preis, sonst kein %-Vergleich).
+function pf19Trifft(a,L){const P=pf19Kal((L||[]).filter(x=>pf19Passt(a,x)));if(!P.length)return{best:null,ueblich:null,treffer:false};
+ const best=P.reduce((m,x)=>x.p<m.p?x:m),ueblich=P.length>=5?Math.round(pf19Med(P.map(x=>x.p))):null;
+ const treffer=a.art=='preis'?best.p<=+a.max_eur:a.art=='prozent'?!!ueblich&&best.p<=ueblich*(1-(+a.prozent)/100):false;return{best,ueblich,treffer}}
+// eSIM: Titel → Datenmenge/Tage ("Moshi Moshi 3 GB - 30 Days", "1GB 7 Tage", "Unlimited - 10 days", "500 MB / 7 days")
+function pf19EsimLies(t){t=String(t||'');const u=/unlimited|unbegrenzt|ilimitad/i.test(t),g=t.match(/(\d+(?:[.,]\d+)?)\s*(GB|MB)\b/i),d=t.match(/(\d+)\s*(days?|tage?n?|d[ií]as?)\b/i);
+ return{gb:u?Infinity:g?+g[1].replace(',','.')/(g[2].toUpperCase()=='MB'?1024:1):null,tage:d?+d[1]:null}}
+// Sortieren + „beste Wahl“: Pakete mit ≥ benötigten Tagen (sonst alle); beste = niedrigster Preis pro GB (unbegrenzt zählt nicht); Gleichstand → billiger.
+function pf19EsimSort(L,tage){const R=(L||[]).filter(x=>x.p>0&&x.gb>0&&x.tage>0).map(x=>({...x,pgb:x.gb===Infinity?null:x.p/x.gb,beste:false}));
+ const ok=R.filter(x=>!tage||x.tage>=tage),K=(ok.length?ok:R).filter(x=>x.pgb!=null);
+ if(K.length){const b=K.reduce((m,x)=>x.pgb<m.pgb-1e-9||(Math.abs(x.pgb-m.pgb)<1e-9&&x.p<m.p)?x:m);b.beste=true}
+ return R.sort((a,b)=>(b.beste-a.beste)||((!tage||a.tage>=tage)?0:1)-((!tage||b.tage>=tage)?0:1)||(a.pgb??1e9)-(b.pgb??1e9)||a.p-b.p)}
+// Aviasales-Suche: ORIG DDMM DEST [DDMM] 1 (1 Erwachsener, Economy)
+const pf19DDMM=s=>String(s).slice(8,10)+String(s).slice(5,7);
+function pf19AviaUrl(o,d,hin,zur,link){if(link&&/^\/?search\//.test(link))return'https://www.aviasales.com/'+link.replace(/^\//,'');if(link&&/^\/?[A-Z]{3}\d{4}/.test(link))return'https://www.aviasales.com/search/'+link.replace(/^\//,'');
+ return'https://www.aviasales.com/search/'+o+(hin?pf19DDMM(hin):'')+d+(zur?pf19DDMM(zur):'')+'1'}
+// Partner-Link: tp.media (mit Projekt-ID + Programm) – sonst Aviasales mit ?marker= – sonst normaler Link. p = true, wenn es ein Partner-Link ist.
+function pf19Partner(brand,url,trs=PF19_TRS){const P=PF19_PROG[brand];if(trs&&P)return{u:`https://tp.media/r?marker=${PF19_MARKER}&trs=${encodeURIComponent(trs)}&p=${P.p}&u=${encodeURIComponent(url)}&campaign_id=${P.c}`,p:true};
+ if(brand=='aviasales'){const u=new URL(url);u.searchParams.set('marker',PF19_MARKER);return{u:u.toString(),p:true}}return{u:url,p:false}}
+// Alter einer Preisangabe in Stunden (aufgerundet, mind. 1)
+const pf19Std=(at,jetzt=Date.now())=>Math.max(1,Math.ceil((jetzt-new Date(at).getTime())/36e5));
+if(typeof module=='object'&&module?.exports&&!globalThis.document)module.exports={pf19Med,pf19Bewerte,pf19Kal,pf19Wochenende,pf19Monate,pf19Passt,pf19Trifft,pf19EsimLies,pf19EsimSort,pf19AviaUrl,pf19Partner,pf19Std,PF19_PROG};
+
+// ---- s19 Planer 2.0 Phase 2 (Lead, 25.12.): Flug-Deals, Preis-Glocke, eSIM-Vergleich, Tagesplan mit Karte, Alles an einem Ort ----
+// Schalter PF19_AN (Standard false bis Abnahme + SQL/Edge live). Ohne Token/offline: freundliche Zustände, keine Fehler.
+// Ebenen (Vollbild am <body>, s16-Stapel über EB_ZU): #pf19d Flug-Deals, #pf19r Strecke, #pf19a Preis-Glocken, #pf19e eSIM, #pf19o Alles für die Reise, #pf19t Tagesplan.
+// Daten lokal: flCfg().ab (Heimatflughäfen, geteilt mit Billigflug-Alarm), t.pf19z (eigener Zielflughafen), act.ord/lat/lon (Tagesplan). Alarme nur auf dem Server (preis_alarme, RLS).
+const PF19_AN=false;
+const PF19={c:{},r:null,a:null,aT:0,t:null,tag:null,e:null,geo:0};
+if(typeof PZI=='object')PZI.plane||='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
+const PF19_EB=['pf19d','pf19r','pf19a','pf19e','pf19o','pf19t'];
+if(typeof EB_ZU=='object')for(const k of PF19_EB)EB_ZU[k]=()=>pf19Zu(k);
+const pf19Url=()=>SBC.u+'/functions/v1/reisegold';
+const pf19E=p=>(+p||0).toLocaleString(LOC,{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const pf19D=(s,o={day:'numeric',month:'short'})=>s?new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString(LOC,o):'';
+const pf19M=m=>new Date(m+'-15T12:00:00').toLocaleDateString(LOC,{month:'short',year:'2-digit'});
+const pf19Heute=()=>new Date().toISOString().slice(0,10);
+const pf19Ab=()=>(typeof flCfg=='function'?flCfg().ab:[]).slice(0,3);
+const pf19Stadt=c=>{const z=FD?.z||{};for(const k in z)if(z[k][0]==c)return{cc:k,name:z[k][1]};const a=(FD?.a||[]).find(x=>x[0]==c);return a?{cc:'',name:a[1]}:{cc:'',name:c}};
+const pf19Zl=t=>t?.pf19z||FD?.z?.[t?.places?.[0]?.cc]?.[0]||'';
+const pf19Lk=(brand,url,txt,cls='pf19-bu')=>{const L=pf19Partner(brand,url);return`<a class="${cls}" href="${esc(L.u)}" target="_blank" rel="noopener${L.p?' sponsored':''}">${txt}</a>${L.p?`<span class="pf19-pl">${tr('Partner-Link')}</span>`:''}`};
+// Edge-Abfrage (30 Min. im Speicher). Antwort {at, liste} oder {fehler: token|offline|langsam|quelle|feed}
+async function pf19Hol(a,q){const P=new URLSearchParams({a});for(const[k,v]of Object.entries(q))if(v!==''&&v!=null&&v!==false)P.set(k,v===true?'1':v);const k=P.toString(),c=PF19.c[k];
+ if(c&&(c.r||Date.now()-c.t<30*60e3))return c.p;const p=(async()=>{try{const r=await fetch(pf19Url()+'?'+k,{headers:{apikey:SBC.k}});if(r.status==429)return{fehler:'langsam'};const j=await r.json();return j&&typeof j=='object'?j:{fehler:'quelle'}}catch(e){return{fehler:'offline'}}})();
+ PF19.c[k]={t:Date.now(),p,r:1};const r=await p;PF19.c[k]={t:Date.now(),p:Promise.resolve(r)};if(r.fehler&&r.fehler!='token')delete PF19.c[k];return r}
+const pf19Fd=(art,q)=>pf19Hol('fd',{art,...q});
+function pf19Leer(r,was){const f=r?.fehler;if(!r)return`<p class="pf19-lad">${tr('Preise werden gesucht …')}</p>`;
+ if(f=='token'||f=='feed')return`<p class="pzhint pf19-bald">${pzi('spark',16)}<span>${tr(f=='feed'?'Die eSIM-Preise werden gerade eingerichtet. Unten findest du die Anbieter trotzdem.':'Die Flugpreise werden gerade eingerichtet. Schau bald wieder rein.')}</span></p>`;
+ if(f=='offline')return`<p class="pzhint">${pzi('info',16)}<span>${tr('Keine Verbindung. Prüf dein Internet.')}</span></p>`;
+ if(f=='langsam')return`<p class="pzhint">${pzi('info',16)}<span>${tr('Gerade viele Anfragen. Versuch es in ein paar Minuten nochmal.')}</span></p>`;
+ if(f)return`<p class="pzhint">${pzi('info',16)}<span>${tr('Gerade keine Preise. Versuch es später nochmal.')}</span></p>`;
+ return`<p class="pzhint">${pzi('info',16)}<span>${was||tr('Für diese Strecke hat in den letzten 48 Stunden niemand Preise gefunden. Flüge kann es trotzdem geben.')}</span></p>`}
+const pf19Stand=at=>at?`<p class="pf19-st">${tr('Preis zuletzt gesehen vor {0} Std., kann sich ändern.').replace('{0}',pf19Std(at))} ${tr('Quelle: Aviasales-Zwischenspeicher (Funde der letzten 48 Std.).')}</p>`:'';
+const pf19IstP=L=>L.some(([b,,u])=>pf19Partner(b,u('x')).p);
+const pf19PlHin=(an=true)=>!an?'':`<p class="pf19-st">${tr('Partner-Link: Buchst du darüber, bekommt RUTAVIA eine kleine Provision. Dein Preis bleibt gleich.')}</p>`;
+function pf19Badge(b){if(!b||b.stufe=='normal')return'';return`<em class="pf19-bd ${b.stufe}">${b.stufe=='top'?tr('Top-Deal'):b.stufe=='gut'?tr('Guter Preis'):tr('Eher teuer')}${b.stufe!='teuer'?' · '+tr('{0} % unter üblich').replace('{0}',b.proz):''}</em>`}
+function pf19Zeile(x,ref,o,d){const hin=String(x.hin||'').slice(0,10),zur=String(x.zur||'').slice(0,10),u=pf19AviaUrl(x.o||o,x.d||d,hin,zur,x.link),um=x.um==null?'':+x.um?tr(+x.um==1?'1 Umstieg':'{0} Umstiege').replace('{0}',x.um):tr('direkt');
+ return`<div class="pzrow pf19-z"><span class="grow"><b>${pf19E(x.p)}</b>${pf19Badge(pf19Bewerte(x.p,ref))}<small>${esc([pf19D(hin,{weekday:'short',day:'numeric',month:'short'})+(zur?' – '+pf19D(zur,{weekday:'short',day:'numeric',month:'short'}):' · '+tr('nur Hinflug')),um].filter(Boolean).join(' · '))}</small></span><span class="pf19-lk">${pf19Lk('aviasales',u,tr('Ansehen'))}</span></div>`}
+function pf19Ebene(id,kopf,titel,inhalt){let v=$('#'+id);if(!v){v=document.createElement('div');v.id=id;v.className='pz pf19-v';document.body.append(v)}
+ v.innerHTML=`<header class="pzh pf19-h"><button type="button" class="pzrb" data-a="pf19zu" data-v="${id}" aria-label="${esc(tr('Zurück'))}">${pzi('back',22,2.2)}</button><div class="grow"><small>${esc(kopf)}</small><h1>${esc(titel)}</h1></div></header><div class="pzun pf19-in">${inhalt}</div>`;return v}
+function pf19Zu(id){$('#'+id)?.remove();if(id=='pf19r')PF19.r=null;if(id=='pf19e')PF19.e=null;if(id=='pf19t')PF19.t=null;try{if(page==0&&!$('#dl').open)pzMal()}catch(e){}}
+const pf19Blatt=(h,f)=>{pzDl=1;sheet(h,f);$('#dl').classList.add('pzdl')};
+async function pf19Rpc(n,b={}){if(!KO)throw Error('konto');const r=await sbf('/rest/v1/rpc/'+n,{method:'POST',json:b});if(!r.ok)throw Error('netz '+r.status);return r.json()}
+
+// ================= Einstiege =================
+function pf19Einstieg(){return`<button class="pzbox pf19-ein" data-a="pf19deals"><span class="pzib gr">${pzi('plane',19)}</span><span class="grow"><b>${tr('Flug-Deals')}</b><small>${tr('Günstige Flüge ab deinem Flughafen, Preis-Kalender und Preis-Glocke')}</small></span>${pzi('chev',18,2)}</button>`}
+function pf19Karte(t){const z=pf19Zl(t),ab=pf19Ab();
+ if(!FD&&!PF19.fdL){PF19.fdL=1;flugDaten().then(()=>{try{if(page==0&&!$('#dl').open)pzMal()}catch(e){}})}
+ if(ab.length&&z&&t.start>=pf19Heute())pf19Fd('termin',{o:ab.join(','),d:z,hin:t.start,zur:t.end}).then(r=>{const e=$('#pf19kp-'+t.id);if(e&&r.liste?.length)e.textContent=ab.join(', ')+' → '+z+' · '+tr('ab {0}').replace('{0}',pf19E(r.liste[0].p))});
+ return`<div class="pzsl">${tr('ALLES FÜR DIE REISE')}</div><section class="pzbox pzlist pf19-kt">
+  <button class="pzrow" data-a="pf19reise" data-id="${esc(t.id)}"><span class="pzib gr">${pzi('plane',19)}</span><span class="grow"><b>${tr('Flüge für diese Reise')}</b><small id="pf19kp-${esc(t.id)}">${ab.length?esc(ab.join(', ')+' → '+(z||'?')):tr('Heimatflughafen wählen')}</small></span>${pzi('chev',18,2)}</button>
+  <button class="pzrow" data-a="pf19alles" data-id="${esc(t.id)}"><span class="pzib gr">${pzi('spark',19)}</span><span class="grow"><b>${tr('Alles an einem Ort')}</b><small>${tr('eSIM, Unterkunft, Mietwagen, Wetter, Geld, Einreise')}</small></span>${pzi('chev',18,2)}</button>
+  <button class="pzrow" data-a="pf19tag" data-id="${esc(t.id)}"><span class="pzib gr">${pzi('pin',19)}</span><span class="grow"><b>${tr('Tagesplan mit Karte')}</b><small>${tr('Reihenfolge, Karte und Ideen für jeden Tag')}</small></span>${pzi('chev',18,2)}</button></section>`}
+
+// ================= Flug-Deals (Inspiration „Wohin günstig“) =================
+const pf19Mon=()=>{const R=[],d=new Date();d.setDate(15);for(let i=0;i<6;i++){R.push(d.toISOString().slice(0,7));d.setMonth(d.getMonth()+1)}return R};
+async function pf19Deals(){await flugDaten();PF19.dm??='';pf19DMal(1);const ab=pf19Ab();if(!ab.length)return;const r=await pf19Fd('wohin',{o:ab.join(','),m:PF19.dm});PF19.dr=r;pf19DMal()}
+function pf19DMal(neu){const ab=pf19Ab(),r=PF19.dr,seen=new Set(),L=(r?.liste||[]).filter(x=>x.d&&!seen.has(x.d)&&seen.add(x.d)).slice(0,20),ref=pf19Med(L.map(x=>x.p));
+ if(!neu&&!$('#pf19d'))return;
+ pf19Ebene('pf19d',tr('Planen'),tr('Flug-Deals'),`${pf19AbChips(ab)}${ab.length?`
+  <div class="pzsl">${tr('WOHIN GÜNSTIG AB {0}').replace('{0}',esc(ab.join(' / ')))}</div><div class="pf19-chips" role="group">${[['',tr('Flexibel')],...pf19Mon().map(m=>[m,pf19M(m)])].map(([m,n])=>`<button type="button" data-a="pf19dm" data-v="${m}" aria-pressed="${PF19.dm==m}">${esc(n)}</button>`).join('')}</div>
+  ${L.length?`<section class="pzbox pzlist">${L.map(x=>{const s=pf19Stadt(x.d);return`<button class="pzrow pf19-z" data-a="pf19route" data-v="${esc(x.d)}"><span class="pf19-fl">${s.cc?fl(s.cc):pzi('pin',18)}</span><span class="grow"><b>${esc(s.name)} <span class="pf19-cd">${esc(x.d)}</span></b><small>${esc(pf19D(x.hin)+(x.zur?' – '+pf19D(x.zur):'')+' · '+(x.o||''))}</small></span><span class="pf19-pr">${tr('ab {0}').replace('{0}',pf19E(x.p))}${x.p<=ref*.75&&L.length>4?`<em class="pf19-bd top">${tr('Top-Deal')}</em>`:''}</span></button>`}).join('')}</section>${pf19Stand(r.at)}`:pf19Leer(r,tr('Gerade keine günstigen Ziele gefunden.'))}`:''}
+  <div class="pzsl">${tr('ZIEL SUCHEN')}</div><div class="pf19-such"><input id="pf19q" type="search" list="pf19ql" maxlength="40" placeholder="${esc(tr('Land oder Flughafen-Code, z. B. LIS'))}" autocomplete="off"><datalist id="pf19ql">${Object.keys(FD?.z||{}).map(c=>`<option value="${esc(cname(c))}">`).join('')}</datalist><button type="button" class="pzgold" data-a="pf19such">${pzi('search',18)}${tr('Preise ansehen')}</button></div>
+  <button class="pzghost" data-a="pf19alarme">${pzi('bell',19)}${tr('Meine Preis-Glocken')}</button>${pf19PlHin()}`)}
+function pf19AbChips(ab){return`<section class="pzbox pf19-ab"><small>${tr('ABFLUG VON')}</small><div class="pf19-chips">${ab.map(a=>`<span class="pf19-c">${esc(a)} · ${esc(pf19Stadt(a).name)}</span>`).join('')}<button type="button" data-a="pf19abw">${pzi('edit',15)}${tr(ab.length?'Ändern':'Heimatflughafen wählen')}</button></div></section>`}
+function pf19AbForm(fn){const A=FD?.a||[],c=flCfg();pf19Blatt(`<h2>${tr('Heimatflughafen')}</h2><p class="sm mut">${tr('Wähle bis zu 3 Flughäfen in deiner Nähe.')}</p><div class="opt pf19-abl">${A.map(a=>`<label><input type="checkbox" name="ab" value="${esc(a[0])}" ${c.ab.includes(a[0])?'checked':''}><span>${esc(a[0])} · ${esc(a[1])}</span></label>`).join('')}</div>${acts2}`,(f,al)=>{
+ const L=al('ab');if(!L.length){toast(tr('Wähle mindestens einen Flughafen'));return false}if(L.length>3){toast(tr('Höchstens 3 Flughäfen'));return false}c.ab=L;S.world.upd=Date.now();save(S.world);setTimeout(()=>fn&&fn(),0)})}
+
+// ================= Strecke: Reise-Termin, Monatsübersicht, Preis-Kalender, Wochenende =================
+async function pf19Route(d,tid){await flugDaten();const t=tid&&S.trips[tid];d=d||pf19Zl(t);const ab=pf19Ab();
+ if(!ab.length){pf19AbForm(()=>pf19Route(d,tid));return}
+ if(!d){pf19ZielForm(t);return}
+ const m0=t?.start>=pf19Heute()?t.start.slice(0,7):pf19Heute().slice(0,7);PF19.r={d,tid:t?t.id:null,o:ab,m:m0,R:{},tag:null};pf19RMal();
+ const q={o:ab.join(','),d},R=PF19.r.R,lauf=(k,p)=>p.then(r=>{if(PF19.r?.R===R){R[k]=r;pf19RMal()}});
+ if(t?.start>=pf19Heute())lauf('termin',pf19Fd('termin',{...q,hin:t.start,zur:t.end}));
+ lauf('jahr',pf19Fd('jahr',q));pf19RMon(m0)}
+function pf19RMon(m){const X=PF19.r;if(!X)return;X.m=m;X.tag=null;const q={o:X.o.join(','),d:X.d,m},R=X.R;delete R.monat;delete R.we;pf19RMal();
+ const t=X.tid&&S.trips[X.tid],n=t?Math.max(1,diff(t.start,t.end)):0;
+ pf19Fd('monat',{...q,...(n?{nmin:Math.max(1,n-2),nmax:n+2}:{})}).then(r=>{if(PF19.r?.R===R&&X.m==m){R.monat=r;pf19RMal()}});
+ pf19Fd('wochenende',q).then(r=>{if(PF19.r?.R===R&&X.m==m){R.we=r;pf19RMal()}})}
+function pf19RMal(){const X=PF19.r;if(!X)return;const t=X.tid&&S.trips[X.tid],R=X.R,s=pf19Stadt(X.d),K=pf19Kal(R.monat?.liste),ref=pf19Med(K.map(x=>x.p)),Mo=pf19Monate(R.jahr?.liste),mx=Math.max(1,...Mo.map(x=>x.p)),W=pf19Wochenende(R.we?.liste);
+ const tg=X.tag&&K.find(x=>x.tag==X.tag),ats=Object.values(R).map(r=>r?.at).filter(Boolean).sort()[0];
+ const kal=()=>{if(!R.monat||R.monat.fehler||!K.length)return pf19Leer(R.monat);const d1=new Date(X.m+'-01T12:00:00'),off=(d1.getDay()+6)%7,nd=new Date(d1.getFullYear(),d1.getMonth()+1,0).getDate(),by={};for(const x of K)by[x.tag]=x;
+  const wt=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(LOC,{weekday:'narrow'}));let h=wt.map(w=>`<i class="pf19-wt">${w}</i>`).join('')+'<i></i>'.repeat(off);
+  for(let i=1;i<=nd;i++){const k=X.m+'-'+String(i).padStart(2,'0'),x=by[k];h+=x?`<button type="button" class="pf19-kt s${x.s}" data-a="pf19kt" data-v="${k}" aria-pressed="${X.tag==k}" aria-label="${esc(pf19D(k)+': '+pf19E(x.p))}"><b>${i}</b><span>${x.p}</span></button>`:`<i class="pf19-kt leer"><b>${i}</b></i>`}
+  return`<div class="pf19-kal">${h}</div><p class="pf19-leg"><i class="s0"></i>${tr('günstig')} <i class="s1"></i>${tr('mittel')} <i class="s2"></i>${tr('teurer')} · ${tr('Preise in €, Hin und zurück, wenn Rückflug angegeben')}</p>${tg?`<section class="pzbox pzlist">${pf19Zeile(tg,ref,X.o[0],X.d)}</section>`:`<p class="pf19-st">${tr('Tipp auf einen Tag für Details.')}</p>`}`};
+ pf19Ebene('pf19r',X.o.join(' / ')+' → '+X.d,s.name,`${pf19AbChips(X.o)}
+  ${t?`<div class="pzsl">${tr('FÜR DEINE REISE')} · ${esc(pf19D(t.start)+' – '+pf19D(t.end))}</div>${t.start<pf19Heute()?`<p class="pzhint">${pzi('info',16)}<span>${tr('Die Reise liegt in der Vergangenheit. Unten siehst du kommende Preise.')}</span></p>`:R.termin?.liste?.length?`<section class="pzbox pzlist">${R.termin.liste.slice(0,3).map(x=>pf19Zeile(x,ref,X.o[0],X.d)).join('')}</section>`:pf19Leer(R.termin,tr('Für genau diese Tage gibt es gerade keine gespeicherten Preise. Schau in den Kalender.'))}`:''}
+  <div class="pzsl">${tr('MONATSÜBERSICHT')}</div>${Mo.length?`<div class="pf19-mo">${Mo.slice(0,12).map(x=>`<button type="button" data-a="pf19mon" data-v="${x.m}" aria-pressed="${X.m==x.m}"><span style="height:${Math.round(20+60*x.p/mx)}%"></span><b>${x.p}</b><small>${esc(pf19M(x.m))}</small></button>`).join('')}</div>`:pf19Leer(R.jahr)}
+  <div class="pzsl pf19-kk"><span>${tr('PREIS-KALENDER')} · ${esc(new Date(X.m+'-15T12:00:00').toLocaleDateString(LOC,{month:'long',year:'numeric'}))}</span><span><button type="button" class="pzrb sm" data-a="pf19mv" data-v="-1" aria-label="${esc(tr('Monat zurück'))}">${pzi('back',16,2.4)}</button><button type="button" class="pzrb sm" data-a="pf19mv" data-v="1" aria-label="${esc(tr('Monat vor'))}">${pzi('chev',16,2.4)}</button></span></div>${kal()}
+  <div class="pzsl">${tr('GÜNSTIGSTES WOCHENENDE')}</div>${W.length?`<section class="pzbox pzlist">${W.map(x=>pf19Zeile(x,ref,X.o[0],X.d)).join('')}</section><p class="pf19-st">${tr('Abflug Do, Fr oder Sa, zurück So oder Mo.')}</p>`:R.we&&!R.we.fehler?pf19Leer(R.we,tr('In diesem Monat ist gerade kein Wochenend-Trip gespeichert.')):pf19Leer(R.we)}
+  <div class="pzcta"><button class="pzgold" data-a="pf19glocke">${pzi('bell',20,2)}${tr('Preis-Glocke stellen')}</button></div>
+  <p class="pf19-lk2">${pf19Lk('aviasales',pf19AviaUrl(X.o[0],X.d,t?.start>=pf19Heute()?t.start:'',t?.start>=pf19Heute()?t.end:''),tr('Alle Flüge bei Aviasales suchen'),'pztx')}</p>
+  <button class="pztx" data-a="pf19ziel">${pzi('edit',16)}${tr('Zielflughafen ändern')} (${esc(X.d)})</button>${pf19Stand(ats)}${pf19PlHin()}`)}
+function pf19ZielForm(t){pf19Blatt(`<h2>${tr('Zielflughafen')}</h2><p class="sm mut">${tr('3 Buchstaben, z. B. LIS für Lissabon oder NBO für Nairobi. Stadt-Codes gehen auch (LON, PAR).')}</p><label>${tr('Code')}<input name="z" required maxlength="3" autocapitalize="characters" value="${esc(PF19.r?.d||pf19Zl(t))}"></label>${acts2}`,f=>{
+ const z=String(f.z||'').trim().toUpperCase();if(!/^[A-Z]{3}$/.test(z)){toast(tr('Bitte 3 Buchstaben eingeben'));return false}if(t){t.pf19z=z;save(t)}setTimeout(()=>pf19Route(z,t?.id),0)})}
+
+// ================= Preis-Glocke =================
+function pf19GlForm(a){const X=PF19.r||{},t=(a?.reise&&S.trips[a.reise])||(X.tid&&S.trips[X.tid]),h=pf19Heute(),von=a?.von||(t?.start>h?plus(t.start,-3):h),bis=a?.bis||(t?.end>h?plus(t.start,3):plus(h,90));
+ const O=[...new Set([...(a?.o||[]),...pf19Ab()])],art=a?.art||'preis',d=a?.d||X.d||'',n=t?Math.max(1,diff(t.start,t.end)):0;
+ if(!KO){pf19Blatt(`<h2>${tr('Preis-Glocke')}</h2><p class="pzleer">${tr('Für die Preis-Glocke brauchst du ein kostenloses Konto. So weiß dein Handy, welche Alarme zu dir gehören.')}</p><div class="row" style="margin-top:20px"><button type="button" class="btn s" data-a="close">${tr('Abbrechen')}</button><button type="button" class="btn grow" data-a="konto">${tr('Kostenloses Konto anlegen')}</button></div>`);return}
+ pf19Blatt(`<h2>${tr(a?'Preis-Glocke ändern':'Preis-Glocke stellen')}</h2><p class="sm mut">${tr('Du legst fest, was ein gutes Angebot ist. Wir prüfen alle 6 Stunden und melden uns nur, wenn es passt.')}</p>
+  <label>${tr('Abflug von')}</label><div class="opt">${O.map(o=>`<label><input type="checkbox" name="o" value="${esc(o)}" ${!a||a.o.includes(o)?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div>
+  <label>${tr('Ziel (Flughafen-Code)')}<input name="d" required maxlength="3" autocapitalize="characters" value="${esc(d)}"></label>
+  <div class="two"><label>${tr('Abflug frühestens')}<input type="date" name="von" required min="${h}" value="${esc(von)}"></label><label>${tr('Abflug spätestens')}<input type="date" name="bis" required min="${h}" value="${esc(bis)}"></label></div>
+  <div class="two"><label>${tr('Nächte mindestens')}<input name="nmin" inputmode="numeric" maxlength="2" value="${a?a.nmin||'':n?Math.max(1,n-2):''}" placeholder="${esc(tr('egal'))}"></label><label>${tr('Nächte höchstens')}<input name="nmax" inputmode="numeric" maxlength="2" value="${a?a.nmax||'':n?n+2:''}" placeholder="${esc(tr('egal'))}"></label></div>
+  <label>${tr('Gutes Angebot heißt')}</label><div class="opt pf19-art"><label><input type="radio" name="art" value="preis" ${art=='preis'?'checked':''}><span>${tr('Höchstpreis')}</span></label><label><input type="radio" name="art" value="prozent" ${art=='prozent'?'checked':''}><span>${tr('Unter dem üblichen Preis')}</span></label></div>
+  <label class="pf19-gp" ${art=='preis'?'':'hidden'}>${tr('Höchstens (Euro, hin und zurück)')}<input name="max" inputmode="numeric" maxlength="4" value="${esc(a?.max_eur||'')}" placeholder="${esc(tr('z. B. 150'))}"></label>
+  <label class="pf19-gz" ${art=='prozent'?'':'hidden'}>${tr('Mindestens so viel günstiger')}<select name="proz">${[10,20,30,40,50].map(p=>`<option value="${p}" ${(+a?.prozent||20)==p?'selected':''}>${p} %</option>`).join('')}</select></label>
+  <p class="sm mut pf19-gz" ${art=='prozent'?'':'hidden'}>${tr('„Üblich“ = mittlerer Preis aller Tage in deinem Zeitraum (mind. 5 Tage mit Preis).')}</p>
+  <label class="pf19-mf"><input type="checkbox" name="direkt" ${a?.direkt?'checked':''}> ${tr('Nur Direktflüge')}</label>${acts2.replace('Speichern',tr(a?'Speichern':'Glocke stellen'))}`,(f,al)=>{
+  const o=al('o'),z=String(f.d||'').trim().toUpperCase(),mx=parseInt(f.max),nmin=parseInt(f.nmin)||null,nmax=parseInt(f.nmax)||null;
+  if(!o.length||o.length>3){toast(tr('Wähle 1 bis 3 Abflughäfen'));return false}if(!/^[A-Z]{3}$/.test(z)){toast(tr('Bitte 3 Buchstaben eingeben'));return false}
+  if(!f.von||!f.bis||f.bis<f.von||f.bis<h){toast(tr('Bitte den Zeitraum prüfen'));return false}if(diff(f.von,f.bis)>366){toast(tr('Höchstens ein Jahr'));return false}
+  if(f.art=='preis'&&!(mx>=20&&mx<=5000)){toast(tr('Preis zwischen 20 und 5000 €'));return false}if(nmin&&nmax&&nmax<nmin||nmin>60||nmax>60){toast(tr('Bitte die Nächte prüfen'));return false}
+  const p={id:a?.id||'',reise:a?.reise||(t?t.id:''),o,d:z,von:f.von,bis:f.bis,nmin,nmax,art:f.art,max_eur:f.art=='preis'?mx:null,prozent:f.art=='prozent'?+f.proz:null,direkt:!!f.direkt,an:true,sprache:['de','en','es'].includes(LANG)?LANG:'de'};
+  (async()=>{try{const r=await pf19Rpc('pf19_alarm_setzen',{p});if(!r.ok){toast(pf19Grund(r.grund));return}PF19.aT=0;toast(tr(a?'Gespeichert':'Preis-Glocke gestellt'));if(!pushSt().an)setTimeout(()=>toast(tr('Tipp: Schalte Mitteilungen ein, sonst erfährst du es nicht.')),2500);if($('#pf19a'))pf19Alarme()}catch(e){toast(pf19Grund())}})()});
+ const F=$('#dl form');F?.querySelectorAll('[name=art]').forEach(r=>r.onchange=()=>{const p=F.art.value=='preis';F.querySelectorAll('.pf19-gp').forEach(e=>e.hidden=!p);F.querySelectorAll('.pf19-gz').forEach(e=>e.hidden=p)})}
+const pf19Grund=g=>tr({voll:'Du hast schon 10 Preis-Glocken. Lösch zuerst eine.',langsam:'Zu viele Änderungen heute. Versuch es morgen wieder.',ungueltig:'Bitte Eingaben prüfen.',unbekannt:'Diese Preis-Glocke gibt es nicht mehr.',login:'Bitte zuerst anmelden.'}[g]||'Hat nicht geklappt. Prüf deine Verbindung.');
+async function pf19Laden(){if(!KO)return null;if(PF19.a&&Date.now()-PF19.aT<6e4)return PF19.a;try{const[a,b]=await Promise.all([sbf('/rest/v1/preis_alarme?select=*&order=erstellt.desc'),sbf('/rest/v1/preis_treffer?select=*&order=at.desc&limit=100')]);
+ if(!a.ok||!b.ok)throw Error('netz');PF19.a={L:await a.json(),T:await b.json()};PF19.aT=Date.now()}catch(e){PF19.a={L:PF19.a?.L||[],T:PF19.a?.T||[],err:1}}return PF19.a}
+async function pf19Alarme(){pf19AMal(null);const r=await pf19Laden();if($('#pf19a'))pf19AMal(r)}
+function pf19AMal(r){const p=pushSt(),bed=a=>a.art=='preis'?tr('bis {0}').replace('{0}',pf19E(a.max_eur)):tr('{0} % unter üblich').replace('{0}',a.prozent);
+ const inh=!KO?`<p class="pzhint">${pzi('info',16)}<span>${tr('Für die Preis-Glocke brauchst du ein kostenloses Konto. So weiß dein Handy, welche Alarme zu dir gehören.')}</span></p><div class="pzcta"><button class="pzgold" data-a="konto">${tr('Kostenloses Konto anlegen')}</button></div>`
+ :!r?`<p class="pf19-lad">${tr('Lädt …')}</p>`:`${r.err?`<p class="pzhint">${pzi('info',16)}<span>${tr('Offline: zeigt den letzten Stand.')}</span></p>`:''}
+  ${!p.an?`<button class="pzbox pf19-ein" data-a="mitt"><span class="pzib gr">${pzi('bell',19)}</span><span class="grow"><b>${tr('Mitteilungen einschalten')}</b><small>${tr('Sonst kann dich die Preis-Glocke nicht erreichen.')}</small></span>${pzi('chev',18,2)}</button>`:''}
+  ${r.L.length?r.L.map(a=>{const T=r.T.filter(x=>x.alarm==a.id);return`<section class="pzbox pf19-al ${a.an?'':'aus'}"><div class="pf19-alk"><span class="grow"><b>${esc(a.o.join('/')+' → '+a.d)} <span class="pf19-cd">${esc(pf19Stadt(a.d).name)}</span></b><small>${esc([pf19D(a.von)+' – '+pf19D(a.bis),bed(a),a.direkt?tr('direkt'):'',a.nmin||a.nmax?tr('{0}–{1} Nächte').replace('{0}',a.nmin||1).replace('{1}',a.nmax||'…'):''].filter(Boolean).join(' · '))}</small></span>
+   <button type="button" class="pf19-sw" role="switch" aria-checked="${a.an}" data-a="pf19aan" data-id="${esc(a.id)}" data-v="${a.an?0:1}" aria-label="${esc(tr('Preis-Glocke an oder aus'))}"><i></i></button></div>
+   <p class="pf19-st">${a.geprueft?tr('Zuletzt geprüft vor {0} Std.').replace('{0}',pf19Std(a.geprueft))+(a.letzter_preis?' · '+tr('günstigster Preis {0}').replace('{0}',pf19E(a.letzter_preis)):' · '+tr('kein Preis gefunden'))+(a.ueblich?' · '+tr('üblich {0}').replace('{0}',pf19E(a.ueblich)):''):tr(a.an?'Wird bald geprüft.':'Ausgeschaltet.')}</p>
+   ${T.length?`<details class="pl18-det"><summary>${tr('Treffer ({0})').replace('{0}',T.length)}</summary><section class="pzlist">${T.map(x=>`<div class="pzrow"><span class="grow"><b>${pf19E(x.preis)}</b><small>${esc([pf19D(x.at,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),x.hin?pf19D(x.hin)+(x.zur?' – '+pf19D(x.zur):''):'',x.gemeldet?tr('gemeldet'):''].filter(Boolean).join(' · '))}</small></span>${x.hin?`<span class="pf19-lk">${pf19Lk('aviasales',pf19AviaUrl(x.o||a.o[0],x.d||a.d,x.hin,x.zur),tr('Ansehen'))}</span>`:''}</div>`).join('')}</section></details>`:''}
+   <div class="pf19-alb"><button type="button" class="pztx sm" data-a="pf19aed" data-id="${esc(a.id)}">${pzi('edit',15)}${tr('Ändern')}</button><button type="button" class="pztx sm" data-a="pf19route" data-v="${esc(a.d)}">${pzi('cal',15)}${tr('Kalender')}</button><button type="button" class="pztx sm rot" data-a="pf19adel" data-id="${esc(a.id)}">${pzi('trash',15)}${tr('Löschen')}</button></div></section>`}).join('')
+  :`<p class="pzleer">${tr('Noch keine Preis-Glocke. Öffne eine Strecke und tipp auf „Preis-Glocke stellen“.')}</p>`}
+  <p class="pf19-st">${tr('Höchstens 10 Preis-Glocken, höchstens 3 Mitteilungen am Tag. Wir melden uns erst wieder, wenn der Preis nochmal spürbar sinkt.')}</p>
+  ${r.L.length<10?`<div class="pzcta"><button class="pzgold" data-a="pf19glneu">${pzi('plus',20,2.2)}${tr('Neue Preis-Glocke')}</button></div>`:''}`;
+ pf19Ebene('pf19a',tr('Flug-Deals'),tr('Preis-Glocken'),inh)}
+
+// ================= eSIM-Vergleich =================
+const PF19_ESIM=[['airalo','Airalo',cc=>`https://www.airalo.com/${pf19Slug(cc)}-esim`],['yesim','Yesim',()=>'https://yesim.app/'],['saily','Saily',()=>'https://saily.com/']];
+const pf19Slug=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')}catch(e){return''}};
+async function pf19Esim(cc,tid){PF19.e={cc,tid,r:null};pf19EMal();const r=await pf19Hol('esim',{cc});if(PF19.e?.cc==cc){PF19.e.r=r;pf19EMal()}}
+function pf19EMal(){const X=PF19.e;if(!X)return;const t=X.tid&&S.trips[X.tid],n=t?Math.max(1,diff(t.start,t.end)+1):0,r=X.r,L=pf19EsimSort((r?.liste||[]).map(x=>({...x,...pf19EsimLies(x.t)})),n);
+ const gb=g=>g===Infinity?tr('Unbegrenzt'):g<1?Math.round(g*1024)+' MB':(+g.toFixed(1)).toLocaleString(LOC)+' GB',geld=(p,c)=>(+p).toLocaleString(LOC,{style:'currency',currency:c||'USD'});
+ pf19Ebene('pf19e',tr('eSIM-Vergleich'),cname(X.cc),`${n?`<p class="pzhint">${pzi('cal',16)}<span>${tr('Deine Reise dauert {0} Tage. Pakete, die lang genug sind, stehen oben.').replace('{0}',n)}</span></p>`:''}
+  <div class="pzsl">${tr('PREISE IM VERGLEICH')}</div>${!r?`<p class="pf19-lad">${tr('Lädt …')}</p>`:r.fehler?pf19Leer(r):!L.length?pf19Leer({},tr('Für dieses Land haben wir gerade keine eSIM-Preise.')):`<section class="pzbox pf19-et"><div class="pf19-er pf19-eh"><span>${tr('Daten')}</span><span>${tr('Tage')}</span><span>${tr('Preis')}</span><span>${tr('pro GB')}</span></div>
+   ${L.slice(0,12).map(x=>{const Lk=pf19Partner('airalo',x.link);return`<a class="pf19-er ${x.beste?'beste':''} ${n&&x.tage<n?'kurz':''}" href="${esc(Lk.u)}" target="_blank" rel="noopener${Lk.p?' sponsored':''}"><span><b>${gb(x.gb)}</b>${x.beste?`<em class="pf19-bd top">${tr('Beste Wahl')}</em>`:''}</span><span>${x.tage}</span><span><b>${geld(x.p,x.cur)}</b></span><span>${x.pgb==null?'–':geld(x.pgb,x.cur)}</span></a>`}).join('')}</section>
+   <p class="pf19-st">${tr('Preise aus dem Airalo-Produktfeed, Stand vor {0} Std., kann sich ändern. „Beste Wahl“ = niedrigster Preis pro GB unter den Paketen, die lang genug sind.').replace('{0}',pf19Std(r.at))}${pf19Partner('airalo','https://www.airalo.com/').p?' '+tr('Partner-Link'):''}</p>`}
+  <div class="pzsl">${tr('ANBIETER')}</div><section class="pzbox pzlist">${PF19_ESIM.map(([b,nm,u])=>`<div class="pzrow"><span class="pzib gr">${pzi('phone',18)}</span><span class="grow"><b>${nm}</b><small>${b=='airalo'?tr('Pakete für {0}').replace('{0}',esc(cname(X.cc))):tr('Auf der Seite {0} wählen').replace('{0}',esc(cname(X.cc)))}</small></span><span class="pf19-lk">${pf19Lk(b,u(X.cc),tr('Öffnen'))}</span></div>`).join('')}</section>
+  <p class="pf19-st">${tr('Für Yesim und Saily gibt es keinen Preis-Feed, deshalb zeigen wir dort keine Preise. Prüf vorher, ob dein Handy eSIM kann.')}</p>${pf19PlHin(pf19IstP(PF19_ESIM))}`)}
+
+// ================= Alles an einem Ort =================
+// Hotels/Mietwagen/Aktivitäten: Startseiten bzw. Suche pro Ort. Partner-Link nur, wenn das Programm in PF19_PROG eingetragen ist.
+const PF19_HOTEL=[['tripcom','Trip.com',()=>'https://www.trip.com/hotels/'],['hostelworld','Hostelworld',()=>'https://www.hostelworld.com/']];
+const PF19_AUTO=[['economybookings','EconomyBookings',()=>'https://www.economybookings.com/'],['discovercars','DiscoverCars',()=>'https://www.discovercars.com/']];
+const PF19_AKT=[['getyourguide','GetYourGuide',o=>'https://www.getyourguide.de/s/?q='+encodeURIComponent(o)],['klook','Klook',()=>'https://www.klook.com/'],['tiqets','Tiqets',()=>'https://www.tiqets.com/']];
+function pf19Alles(tid){const t=S.trips[tid];if(!t)return;PF19.o=tid;flugDaten().then(()=>{if($('#pf19o'))pf19OMal()});pf19OMal();const z=pf19Zl(t),ab=pf19Ab();
+ if(z&&ab.length&&t.start>=pf19Heute())pf19Fd('termin',{o:ab.join(','),d:z,hin:t.start,zur:t.end}).then(r=>{PF19.ot=r;if($('#pf19o'))pf19OMal()})}
+function pf19OMal(){const t=S.trips[PF19.o];if(!t)return;const cc=[...new Set(t.places.map(p=>p.cc))].filter(Boolean),orte=[...new Set(t.places.map(p=>p.name))].slice(0,4),r=PF19.ot,x=r?.liste?.[0];
+ const W=days(t).map(d=>[d,t.wx?.[d]]).filter(w=>w[1]),cur=cc.map(c=>LD?.[c]?.[3]).find(c=>c&&c!='EUR');const kurs=cur?(t.kurse?.[cur]||CUR[cur]||0):0;
+ const lk=(L,arg)=>L.map(([b,nm,u])=>`<span class="pf19-lki">${pf19Lk(b,u(arg),nm,'pf19-ch')}</span>`).join('');
+ pf19Ebene('pf19o',t.title,tr('Alles an einem Ort'),`
+  <div class="pzsl">${tr('FLUG')}</div><button class="pzbox pf19-ein" data-a="pf19reise" data-id="${esc(t.id)}"><span class="pzib gr">${pzi('plane',19)}</span><span class="grow"><b>${x?tr('ab {0}').replace('{0}',pf19E(x.p)):tr('Flüge für diese Reise')}</b><small>${esc(x?pf19D(x.hin)+(x.zur?' – '+pf19D(x.zur):''):r?.fehler=='token'?tr('Die Flugpreise werden gerade eingerichtet. Schau bald wieder rein.'):tr('Preis-Kalender, Wochenende, Preis-Glocke'))}</small></span>${pzi('chev',18,2)}</button>
+  <div class="pzsl">${tr('INTERNET (eSIM)')}</div><section class="pzbox pzlist">${cc.length?cc.map(c=>`<button class="pzrow" data-a="pf19esim" data-v="${c}" data-id="${esc(t.id)}"><span class="pf19-fl">${fl(c)}</span><span class="grow"><b>${esc(cname(c))}</b><small>${tr('eSIM-Angebote vergleichen')}</small></span>${pzi('chev',18,2)}</button>`).join(''):`<p class="pzleer">${tr('Füge der Reise zuerst einen Ort hinzu.')}</p>`}</section>
+  <div class="pzsl">${tr('WETTER')}</div><section class="pzbox pf19-wx">${W.length?W.slice(0,10).map(([d,w])=>`<span><small>${esc(pf19D(d,{weekday:'short',day:'numeric'}))}</small>${WX[w.icon]?`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-label="${esc(tr(WX[w.icon][0]))}">${WX[w.icon][1]}</svg>`:''}<b>${Math.round(w.max)}°</b><em>${Math.round(w.min)}°</em></span>`).join(''):`<p class="pzleer">${tr('Noch keine Vorhersage. Sie erscheint im Reiseplan unter „Tage“, sobald es sie gibt.')}</p>`}</section>
+  ${cur?`<div class="pzsl">${tr('GELD')}</div><section class="pzbox pf19-wr" data-k="${kurs}" data-c="${esc(cur)}"><label><span>EUR</span><input inputmode="decimal" data-pf19w="e" value="10"></label><span class="pf19-gl">=</span><label><span>${esc(cur)}</span><input inputmode="decimal" data-pf19w="l" value="${kurs?pf19Zahl(10*kurs):''}"></label></section><p class="pf19-st">${kurs?tr('Kurs 1 € = {0} {1}, grober Richtwert ohne Gewähr, geht auch offline. Eigenen Kurs trägst du unter Kosten ein.').replace('{0}',pf19Zahl(kurs)).replace('{1}',esc(cur)):tr('Für {0} ist kein Kurs hinterlegt. Trag ihn unter Kosten ein.').replace('{0}',esc(cur))}</p>`:''}
+  <div class="pzsl">${tr('EINREISE')}</div><section class="pzbox pzlist">${cc.map(c=>`<a class="pzrow" href="https://www.auswaertiges-amt.de/de/ReiseUndSicherheit" target="_blank" rel="noopener"><span class="pzib gr">${pzi('passport',18)}</span><span class="grow"><b>${tr('Einreise nach {0}').replace('{0}',esc(cname(c)))}</b><small>${tr('Regeln beim Auswärtigen Amt prüfen')}</small></span>${pzi('chev',18,2)}</a>`).join('')}</section>
+  <div class="pzsl">${tr('UNTERKUNFT')}</div><section class="pzbox pf19-lks">${lk(PF19_HOTEL)}<p class="pf19-st">${tr('Dort Ort und Reisedaten eingeben: {0}, {1}.').replace('{0}',esc(orte.join(', ')||'–')).replace('{1}',esc(pf19D(t.start)+' – '+pf19D(t.end)))}</p></section>
+  <div class="pzsl">${tr('MIETWAGEN')}</div><section class="pzbox pf19-lks">${lk(PF19_AUTO)}</section>
+  <div class="pzsl">${tr('AKTIVITÄTEN')}</div><section class="pzbox pzlist">${orte.map(o=>`<div class="pzrow"><span class="grow"><b>${esc(o)}</b><span class="pf19-lks">${lk(PF19_AKT,o)}</span></span></div>`).join('')||`<p class="pzleer">${tr('Füge der Reise zuerst einen Ort hinzu.')}</p>`}</section>
+  <button class="pzghost" data-a="pf19tag" data-id="${esc(t.id)}">${pzi('pin',19)}${tr('Tagesplan mit Karte')}</button>${pf19PlHin(pf19IstP([...PF19_HOTEL,...PF19_AUTO,...PF19_AKT]))}`)}
+const pf19Zahl=x=>(+(+x).toPrecision(4)).toLocaleString(LOC,{maximumFractionDigits:2});
+
+// ================= Tagesplan mit Karte (OSM-Kacheln mit Namensnennung) =================
+const pf19Akts=(t,d)=>t.acts.filter(a=>a.day==d).sort((a,b)=>(a.ord??1e3)-(b.ord??1e3)||String(a.time||'99').localeCompare(String(b.time||'99')));
+function pf19TagAuf(tid,d){const t=S.trips[tid];if(!t)return;const D0=days(t);PF19.t=tid;PF19.tag=D0.includes(d)?d:D0.includes(pf19Heute())?pf19Heute():D0[0];pf19TMal()}
+function pf19TMal(){const t=S.trips[PF19.t];if(!t)return;const d=PF19.tag,D0=days(t),p=placeOn(t,d),A=pf19Akts(t,d),ohne=A.filter(a=>a.lat==null&&!a.geo0&&(a.addr||a.title)).length;
+ pf19Ebene('pf19t',t.title,tr('Tagesplan'),`<div class="pf19-chips pf19-tage" role="tablist">${D0.map((x,i)=>`<button type="button" role="tab" data-a="pf19tg" data-v="${x}" aria-selected="${x==d}"><small>${esc(pf19D(x,{weekday:'short'}))}</small><b>${new Date(x+'T12:00:00').getDate()}</b></button>`).join('')}</div>
+  <div class="pzsl">${esc(pf19D(d,{weekday:'long',day:'numeric',month:'long'}))}${p?' · '+esc(p.name):''}</div>
+  ${A.length?`<section class="pzbox pzlist">${A.map((a,i)=>`<div class="pzrow pf19-ta"><span class="pf19-nr">${i+1}</span><span class="grow"><b>${esc(a.title)}</b><small>${esc([a.time,a.addr].filter(Boolean).join(' · '))}</small></span><button type="button" class="pzrb sm" data-a="pf19auf" data-v="${i}" ${i?'':'disabled'} aria-label="${esc(tr('Nach oben'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="pzrb sm" data-a="pf19auf" data-v="${i+1}" ${i<A.length-1?'':'disabled'} aria-label="${esc(tr('Nach unten'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button></div>`).join('')}</section>`:`<p class="pzleer">${tr('Für diesen Tag ist noch nichts geplant.')}</p>`}
+  <button class="pzghost" data-a="pf19add" data-v="tage" data-t="${esc(t.id)}" data-d="${d}">${pzi('plus',19)}${tr('Aktivität hinzufügen')}</button>
+  <div class="pzsl">${tr('KARTE')}</div>${pf19Karte2(t,p,A)}${ohne?`<button class="pztx" data-a="pf19geo">${pzi('search',16)}${ohne==1?tr('1 Ort auf der Karte suchen'):tr('{0} Orte auf der Karte suchen').replace('{0}',ohne)}</button><p class="pf19-st">${tr('Sucht Adressen bei OpenStreetMap (Nominatim). Gesendet wird nur der Text der Adresse.')}</p>`:''}
+  ${p?`<div class="pzsl">${tr('IDEEN FÜR {0}').replace('{0}',esc(p.name.toUpperCase()))}</div><section class="pzbox pf19-lks">${PF19_AKT.map(([b,nm,u])=>`<span class="pf19-lki">${pf19Lk(b,u(p.name),nm,'pf19-ch')}</span>`).join('')}</section>${pf19PlHin(pf19IstP(PF19_AKT))}`:''}`)}
+function pf19Karte2(t,p,A){const P=A.map((a,i)=>a.lat!=null?{n:i+1,lat:+a.lat,lon:+a.lon}:null).filter(Boolean),M=P.length?P:p?.lat!=null?[{n:0,lat:+p.lat,lon:+p.lon}]:[];
+ if(!M.length)return`<p class="pzleer">${tr('Kein Ort mit Koordinaten für diesen Tag.')}</p>`;
+ const W=340,H=240,px=(la,lo,z)=>{const s=256*2**z,r=la*Math.PI/180;return[(lo+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s]};
+ let z=15;for(;z>3;z--){const Q=M.map(m=>px(m.lat,m.lon,z)),xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]);if(Math.max(...xs)-Math.min(...xs)<W-60&&Math.max(...ys)-Math.min(...ys)<H-60)break}
+ const Q=M.map(m=>px(m.lat,m.lon,z)),cx=(Math.max(...Q.map(q=>q[0]))+Math.min(...Q.map(q=>q[0])))/2,cy=(Math.max(...Q.map(q=>q[1]))+Math.min(...Q.map(q=>q[1])))/2,x0=cx-W/2,y0=cy-H/2,n=2**z;
+ let k='';for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++){if(ty<0||ty>=n)continue;k+=`<img alt="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" onerror="this.remove()" src="https://tile.openstreetmap.org/${z}/${((tx%n)+n)%n}/${ty}.png" style="left:${(tx*256-x0)/W*100}%;top:${(ty*256-y0)/H*100}%;height:${256/H*100}%">`}
+ const pt=Q.map(q=>[q[0]-x0,q[1]-y0]);
+ return`<div class="pf19-map" style="aspect-ratio:${W}/${H}">${k}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${P.length>1?`<polyline points="${pt.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#10283C" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>`:''}</svg>${M.map((m,i)=>`<i class="pf19-mk" style="left:${pt[i][0]/W*100}%;top:${pt[i][1]/H*100}%">${m.n||''}</i>`).join('')}
+  <a class="pf19-att" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>`}
+async function pf19Geo(){const t=S.trips[PF19.t];if(!t||PF19.geo)return;const p=placeOn(t,PF19.tag),A=pf19Akts(t,PF19.tag).filter(a=>a.lat==null&&!a.geo0&&(a.addr||a.title));PF19.geo=1;let n=0;toast(tr('Suche Orte …'));
+ try{for(const a of A.slice(0,8)){const q=[a.addr||a.title,p?.name].filter(Boolean).join(', ');try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2',q,limit:'1','accept-language':LANG,...(p?.cc?{countrycodes:p.cc.toLowerCase()}:{})}))).json();
+   if(r?.[0]){a.lat=+r[0].lat;a.lon=+r[0].lon;n++}else a.geo0=1}catch(e){break}await new Promise(r=>setTimeout(r,1100))}}finally{PF19.geo=0}save(t);toast(tr('{0} Orte gefunden').replace('{0}',n));if($('#pf19t'))pf19TMal()}
+
+// ---- Währungsrechner (Eingabe live) ----
+document.addEventListener('input',e=>{const i=e.target;if(!i?.dataset?.pf19w)return;const ev=i.closest('.pf19-v');if(ev)ev.__dirty=0;const b=i.closest('.pf19-wr'),k=+b?.dataset.k;if(!k)return;const v=num(i.value),o=b.querySelector(`[data-pf19w=${i.dataset.pf19w=='e'?'l':'e'}]`);if(o)o.value=v>0?pf19Zahl(i.dataset.pf19w=='e'?v*k:v/k):''});
+// Mitteilung „Preis-Glocke“ (?glocke=…) öffnet die Liste
+if(PF19_AN&&/[?&]glocke=/.test(location.search))setTimeout(()=>{try{pf19Alarme()}catch(e){}},1200);
+
+function pf19Akt(){if(!PF19_AN)return{};return{
+ pf19zu:d=>pf19Zu(d.v),pf19deals:()=>pf19Deals(),pf19dm:d=>{PF19.dm=d.v;PF19.dr=null;pf19Deals()},
+ pf19abw:()=>pf19AbForm(()=>{PF19.c={};if(PF19.r)pf19Route(PF19.r.d,PF19.r.tid);else if($('#pf19d')){PF19.dr=null;pf19Deals()}}),
+ pf19route:d=>pf19Route(d.v,null),pf19reise:d=>pf19Route('',d.id),
+ pf19such:()=>{const v=($('#pf19q')?.value||'').trim();if(!v)return;const c=Object.keys(FD?.z||{}).find(k=>cname(k).toLowerCase()==v.toLowerCase());const z=c?FD.z[c][0]:v.toUpperCase();if(!/^[A-Z]{3}$/.test(z)){toast(tr('Land nicht gefunden. Versuch den Flughafen-Code.'));return}pf19Route(z,null)},
+ pf19mon:d=>pf19RMon(d.v),pf19mv:d=>{const X=PF19.r;if(!X)return;const x=new Date(X.m+'-15T12:00:00');x.setMonth(x.getMonth()+(+d.v));const m=x.toISOString().slice(0,7);if(m<pf19Heute().slice(0,7))return;pf19RMon(m)},
+ pf19kt:d=>{if(PF19.r){PF19.r.tag=PF19.r.tag==d.v?null:d.v;pf19RMal()}},pf19ziel:()=>pf19ZielForm(PF19.r?.tid&&S.trips[PF19.r.tid]),
+ pf19glocke:()=>pf19GlForm(null),pf19glneu:()=>pf19GlForm(null),pf19alarme:()=>pf19Alarme(),
+ pf19aed:d=>{const a=PF19.a?.L?.find(x=>x.id==d.id);if(a)pf19GlForm(a)},
+ pf19aan:async d=>{try{const r=await pf19Rpc('pf19_alarm_schalten',{aid:d.id,ein:d.v=='1'});if(!r.ok)toast(pf19Grund(r.grund));PF19.aT=0;pf19Alarme()}catch(e){toast(pf19Grund())}},
+ pf19adel:d=>{pf19Blatt(`<h2>${tr('Preis-Glocke löschen?')}</h2><div class="row" style="margin-top:20px"><button type="button" class="btn s" data-a="close">${tr('Abbrechen')}</button><button type="button" class="btn r grow" data-a="pf19adja" data-id="${esc(d.id)}">${tr('Löschen')}</button></div>`)},
+ pf19adja:async d=>{close();try{const r=await pf19Rpc('pf19_alarm_loeschen',{aid:d.id});if(!r.ok)toast(pf19Grund(r.grund));PF19.aT=0;pf19Alarme()}catch(e){toast(pf19Grund())}},
+ pf19esim:d=>pf19Esim(d.v,d.id),pf19alles:d=>pf19Alles(d.id),pf19tag:d=>pf19TagAuf(d.id,null),pf19tg:d=>{PF19.tag=d.v;pf19TMal()},
+ pf19auf:d=>{const t=S.trips[PF19.t];if(!t)return;const A=pf19Akts(t,PF19.tag),i=+d.v;if(i<1||i>=A.length)return;[A[i-1],A[i]]=[A[i],A[i-1]];A.forEach((a,k)=>a.ord=k);save(t);pf19TMal()},
+ pf19add:d=>{pf19Zu('pf19t');pf19Zu('pf19o');A.pzgo(d)},pf19geo:()=>pf19Geo()}}
+if(navigator.webdriver)window.__pf19={S:PF19,L:{pf19Kal,pf19Trifft,pf19EsimSort,pf19Partner}};
+
+// ---- s20 (Lead): Spiele-Feinschliff + Erinnerungs-Story flüssig ----
+// 1 Turbulenzen im Quartett (Blitz, Wackeln, Vibration), 2 Rekord-Animation + Rekord-Pack (1 pro Spiel und Tag),
+// 3 Pin it: Puls-Ringe nach Nähe, 4 Länder-Würfel: 70 % bekannte / 30 % schwere Länder + 2 neue Werte (Dichte, Waldanteil),
+// 5 Erinnerungs-Story: Bilder vorladen, Überblenden ohne Flackern, weiches Wischen, Öffnen/Schließen animiert.
+// Respektiert prefers-reduced-motion über `still` der App.
+let V20P=null;document.addEventListener('pointerdown',e=>{V20P={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+
+// ---------- 1 Turbulenzen ----------
+function v20Turb(o,key){if(!o||o.dataset.v20t==key)return;o.dataset.v20t=key;o.querySelector('.qgt.on')?.classList.add('v20-tq');
+ const L=document.createElement('div');L.className='v20-tb'+(still?' v20-ru':'');L.setAttribute('role','alert');
+ L.innerHTML=`<div class="v20-tbk"><svg class="v20-tbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-12h-6z"/></svg><b>${tr('Turbulenzen!')}</b><span>${tr('Diese Runde gewinnt der niedrigere Wert')}</span></div>`;
+ o.append(L);navigator.vibrate?.([90,50,90,50,220]);
+ if(!still)o.querySelector('.qgw')?.animate([{transform:'none'},{transform:'translate(-9px,3px) rotate(-1.6deg)'},{transform:'translate(8px,-4px) rotate(1.4deg)'},{transform:'translate(-7px,-2px) rotate(-1deg)'},{transform:'translate(6px,3px) rotate(.8deg)'},{transform:'translate(-3px,0) rotate(-.4deg)'},{transform:'none'}],{duration:720,easing:'ease-out'});
+ let weg=0;const zu=()=>{if(weg||!L.isConnected)return;weg=1;L.classList.add('v20-weg');setTimeout(()=>L.remove(),320)};L.addEventListener('click',zu);setTimeout(zu,still?2400:2000)}
+
+// ---------- 2 Rekord ----------
+// Rekord-Pack: höchstens 1 pro Spiel und Tag (fester Schlüssel rk:<spiel>:<datum>, packGive gibt jeden Schlüssel nur einmal; Warteschlange max. 10)
+function v20RekPack(k){if(!k||typeof packGive!='function')return false;try{return packGive([{k:'rk:'+k+':'+now(),w:'quartett',sub:'Rekord-Pack'}])>0}catch(e){return false}}
+function v20Konf(root){if(still)return;const z=document.createElement('div');z.className='v20-kf';const C=['#FFD877','#E9A21B','#FFF1DF','#C07FC6','#62C0EC','#F39DBB'];
+ z.innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${(i*37+11)%100}%;--dx:${((i*53)%120)-60}px;--r:${(i*97)%720}deg;--t:${1.6+((i*29)%14)/10}s;--d:${((i*17)%9)/10}s;background:${C[i%C.length]};${i%3==0?'border-radius:50%;width:8px;height:8px':''}"></i>`).join('');
+ root.append(z);setTimeout(()=>z.remove(),3600)}
+function v20Rek(el,num,k){if(!el||el.querySelector('.v20-rk'))return;const n=typeof num=='number'?num:+((String(num).match(/\d[\d.,\s\u202f]*/)||['0'])[0].replace(/\D/g,''))||0;
+ const pk=v20RekPack(k),b=document.createElement('div');b.className='v20-rk'+(still?' v20-ru':'');b.setAttribute('role','status');
+ b.innerHTML=`<span class="v20-rkl">${tr('Neuer Rekord!')}</span><b class="v20-rkz">${(still?n:0).toLocaleString(LOC)}</b>${pk?`<span class="v20-rkp"><span class="v20-rkg">${ic('star')}</span><span><b>${tr('Geschenkt: 1 Rekord-Pack')}</b><small>${tr('Zu finden unter Welt')}</small></span></span>`:''}`;
+ el.querySelector('.qgpk')?.setAttribute('hidden','');const h=el.querySelector(':scope > h2');h?h.before(b):el.prepend(b);
+ navigator.vibrate?.([30,40,30,40,90]);v20Konf(el.closest('.pko')||document.body);
+ if(!still&&n){const z=b.querySelector('.v20-rkz'),t0=performance.now(),D=1100,an=t=>{if(!z.isConnected)return;const u=Math.min(1,(t-t0)/D),e=1-Math.pow(1-u,3);z.textContent=Math.round(n*e).toLocaleString(LOC);if(u<1)requestAnimationFrame(an);else b.classList.add('v20-da')};requestAnimationFrame(an)}else b.classList.add('v20-da')}
+
+// ---------- 3 Pin it ----------
+// Stufen: Volltreffer (< 50 km, wie in der Ergebniszeile), Ganz nah (≥ 750 Punkte), Fast (≥ 500 Punkte). Punkte hängen vom Spielraum der Runde ab.
+function v20Pin(g,d,p){const t=d<50?3:p>=750?2:p>=500?1:0;if(!t)return;const box=g.cv?.parentNode,cc=g.L[g.r];if(!box||!QD[cc])return;
+ const m=proj(QD[cc][8],QD[cc][9]),w=box.clientWidth,h=box.clientHeight,x=Math.max(40,Math.min(w-40,m[0]*g.v.k+g.v.x)),y=Math.max(30,Math.min(h-30,m[1]*g.v.k+g.v.y));
+ const z=document.createElement('div');z.className=`v20-pn v20-p${t}${still?' v20-ru':''}`;z.style.left=x+'px';z.style.top=y+'px';
+ z.innerHTML=`${still?'':'<i></i>'.repeat(t)}<b class="${y<70?'v20-unt':''}">${tr(['','Fast!','Ganz nah!','Volltreffer!'][t])}</b>`;box.append(z);
+ navigator.vibrate?.(t==3?[30,40,30,40,140]:t==2?[25,35,25]:20);if(t==3&&!still)burst(box);setTimeout(()=>z.remove(),2800)}
+
+// ---------- 4 Länder-Würfel ----------
+// Bekanntheit = Reihenfolge von QF() (Touristen + Einwohner, schon in der App). Leicht = die 60 bekanntesten, schwer = der Rest.
+function v20Mix(F){return{l:F.slice(0,60),s:F.slice(60)}}
+function v20Zieh(g){const M=g.v20||{l:g.pool,s:[]},fr=L=>L.filter(x=>!g.had.has(x)),A=fr(M.l),B=fr(M.s),L=Math.random()<.7?(A.length?A:B):(B.length?B:A);return rnd(L.length?L:g.pool)}
+
+// ---------- 5 Erinnerungs-Story ----------
+function v20StAuf(o){if(still)return;const p=V20P&&Date.now()-V20P.t<1500?V20P:{x:innerWidth/2,y:innerHeight/2};o.style.transformOrigin=`${p.x}px ${p.y}px`;
+ o.animate([{opacity:0,transform:'scale(.2)',borderRadius:'48px'},{opacity:1,transform:'none',borderRadius:'0'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function v20StZu(o){if(!o)return;if(still||!o.isConnected||!o.animate){o.remove();return}o.classList.add('v20-zu');const tf=o.style.transform||'none';
+ const a=o.animate([{opacity:1,transform:tf},{opacity:0,transform:(tf=='none'?'':tf+' ')+'translateY(60px) scale(.9)'}],{duration:240,easing:'ease-in',fill:'forwards'});a.onfinish=()=>o.remove();setTimeout(()=>o.remove(),500)}
+function v20StZieh(o,dx,dy,los){if(still)return;const st=o.querySelector('.st0');if(los){o.style.transition='transform .28s cubic-bezier(.2,.8,.2,1),border-radius .28s';o.style.transform='';o.style.borderRadius='';if(st){st.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)';st.style.transform=''}setTimeout(()=>{o.style.transition='';if(st)st.style.transition=''},300);return}
+ o.style.transition='';const y=Math.max(0,dy);o.style.transform=y?`translateY(${y*.85}px) scale(${1-Math.min(y,400)/2200})`:'';o.style.borderRadius=y?Math.min(28,y/4)+'px':'';if(st){st.style.transition='';st.style.transform=Math.abs(dx)>Math.abs(dy)?`translateX(${dx*.18}px)`:''}}
+// Neues Bild erst zeigen, wenn es dekodiert ist (sonst kurz Vorschau), dann über das alte blenden; alte Ebenen danach weg. Nächste 2 Bilder vorladen.
+function v20StBild(st,p,dir,ru,L,i){const rw=i<(st.__v20i??0);st.__v20i=i;const n=st.__v20=(st.__v20||0)+1,d=document.createElement('div'),gu=src(p)||tsrc(p),th=tsrc(p);
+ d.className='er8-kbs v20-sl';d.style.setProperty('--x',dir[0]+'%');d.style.setProperty('--y',dir[1]+'%');
+ d.innerHTML=`${th&&th!=gu?`<img class="erf v20-th" src="${esc(th)}" alt="">`:''}<img class="erf v20-gr" src="${esc(gu)}" alt="" decoding="async">`;
+ const gr=d.querySelector('.v20-gr'),ok=()=>gr.classList.add('v20-ok');if(gr.complete&&gr.naturalWidth)ok();else gr.addEventListener('load',ok);
+ let da=0;const zeig=()=>{if(da||st.__v20!=n)return;da=1;const alt=[...st.children];st.append(d);if(!ru)d.classList.add('er8-an');
+  if(ru||!alt.length||!d.animate){alt.forEach(x=>x.remove());return}
+  const x=rw?-1:1;d.animate([{opacity:0,transform:`translateX(${x*4}%) scale(1.03)`},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>{if(st.__v20==n)alt.forEach(x=>x.remove())};
+  setTimeout(()=>{if(st.__v20==n)alt.forEach(x=>x.isConnected&&x.remove())},700)};
+ (gr.decode?gr.decode():Promise.reject()).then(()=>{ok();zeig()},()=>{});setTimeout(zeig,th&&th!=gu?260:1200);
+ for(const j of[i+1,i+2,i-1])if(L[j]&&j>=0){const u=src(L[j].p)||tsrc(L[j].p);if(u&&!(v20StBild.c||=new Set).has(u)){v20StBild.c.add(u);const im=new Image();im.decoding='async';im.src=u}}}
+if(navigator.webdriver)window.__v20={SG:()=>SG,QG:()=>QG,proj,Mix:v20Mix,Zieh:v20Zieh,QF:()=>QF(),WK:()=>WK,LL:c=>[QD[c][8],QD[c][9]]};
+
 // ---- Bedienung ----
 let fref=null;const act=i=>T().acts.find(a=>a.id==i);
 const A={trends:()=>trendS(),gwelt:(d,b)=>gweltS(b,d.v),tmnur:()=>{if(!TMJ)return;TMJ.nur=!TMJ.nur;tmMal()},wv:d=>{close();welt(d.v)},pwunsch:()=>{close();wish=true;wfr=false;welt('karte');toast('Tippe die Länder an, in die du willst')},rt:d=>rtS(d.v,d.f),rtzu:()=>rtZu(),flug:()=>{if(!FLUG_AN)return;close();flugS()},tfd:()=>{close();tfdWahl()},tfdt:d=>{close();tfdS(d.id)},tfdst:d=>{TRD.st=d.v;tfdMal()},tfdp:d=>tfdTap(d.p),tfdgo:(d,b)=>tfdGo(b),trx:()=>trZu(),trzur:()=>{const f=TRV?.back;trZu();f?.()},trteil:()=>TRV&&trTeilen(TRV.L,TRV.titel,TRV.k),tmj:()=>{close();tmS()},tmy:d=>tmS(+d.v),tmm:d=>tmWahl(+d.v),tmp:d=>tmPick(+d.v,d.p),tmbild:(d,b)=>tmBild(b),tmvid:()=>tmVid(),txm:(d,b)=>tzBild('xm',b),tzi:(d,b)=>tzBild('zi',b),flab:()=>flAbS(),flmax:d=>flMaxS(d.cc),flmaxweg:d=>{delete flCfg().max[d.cc];S.world.upd=Date.now();save(S.world);pushSync();flugS()},flwunsch:()=>{close();wish=true;wfr=false;go(3)},mitt:()=>{close();mitS()},mitan:(d,b)=>mitAn(b),mitaus:()=>mitAus(),mittest:(d,b)=>mitTest(b),qspiel:()=>{close();qWahl()},spiele:()=>{close();spieleS()},wostart:woStart,tagplay:d=>tagPlay(d.i),wrap:d=>wrStart(d.v),wrx:wrZu,wrteil:wrBild,wrneu:()=>{if(WR){WR.i=0;wrMal()}},sgwo:woStart,woc:d=>woPruef(0,d.v),sgwurf:wurfStart,wkroll:wkRoll,wkz:d=>wkSetz(d.k),wkneu:wkNeu,mmnx:memNext,sgx:sgZu,sgwann:wannStart,wnj:d=>wnWahl('y',d.v),wnm:d=>wnWahl('m',d.v),wnok:wnTipp,wnw:wnWeiter,sgflag:flagStart,flgo:flagLos,flw:(d,b)=>flagWahl(d.cc,b),sgpin:pinStart,pnzm:d=>pinZoom(+d.v),pnw:pinWeiter,sghl:hlStart,hlt:d=>hlTipp(d.v),hlneu:hlNeu,sgmem:memStart,mmk:d=>memTipp(d.v),wox:woZu,woskip:()=>woPruef(1),wonext:woNext,qcpu:()=>{close();qStart()},freunde:()=>{close();frS()},fein:frEinladen,fadd:()=>frAdd($('#fci')?.value),frweg:d=>frWeg(d.id),fq:d=>qFordern(d.id),kneu2:()=>{close();kontoS(true)},kalt:()=>{close();kontoS(false)},stzeig:d=>stZeig(d.id),stx:stZu,stteil:d=>stTeilenS(S.trips[d.id]),stlos:d=>stTeilen(S.trips[d.id]),stend:d=>stEnde(S.trips[d.id]),mozeig:d=>moZeig(d.id),rmom:momStart,mcx:momZu,mcsh:momSchuss,mcfile:()=>MC?.o.querySelector('input').click(),mcneu:()=>{momZu();momStart()},mcok:momTeilen,qon:d=>qOeffne(d.id),qox:qoZu,qoab:qoAb,qoja:qoJa,qow:qoWeiter,qore:()=>{const g=QO?.g;if(!g)return;const o=g.a==KO.uid?g.b:g.a;qoZu();qFordern(o)},qw:qWeiter,qx:qZu,qneu:()=>{qZu();qStart()},konto:()=>{close();kontoS(!KO&&!localStorage['rg-warda'])},kneu:d=>kontoS(!!d.v),ksync:async()=>{await syncAlles(true);if($('#dl').open)kontoS()},kaus:()=>{if(KP.qGes&&!confirm(tv('{0} Dinge warten noch darauf, in die Zeitkapsel zu kommen. Beim Abmelden werden sie verworfen.',[KP.qGes])))return;if(!confirm('Abmelden? Deine Reisen bleiben auf diesem Gerät.'))return;kpQLeer();sbf('/auth/v1/logout',{method:'POST'}).catch(()=>{});KO=null;koS();FR.L=[];FR.st=[];FR.mo=[];FR.sp=[];FR.ka={};FR.ok=0;RKC=null;close();toast('Abgemeldet');p1();p2()},alle:()=>{close();si15Auf()},alleTrotz:()=>{const m=imp;if(!m?.rest)return;m.skip=0;const L=m.rest;delete m.rest;sheet('<div class="iload"><h1>Einen Moment</h1></div>');$('#dl').classList.add('full');impRest(m,L,L.length)},fhome:()=>{const m=imp,f=m.Q[0],L=f.ph.filter(i=>!f.off.has(i));if(!L.length)return;for(const i of L)m.P[i].weg=1;m.skip=(m.skip||0)+L.length;if(f.off.size){f.ph=f.ph.filter(i=>f.off.has(i));f.off=new Set()}else m.Q.shift();if(!m.Q.length&&m.P.every(x=>x.weg)){close();toast('Alles klar, nichts importiert');return}frage()},onbSpaet:()=>{close();frCodeOffen(1)},iabweiter:d=>{close();if(d.f&&!trips().length)setTimeout(()=>alleS(1),200)},iabcopy:async()=>{const u=appLink();try{await navigator.clipboard.writeText(u);toast('Link kopiert. Füg ihn in '+(IOS?'Safari':'Chrome')+' ein.')}catch(e){prompt('Link kopieren:',u)}},instgo:async()=>{const b=BIP;close();if(!b){frCodeOffen(1);return}BIP=null;try{b.prompt();const r=await b.userChoice;if(r?.outcome=='accepted')zaehle('install',1)}catch(e){}frCodeOffen(1)},instok:()=>{close();frCodeOffen(1)},instspaet:()=>{close();frCodeOffen(1)},kloesch:kontoLoeschen,klok:kontoLoeschenGo,klocal:lokalLoeschen,alleGo:()=>{close();si15Auf();si15Waehlen()},pko:packOpen,pkt:tear,pkx:pkZu,pkn:()=>{pkZu();packOpen()},kflip:kFlip,kalb:()=>{pkZu();kAlb()},kzoom:kZoom,kzx:(d,b)=>b.closest('.kzo')?.remove(),vid:d=>{const t=S.trips[d.id];if(sy)syEnd();if(t)(typeof ry14Wahl=='function'?ry14Wahl(t.id,()=>vidMake(t)):vidMake(t))},vstop:()=>{if(!VD)return;if(VD.u){if(VD.u!='x')URL.revokeObjectURL(VD.u);VD.o.remove();VD=null}else VD.stop=true},vsave:async()=>{if(!VD?.b)return;try{if(await give(VD.b,VD.n,VD.k))toast('Fertig')}catch(e){}},fvx,fvc:()=>{const p=FV.L[FV.i];A.ascover({p});fvx()},fvd:()=>{const p=FV.L[FV.i];if(!confirm('Dieses Foto wirklich löschen?'))return;fvx();A.delph({p})},fall:()=>ortAlbum(fO),fweg:()=>{const m=inv((cv.clientWidth/2-vw.x)/vw.k,(cv.clientHeight*.54-vw.y)/vw.k);fliegZu({lat:m[0],lon:m[1]},2.2)},opl:d=>{close();ortPlay(OA,+d.i)},ofo:d=>ortAlbum([OF.find(o=>o.p.name==d.n&&o.p.cc==d.cc)]),menu:menuS,sprache:()=>sprS(0),sprw:d=>{const k=d.k;if(!SPRACHEN[k])return;S.world.sprache=k;save(S.world);try{localStorage['rg-sprache']=k}catch(e){}if(k!=LANG){SPRF=2;$('#dl').classList.add('sprweg');setTimeout(()=>sprSetzen(k),350)}else close()},sel:d=>{sel=d.id;p1()},go:d=>{if(+d.i==0&&page==0&&PT!='bk'){psGeh('bk');return}go(+d.i)},trip:d=>openTrip(d.id,'plan',d.tab),memo:d=>openTrip(d.id,'memo'),album:(d,b)=>albumAuf(d.id,b),back:closeOv,toplan:()=>pzGeh(cur,'tage'),tab:d=>{tab=d.v;ov();$('#ov .sc [aria-selected=true]')?.scrollIntoView({inline:'center',block:'nearest'});$('#ov').scrollTop=Math.min($('#ov').scrollTop,200)},new:()=>wizard(false),old:()=>wizard(true),plus:plusMenu,fmom:()=>moment(),mom:d=>moment(T(),d.id&&act(d.id),d.d),mph:()=>{fref='moment';askF()},mst:d=>{mf.rating=mf.rating==d.n?0:+d.n;$('#dl').querySelectorAll('.bigst button').forEach((b,i)=>b.className=i<mf.rating?'on':'')},dia:d=>{const t=T();sheet(`<h2>${fd(d.d,{weekday:'long',day:'numeric',month:'long'})}</h2><textarea name="n" class="hand" style="min-height:150px;margin-top:14px" aria-label="Tagebuch" placeholder="${ASK[hash(d.d)%ASK.length]}"></textarea>${acts2}`,f=>{t.diary[d.d]=f.n.trim();save(t);ov()})},play:d=>{const t=S.trips[d.id];if(!S.world.home&&!S.world.homeNo&&t.places.some(p=>p.lat!=null))startF(t);else story(t)},startx:d=>{S.world.homeNo=1;save(S.world);close();story(S.trips[d.id])},year:d=>yearStory(d.v),badges,book:d=>{const t=d.t?S.trips[d.t]:T();bookForm(d.id&&books(t).find(b=>b.id==d.id),t)},delbook:d=>{const t=S.trips[d.t];{const b0=books(t).find(b=>b.id==d.id);if(b0?.doc&&!books(t).some(b=>b!==b0&&b.doc==b0.doc))tkDel(b0.doc)}t.books=t.books.filter(b=>b.id!=d.id);syncCost(t,{id:d.id,done:false});save(t);close();cur?ov():all()},copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast('Kopiert')}catch(e){toast('Kopieren hat nicht geklappt')}},sosf:sosForm,hmom:d=>moment(S.trips[d.id]),hdone:d=>{const t=S.trips[d.t],a=t.acts.find(x=>x.id==d.id);a.done=!a.done;syncCost(t,a);save(t);all();if(a.done)moment(t,a)},isel:d=>{const i=+d.i;imp.sel.has(i)?imp.sel.delete(i):imp.sel.add(i);impDraw()},iunsel:()=>{imp.sel.clear();impDraw()},idrop:()=>{unsort(imp.sel);imp.sel.clear();if(!imp.G.length&&!imp.N.length){close();return}impDraw()},imerge:d=>{const i=imp.G.findIndex(g=>g.id==d.id),g=imp.G[i],p=imp.G[i-1];p.ph=[...p.ph,...g.ph].sort((a,b)=>a-b);imp.G.splice(i,1);impDraw()},igo:impGo,nsort:()=>nachsort(T()),foff:d=>{const f=imp.Q[0],i=+d.i;f.off.has(i)?f.off.delete(i):f.off.add(i);frage()},fort:d=>{const c=imp.Q[0].ch[d.n];ortSet(c.p,c.tid)},fskip:()=>{imp.Q.shift();frage()},iort:d=>{const g=d.id&&[...imp.G,...imp.N].find(g=>g.id==d.id),ph=g?[...g.ph]:[...imp.sel].sort((a,b)=>a-b),G=imp.G.filter(g=>g.ph.some(i=>ph.includes(i))),T=new Set(G.map(g=>g.tid));imp.Q=[{move:1,ph,tid:T.size==1?[...T][0]:undefined,g:g?.pl?.name}];imp.Qn=1;frage()},fpick:d=>{close();pick({trip:d.t||(d.any?undefined:cur),day:d.d})},mrem:d=>{mf.files.splice(+d.i,1);mPrev()},share:()=>shareForm(T()),shgo:async()=>{if(!shB?.b)return;try{if(await give(shB.b,fname(shB.t.title)+'-Story.jpg','story'))toast('Fertig')}catch(e){}},pdf:()=>pdfForm(T()),pdfgo:async()=>{if(!pdfB?.b)return;try{if(await give(pdfB.b,fname(pdfB.t.title)+'-Fotobuch.pdf','fotobuch'))toast('Fertig')}catch(e){}},syp:d=>{if(Date.now()-swT<500)return;syGo(+d.n)},syx:syEnd,pgo:()=>{const f=pthen;$('#st').close();f&&f()},pass,wzn:wzNext,wzb:()=>{if(wz.step==2){wz.start=$('#fs').value||wz.start;wz.end=$('#fe').value||wz.end}wz.step--;wzDraw()},wzx:d=>{wz.places.splice(d.i,1);wz.cover=null;wz.title='';wzDraw()},wzr:()=>{const pk=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};const o=JSON.stringify(wz.cover);do{wz.cover={src:'bild',style:pk(STY),scene:(m=>m[Math.floor(Math.random()*m.length)])(motifs(wz.places)),pal:pk(PAL)}}while(JSON.stringify(wz.cover)==o);wzDraw()},edit:()=>tripForm(T()),close,demo,undemo:()=>{close();trips().filter(t=>t.demo).forEach(kill);all();toast('Beispiele sind entfernt')},
@@ -5710,7 +6253,7 @@ const A={trends:()=>trendS(),gwelt:(d,b)=>gweltS(b,d.v),tmnur:()=>{if(!TMJ)retur
  homef:homeForm,homex:()=>{delete S.world.home;save(S.world);close();p1();toast('Heimatort entfernt')},pickc:d=>{const c=C[d.i];if(!c)return;seq++;if(d.m=='foto'){ortSet({name:c[0],cc:c[1],lat:c[2],lon:c[3]});return}if(d.m=='vm'){VM.pl={name:c[0],cc:c[1],lat:c[2],lon:c[3]};$('#vmc').innerHTML=vmC(vmT());$('#vmo').value='';$('#vmr').innerHTML='';return}if(d.m=='home'){S.world.home={name:c[0],cc:c[1],lat:c[2],lon:c[3]};save(S.world);close();p1();const t=S.trips[nachH];nachH=null;if(t)story(t);else toast('Heimatort gespeichert');return}if(d.m=='map'){addPoint(c[1],c[0],c[2],c[3]);country(c[1])}else{nextPlace(c[0],c[1],c[2],c[3]);if(wz)return;$('#pi').value='';$('#pir').innerHTML='';drawDp()}},
  world,free:()=>{seq++;const n=$('#pi').value.trim().slice(0,50);if(!n)return;$('#pir').innerHTML=`<label>In welchem Land liegt ${esc(n)}?<select id="fl"><option value="">Land wählen</option>${[...W].sort((a,b)=>a.n.localeCompare(b.n,LANG)).map(w=>`<option value="${esc(w.cc)}">${esc(w.n)}</option>`).join('')}</select></label>`}};
 // Planen: neue Aktionen, Herz ohne Overlay neu zeichnen, cur folgt der gewählten Reise, Formulare im Bordkarten-Look
-Object.assign(A,pzAkt(),tkAkt(),psAkt(),psWegAkt(),erAkt(),fd10Akt(),fq11Akt(),vl12Akt(),ge13Akt(),fwAkt(),kgAkt(),fjAkt(),fjgAkt(),wtAkt(),rsAkt(),kpAkt(),ry14Akt(),ebAkt());for(const k of['take','like','act','done','delact','cost','delcost','people','wx','wxe','ip','find','own','only','unsr','delpack','edit','sosf','pzpadd','pzschuld','pzshare','pzidee','pzlk','rate','deltrip','deltrip2']){const f=A[k];if(f)A[k]=(d,b)=>{if(!T()){if($('#ov').hidden&&sel&&TL(sel)){cur=sel;mode='plan'}else{close();return}}return f(d,b)}}{const l0=A.like;A.like=(d,b)=>{l0(d,b);if($('#ov').hidden){if($('#dl').open){if(only)close();else pzIdeeS(+d.i)}else pzMal()}}}
+Object.assign(A,pzAkt(),tkAkt(),psAkt(),psWegAkt(),erAkt(),fd10Akt(),fq11Akt(),vl12Akt(),ge13Akt(),fwAkt(),kgAkt(),fjAkt(),fjgAkt(),wtAkt(),rsAkt(),kpAkt(),ry14Akt(),pl18Akt(),pf19Akt(),ebAkt());for(const k of['take','like','act','done','delact','cost','delcost','people','wx','wxe','ip','find','own','only','unsr','delpack','edit','sosf','pzpadd','pzschuld','pzshare','pzidee','pzlk','rate','deltrip','deltrip2']){const f=A[k];if(f)A[k]=(d,b)=>{if(!T()){if($('#ov').hidden&&sel&&TL(sel)){cur=sel;mode='plan'}else{close();return}}return f(d,b)}}{const l0=A.like;A.like=(d,b)=>{l0(d,b);if($('#ov').hidden){if($('#dl').open){if(only)close();else pzIdeeS(+d.i)}else pzMal()}}}
 for(const ev of['click','change','submit','input'])document.addEventListener(ev,e=>{if(!$('#ov').hidden)return;const t=e.target;if(t.closest?.('#p1')||(pzDl&&t.closest?.('#dl'))){if(sel&&TL(sel)){cur=sel;mode='plan'}if(ev=='click'){const b=t.closest('[data-a]');pzDl=b&&!['menu','alle','new','demo','old'].includes(b.dataset.a)?1:0}}else if(ev=='click'&&!t.closest?.('dialog'))cur=null},true);
 document.addEventListener('change',e=>{if(e.target.dataset?.chk&&e.target.closest('#p1'))setTimeout(pzMal,0)});
 $('#dl').addEventListener('close',()=>{pzDl=0;if(page==0&&$('#ov').hidden)setTimeout(()=>{if(!$('#dl').open&&!$('#st').open)pzMal()},0)});
