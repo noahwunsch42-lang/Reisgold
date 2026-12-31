@@ -3910,6 +3910,90 @@ dialog#dl:not(.pzdl)::backdrop{background:#1d3c60a6}
 .pn28-hw2{margin:12px 0 0;text-align:center;font:600 13px Figtree,system-ui,sans-serif;color:var(--pn-mi)}
 .pn28u .uw25-ub{background:transparent;border-radius:0;min-height:64px;padding:14px 0;font-size:inherit}
 @media (max-width:360px){.pn28{padding-left:16px;padding-right:16px}.pn28-ti{font-size:42px}.pn28-rt b{font-size:32px}.pn28-cd b.pn28-gt{font-size:54px}.pn28wz-h{font-size:32px}.pn28u .pn28-uh h1{font-size:32px}}
+/* ---- s29 (Präfix fx29-): Flug-Ansichten aus s19 im Navy-Stil von s28, Gold nur auf Navy, dunkle Schrift auf Gold; Direktsuche ---- */
+/* Grundfläche der Vollbild-Ebenen (#pf19d/r/a/e/o/t): vorher creme → nach s28 weiße Schrift auf creme */
+.pf19-v{background:radial-gradient(120% 50% at 80% -10%,#1C3A5E 0%,transparent 60%),radial-gradient(90% 40% at -10% 110%,#132A45 0%,transparent 60%),#07111F;background-attachment:local;color:var(--pn-ink);font-family:Figtree,system-ui,sans-serif}
+.pz,#dl.pzdl,#dl.pn28wz{--pn-mi:#A3B3C4}
+/* G3-Assistent liegt in #dl ohne .pzdl → Farbvariablen fehlten (Text #0B3550 auf Navy) */
+#dl.pn28wz{--i:#F4EFE6;--pa:#0B1A2D;--gd:#F3D58C;--gr:#A3B3C4;--pn-ink:#F4EFE6;--pn-mi:#A3B3C4;--pn-mi2:#5F7387;--pn-g:#D9AE4E;--pn-gl:#F3D58C;--pn-gd:#A57A22}
+.pn28-gt{background:linear-gradient(180deg,#F6DE9E,#E6BE62 55%,#D2A445)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.pf19-v .pf19-h h1{color:var(--pn-ink)}
+.pf19-v .pzbox{background:linear-gradient(155deg,#1A365A 0%,#11284A 60%,#0D2140 100%);box-shadow:inset 0 0 0 1px #ffffff12,0 14px 30px -18px #000c;color:var(--pn-ink)}
+.pf19-v .pzsl{color:#A3B3C4}
+.pf19-v .pzrb{background:#ffffff0f;color:var(--pn-ink);border:1px solid #ffffff1a}
+/* Knöpfe: Gold mit dunkler Schrift, Zweitknöpfe Glas */
+.pf19-v .pzgold,#dl.pzdl .pzgold,.pn28 .pzgold{background:linear-gradient(180deg,#F1D083,#D9AE4E 60%,#C29330);color:#1D1404!important;box-shadow:0 10px 24px -12px #D9AE4E99,inset 0 1px 0 #fff6;border:0}
+.pf19-v .pzghost{background:#ffffff0d;color:var(--pn-ink);border:1px solid #ffffff24}
+.pf19-v .pztx{color:#F3D58C}
+.pf19-v .pzhint{background:#ffffff0a;color:#C9D3DC;border:1px solid #ffffff14}
+.pf19-bald{color:#F3D58C}
+/* Chips: ausgewählt = Gold mit dunkler Schrift */
+.pf19-chips>button,.pf19-ch{background:#ffffff0d;border:1px solid #ffffff2e;color:var(--pn-ink)!important}
+.pf19-chips>button[aria-pressed=true],.pf19-chips>button[aria-selected=true]{background:#D9AE4E;border-color:#D9AE4E;color:#1D1404!important}
+.pf19-c{background:#ffffff1a;border-color:transparent;color:var(--pn-ink)}
+/* Preis-Etiketten */
+.pf19-bd{background:#ffffff14;color:var(--pn-ink)}
+.pf19-bd.top{background:#D9AE4E;color:#1D1404}
+.pf19-bd.gut{background:#3FA37633;color:#8EE0B6}
+.pf19-bd.teuer{background:#E0574A26;color:#FFB4A8}
+.pf19-bu{background:linear-gradient(180deg,#F1D083,#D9AE4E 60%,#C29330);color:#1D1404!important}
+.pf19-pl,.fx29-pl{color:#A3B3C4}
+.pf19-cd{color:#A3B3C4}
+/* Monatsübersicht */
+.pf19-mo button{background:#ffffff0a;border:1px solid #ffffff1a;color:var(--pn-ink)}
+.pf19-mo button span{background:#5F7387}
+.pf19-mo button[aria-pressed=true]{background:#D9AE4E1f;border-color:#D9AE4E}.pf19-mo button[aria-pressed=true] span{background:#D9AE4E}
+.pf19-mo small,.pf19-tage small,.pf19-wt{color:#A3B3C4}
+/* Preis-Kalender: Stufen als deutliche Flächen + farbiger Rand links, Schrift hell; gewählter Tag Gold mit dunkler Schrift */
+.pf19-kal{background:#0D2140;border:1px solid #ffffff14}
+.pf19-kt{background:#ffffff0a;color:var(--pn-ink)}
+.pf19-kt.leer{background:none;color:#5F7387}
+.pf19-kt.s0{background:#1F6B4A;box-shadow:inset 0 -3px 0 #5FD39A}
+.pf19-kt.s1{background:#6B5420;box-shadow:inset 0 -3px 0 #E6BE62}
+.pf19-kt.s2{background:#6E2A2A;box-shadow:inset 0 -3px 0 #FF8A7A}
+.pf19-kt[aria-pressed=true]{background:#F3D58C;color:#1D1404;outline:2px solid #fff;outline-offset:-2px;box-shadow:none}
+.pf19-leg{color:#A3B3C4}
+.pf19-leg i.s0{background:#1F6B4A;box-shadow:inset 0 -3px 0 #5FD39A}.pf19-leg i.s1{background:#6B5420;box-shadow:inset 0 -3px 0 #E6BE62}.pf19-leg i.s2{background:#6E2A2A;box-shadow:inset 0 -3px 0 #FF8A7A}
+/* Preis-Glocke: Schalter */
+.pf19-sw{background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff33}
+.pf19-sw[aria-checked=true]{background:#D9AE4E;box-shadow:none}
+.pf19-alb .rot{color:#FFB4A8}
+/* eSIM-Tabelle, Tagesplan, Karte */
+.pf19-er{color:var(--pn-ink)}.pf19-er.beste{background:#D9AE4E1f;border-color:#D9AE4E}
+.pf19-nr{background:#D9AE4E;color:#1D1404}
+.pf19-att{background:#07111Fd9;color:#F4EFE6!important}
+.pf19-such input,.pf19-wr input{background:#ffffff0d;border:1px solid #ffffff2e;color:var(--pn-ink);color-scheme:dark}
+.pf19-such input::placeholder{color:#8FA1B4}
+
+/* ---- Direktsuche ---- */
+.fx29-k{position:relative;margin-top:14px;padding:22px 20px 18px;border-radius:24px;background:linear-gradient(155deg,#1D3C60 0%,#122A46 50%,#0B1A2D 100%);box-shadow:inset 0 0 0 1px #D9AE4E40,0 20px 40px -22px #000d;color:var(--pn-ink)}
+.fx29-cap{display:block;font:600 11px Figtree,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F3D58C}
+.fx29-rt{display:flex;align-items:center;gap:10px;margin-top:14px}
+.fx29-rt>span{flex:1;min-width:0}.fx29-rt .r{text-align:right}
+.fx29-rt b{display:block;font:700 36px/1 "Playfair Display",Georgia,serif;color:var(--pn-ink)}
+.fx29-rt small{display:block;margin-top:4px;font-size:13px;color:#A3B3C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx29-rt i{flex:none;color:#F3D58C;display:grid;place-items:center;transform:rotate(90deg)}
+.fx29-dt{margin:14px 0 0;font-size:14px;color:#C9D3DC;line-height:1.45}.fx29-dt small{color:#A3B3C4;font-size:12.5px}
+.fx29-los{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:18px;border-radius:18px;font:800 17px Figtree,system-ui,sans-serif;color:#1D1404!important;background:linear-gradient(180deg,#F1D083,#D9AE4E 60%,#C29330);box-shadow:0 10px 24px -10px #D9AE4E99,inset 0 1px 0 #fff6;text-decoration:none}
+.fx29-los.zw{min-height:52px;font-size:16px;background:#ffffff0a;color:#F3D58C!important;box-shadow:inset 0 0 0 1.5px #D9AE4E}
+.fx29-los:active{transform:scale(.985)}
+.fx29-pl{display:block;text-align:center;font-size:11.5px;font-weight:600;margin-top:8px}
+.fx29-wz{margin-top:16px}
+.fx29-ab{display:block;margin:6px auto 0;min-height:40px;padding:0 10px;font:600 13px Figtree,system-ui,sans-serif;color:#A3B3C4;text-decoration:underline;text-underline-offset:3px}
+.fx29-g2{margin-top:18px;padding:20px 20px 16px}
+.fx29-g2k{display:flex;align-items:flex-end;gap:12px}
+.fx29-g2k b{display:block;font:700 22px/1.1 "Playfair Display",Georgia,serif;margin-top:8px;color:var(--pn-ink)}
+.fx29-g2k small{display:block;font-size:13px;color:#A3B3C4;margin-top:4px}
+.fx29-g2p{flex:none;text-align:right}.fx29-g2p small{display:block;font-size:12px;color:#A3B3C4}.fx29-g2p b{font-size:30px;line-height:1;margin:0}
+.fx29-g2 .fx29-los{margin-top:14px}
+.fx29-g2l{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.fx29-g2l .pztx{color:#F3D58C;margin-top:6px}
+.pf19-st,.pf19-lad{color:#A3B3C4}
+.pf19-al.aus{opacity:1}.pf19-v .pf19-al.aus{background:#0B1A2D;box-shadow:inset 0 0 0 1px #ffffff14}
+.pf19-al.aus .pf19-alk b{color:#C9D3DC}
+.pf19-v .pf19-al .pztx{color:#F3D58C}.pf19-v .pf19-al .pztx.rot{color:#FFB4A8}
+.pf19-mo button[aria-pressed=true] small{color:#E4E9EE}
+.pf19-kt.leer{color:#93A4B6}
+.pf19-kt.s0,.pf19-leg i.s0{box-shadow:inset 0 -4px 0 #5FD39A}.pf19-kt.s1,.pf19-leg i.s1{box-shadow:inset 0 -4px 0 #E6BE62}.pf19-kt.s2,.pf19-leg i.s2{box-shadow:inset 0 -4px 0 #FF8A7A}
 </style>
 <main id="pager"><section class="pg" id="p1" aria-label="Planen"></section><section class="pg" id="p2" aria-label="Erinnerungen"></section><section class="pg" id="p3" aria-label="Posten"></section>
 <section class="pg" id="p4" aria-label="Welt"><div class="wtab" id="wtab"></div><div id="mw"><canvas id="mc" role="img" aria-label="Weltkarte. Länder lassen sich auch über die Suche markieren."></canvas><div class="mt"><div class="seg" id="seg"></div><div class="mtr"><input id="cs" placeholder="Land suchen" aria-label="Land suchen" autocomplete="off" style="margin:0"><button type="button" class="kgeb" data-a="kgmenu" aria-label="Kartenstil wählen" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg></button><div class="kgpop" id="kgpop" role="menu" aria-label="Kartenstil" hidden></div></div><div class="sug" id="csr" style="margin:0"></div></div><div id="fb" hidden></div><div class="zm"><button data-a="zin" aria-label="Vergrößern"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="zout" aria-label="Verkleinern"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div><div id="stats"></div><div id="wsam" class="wbox" hidden></div><div id="wspl" class="wbox" hidden></div></section></main>
