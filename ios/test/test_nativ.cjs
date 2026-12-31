@@ -115,4 +115,15 @@ async function seite(b,{lang='de',konto=false,foto='voll'}={}){const c=await b.n
  // App-Check
  {const {c,p,FE,X}=await seite(b);await X("natOeffne('rutavia://check')");await p.waitForTimeout(600);chk(/App-Check/.test(await p.innerText('#dl'))&&/MediaRecorder/.test(await p.innerText('#dl')),'check: rutavia://check zeigt den App-Check');await p.screenshot({path:SH+'/app_check_de.png'});
   chk(!FE.length,'check: 0 JS-Fehler'+(FE.length?': '+FE.slice(0,3).join(' | '):''));await c.close()}
+ // Countdown-Widget: nächste Reisen → App Group (setWidgetData), nur unkritische Felder; rutavia://planen öffnet Planen
+ {const {c,p,FE,X,log}=await seite(b);const W=async()=>(await log()).filter(x=>x[0]=='RutaviaNative'&&x[1]=='setWidgetData');
+  chk((await W()).length==1&&JSON.parse((await W())[0][2].json).r.length==0,'widget: beim Start ohne Reise leere Liste übergeben (→ „Plane deine nächste Reise“)');
+  await X('demo()');await p.waitForTimeout(2200);const L=await W(),j=L.length?L[L.length-1][2].json:'{}',d=JSON.parse(j),soll=await X("trips().filter(t=>t.end>=now()).map(t=>t.title)");
+  chk(L.length==2&&d.v==1&&d.l=='de'&&JSON.stringify(d.r.map(r=>r.t))==JSON.stringify(soll.slice(0,6)),'widget: nach dem Speichern genau 1× neu übergeben, Reisen in Start-Reihenfolge ('+d.r.map(r=>r.t+' '+r.a).join(', ')+')');
+  chk(d.r.every(r=>Object.keys(r).every(k=>'taeo'.includes(k))&&/^\d{4}-\d\d-\d\d$/.test(r.a)&&/^\d{4}-\d\d-\d\d$/.test(r.e)&&r.o.every(o=>Object.keys(o).every(k=>'nvb'.includes(k))))&&!/BEISPIEL|Mia|Flughafen|EUR/.test(j),'widget: nur Titel/Orte/Daten – keine Buchungen, Personen, Kosten');
+  chk(j.length<16384,'widget: JSON klein ('+j.length+' Bytes)');
+  await X("save(trips()[0])");await p.waitForTimeout(2000);chk((await W()).length==2,'widget: unverändert → kein erneutes Neuladen');
+  await X("go(2,false)");await p.waitForTimeout(300);await X("sheet('<p>x</p>')");await X("natOeffne('rutavia://planen')");await p.waitForTimeout(500);
+  chk(await p.evaluate(()=>!document.querySelector('#dl').open&&document.querySelector('#pager').scrollLeft<5),'widget: rutavia://planen schließt Blätter und zeigt Planen');
+  chk(!FE.length,'widget: 0 JS-Fehler'+(FE.length?': '+FE.slice(0,3).join(' | '):''));await c.close()}
  await b.close();srv.close();console.log(`\n${ok} ok, ${bad} Fehler`);process.exit(bad?1:0)})().catch(e=>{console.error(e);srv.close();process.exit(2)});

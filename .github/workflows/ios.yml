@@ -154,6 +154,16 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "$APP_ID"
           ls "$APP/de.lproj" "$APP/es.lproj"
           test -f "$APP/public/index.html" && test -f "$APP/public/capacitor.js"
+      - name: Countdown-Widget im Paket prüfen
+        run: |
+          W=$(find build/dd/Build/Products -maxdepth 4 -name RutaviaWidget.appex | head -1)
+          test -n "$W" && echo "Widget: $W"
+          case "$W" in */App.app/PlugIns/RutaviaWidget.appex) ;; *) echo "::error::RutaviaWidget.appex ist nicht in App.app/PlugIns eingebettet"; exit 1 ;; esac
+          plutil -lint "$W/Info.plist" "$W/PrivacyInfo.xcprivacy"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$W/Info.plist")" = "com.apple.widgetkit-extension"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$W/Info.plist")" = "$APP_ID.widget"
+          APP=$(dirname "$(dirname "$W")")
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$W/Info.plist")" = "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
 
   testflight:
     needs: [pruefen, simulator]

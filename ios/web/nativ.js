@@ -2,7 +2,7 @@
 // Wird von build/ios/web/baue_www.py vor „// ---- Bedienung ----“ in die App-Closure eingefügt. NAT steht als var ganz oben in app.js.
 // Inhalt: Plugins, Haptik (navigator.vibrate), Teilen (navigator.share → Share-Sheet), Speichern (a[download] → Fotos/Dateien),
 // Mitteilungen über APNs statt Web-Push, Smart-Import mit vollem Fotozugriff (PhotoKit, ohne Auswahldialog), Randwisch-Zurück (s16-Stapel),
-// Links nach außen zeigen auf die Web-Adresse (APPURL), App-Check (rutavia://check).
+// Links nach außen zeigen auf die Web-Adresse (APPURL), App-Check (rutavia://check), Countdown-Widget (nächste Reise → App Group, rutavia://planen).
 const NX=NAT?{rn:Capacitor.registerPlugin('RutaviaNative'),push:Capacitor.registerPlugin('PushNotifications'),teil:Capacitor.registerPlugin('Share'),
  hap:Capacitor.registerPlugin('Haptics'),sb:Capacitor.registerPlugin('StatusBar'),app:Capacitor.registerPlugin('App'),tok:null,perm:'default',tokW:[],begrenztOk:0}:null;
 // Teilen-/Einladungslinks: in der App gibt es keine Web-Adresse (capacitor://localhost) → immer die öffentliche Adresse
@@ -49,7 +49,8 @@ async function natPushSync(laut){const p=pushSt();if(!p.an||!KO||p.uid!=KO.uid)r
 async function natPushAus(){try{await NX.push.unregister().catch(()=>{});NX.tok=null;if(KO)await sbf('/rest/v1/push_abos?owner=eq.'+KO.uid,{method:'PATCH',json:{apns_token:null}})}catch(e){}
  const p=pushSt();pushSet({...p,an:false});mitS();toast('Mitteilungen sind aus')}
 // Tippen auf eine Mitteilung / Link rutavia://…: gleiche Parameter wie die Web-Adresse (?kapsel=, ?rb=, ?flug=1, ?beitrag=, ?freunde=, ?f=, ?kc=) → App neu mit diesen Parametern starten
-function natOeffne(u){try{const x=new URL(u);if(x.protocol=='rutavia:'&&(x.host||x.pathname.replace(/\//g,''))=='check'){natCheck();return}const q=x.search;if(!q||q.length<3)return;location.href=location.origin+location.pathname+q}catch(e){}}
+function natOeffne(u){try{const x=new URL(u),ziel=x.protocol=='rutavia:'?(x.host||x.pathname.replace(/\//g,'')):'';if(ziel=='check'){natCheck();return}
+ if(ziel=='planen'){natPlanen();return}const q=x.search;if(!q||q.length<3)return;location.href=location.origin+location.pathname+q}catch(e){}}
 
 // ===== Smart-Import mit vollem Fotozugriff (s15): Liste aller Fotos/Videos mit echtem Ort und Datum direkt aus der Mediathek =====
 // Ersetzt NUR in der App die Dateiauswahl. Lesen von EXIF entfällt: Ort/Datum liefert PhotoKit. Bilder werden erst beim Anlegen (1600 px) bzw. für Vorschaubilder (480 px) geholt.
@@ -89,6 +90,19 @@ if(NAT){
  addEventListener('si15fertig',()=>NX.rn.cacheLeeren().catch(()=>{}));
 }
 
+// ===== Countdown-Widget (WidgetKit, Target RutaviaWidget): nächste/laufende Reisen in die App Group =====
+// Nur Titel, Orte mit Tagen und Start/Ende – keine Buchungen, Tickets, Dokumente oder Personen. Das Widget rechnet Countdown/Reisetag selbst.
+function natWidgetDaten(){const h=now(),R=trips().filter(t=>t.start&&t.end&&t.end>=h).slice(0,6);
+ return{v:1,l:typeof LANG!='undefined'?LANG:'de',r:R.map(t=>({t:String(t.title||'').slice(0,40),a:t.start,e:t.end,
+  o:(t.places||[]).filter(p=>!p.x&&p.name).slice(0,30).map(p=>({n:String(p.name).slice(0,40),v:p.from||t.start,b:p.to||p.from||t.end}))}))}}
+let natWT=0,natWJ='';
+function natWidget(sofort){if(!NAT)return;clearTimeout(natWT);natWT=setTimeout(()=>{try{const j=JSON.stringify(natWidgetDaten());if(j==natWJ)return;natWJ=j;
+  NX.rn.setWidgetData({json:j}).catch(()=>{natWJ=''})}catch(e){}},sofort?0:1500)}
+// Tippen aufs Widget (rutavia://planen): Blatt schließen, Planen zeigen (dort steht die nächste bzw. laufende Reise oben)
+function natPlanen(){try{close()}catch(e){}try{go(0,false)}catch(e){}try{if(typeof pzMal=='function')pzMal()}catch(e){}}
+if(NAT){const sv0=save;save=function(){const r=sv0.apply(this,arguments);natWidget();return r};
+ document.addEventListener('visibilitychange',()=>natWidget(1))}
+
 // ===== Randwisch-Zurück (vom linken Rand wischen) → oberste Ebene des s16-Stapels schließen =====
 function natRand(dx){let r=$('#natrand');if(!r){r=document.createElement('div');r.id='natrand';r.className='nat-rand eb-nicht';r.setAttribute('aria-hidden','true');r.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.append(r)}
  const da=typeof EB!='undefined'&&EB&&EB.L.some(x=>!x.tot),v=da?Math.min(1,dx/70):0;r.style.opacity=String(v);r.style.transform=`translate(${Math.min(dx,90)*.45-30}px,-50%) scale(${.7+v*.3})`}
@@ -115,5 +129,6 @@ function natStart(){if(!NAT)return;document.documentElement.classList.add('nat')
  NX.rn.addListener('randWisch',e=>natRand(+e?.dx||0));
  NX.rn.addListener('randZurueck',()=>{natRand(0);try{if(typeof EB!='undefined'&&EB&&EB.L.some(x=>!x.tot))ebZurueck()}catch(e){}});
  NX.rn.cacheLeeren().catch(()=>{});
+ natWidget(1);
  if(navigator.webdriver)window.__nat={x:s=>eval(s)}}
 setTimeout(natStart,0);

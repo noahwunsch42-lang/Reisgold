@@ -2,6 +2,9 @@
 # Signieren ohne gespeicherte Zertifikate: Bei jedem Lauf wird über den App-Store-Connect-API-Schlüssel ein Verteilungs-Zertifikat
 # + App-Store-Profil erzeugt, im Wegwerf-Schlüsselbund benutzt und am Ende wieder gelöscht (schon hochgeladene Builds bleiben gültig).
 # Benötigte Umgebung (GitHub-Secrets): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID. Optional: APP_ID, APP_VERSION, BUILD_NUMBER.
+# Zwei Bundle-IDs: App (com.rutavia.app) + Countdown-Widget (com.rutavia.app.widget), je ein eigenes App-Store-Profil.
+# Beide brauchen die App Group „group.com.rutavia.app“. Die Gruppe selbst und ihre Zuordnung kann die App-Store-Connect-API NICHT anlegen:
+# einmalig von Hand auf developer.apple.com (Schritte in ios/ANLEITUNG.md). Die Widget-ID + Fähigkeit „App Groups“ legt die Lane selbst an.
 default_platform(:ios)
 
 def api_key_holen
@@ -16,12 +19,29 @@ def api_key_holen
   )
 end
 
-# Zertifikat + Profil dieses Laufs wieder löschen (Apple erlaubt nur wenige Verteilungs-Zertifikate gleichzeitig).
+# Bundle-ID anlegen, falls es sie noch nicht gibt, und die Fähigkeit „App Groups“ einschalten (Gruppe zuordnen: von Hand, s. o.).
+def bundle_id_bereit(key, ident, name)
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: key)
+  b = Spaceship::ConnectAPI::BundleId.find(ident)
+  unless b
+    b = Spaceship::ConnectAPI::BundleId.create(name: name, platform: "IOS", identifier: ident)
+    UI.success("Bundle-ID angelegt: #{ident}")
+  end
+  typ = Spaceship::ConnectAPI::BundleIdCapability::Type::APP_GROUPS
+  unless b.get_capabilities.any? { |c| c.capability_type == typ }
+    b.create_capability(typ)
+    UI.important("App Groups für #{ident} eingeschaltet – die Gruppe group.com.rutavia.app muss auf developer.apple.com zugeordnet sein (ios/ANLEITUNG.md).")
+  end
+rescue => e
+  UI.important("Bundle-ID #{ident} nicht automatisch vorbereitet (#{e.message}). Bitte auf developer.apple.com prüfen (ios/ANLEITUNG.md).")
+end
 
-def aufraeumen(key, cert_id, profil)
+# Zertifikat + Profile dieses Laufs wieder löschen (Apple erlaubt nur wenige Verteilungs-Zertifikate gleichzeitig).
+
+def aufraeumen(key, cert_id, profile)
   begin
     Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: key)
-    if profil
+    profile.compact.each do |profil|
       Spaceship::ConnectAPI::Profile.all(filter: { name: profil }).each { |p| p.delete! }
       UI.message("Profil gelöscht: #{profil}")
     end
@@ -41,6 +61,7 @@ platform :ios do
   desc "Baut Rutavia, signiert und lädt zu TestFlight hoch"
   lane :testflight_hochladen do
     app_id = ENV["APP_ID"] || "com.rutavia.app"
+    widget_id = "#{app_id}.widget"
     team = ENV.fetch("APPLE_TEAM_ID")
     nr = ENV["BUILD_NUMBER"] || Time.now.strftime("%Y%m%d%H%M")
     version = ENV["APP_VERSION"] || "1.0.0"
@@ -49,6 +70,9 @@ platform :ios do
     kc = File.expand_path("~/Library/Keychains/fastlane_tmp_keychain-db")
     cert_id = nil
     profil = nil
+    profil_w = nil
+    bundle_id_bereit(key, app_id, "Rutavia")
+    bundle_id_bereit(key, widget_id, "Rutavia Widget")
     begin
       cert(api_key: key, generate_apple_certs: true, development: false, force: true,
            keychain_path: kc, keychain_password: "", output_path: "build/signieren")
@@ -56,13 +80,19 @@ platform :ios do
       sigh(api_key: key, app_identifier: app_id, force: true, cert_id: cert_id,
            output_path: "build/signieren", skip_install: false)
       profil = lane_context[SharedValues::SIGH_NAME]
+      sigh(api_key: key, app_identifier: widget_id, force: true, cert_id: cert_id,
+           output_path: "build/signieren", skip_install: false)
+      profil_w = lane_context[SharedValues::SIGH_NAME]
       update_code_signing_settings(path: "ios/App/App.xcodeproj", targets: ["App"], use_automatic_signing: false,
                                    team_id: team, code_sign_identity: "Apple Distribution",
                                    profile_name: profil, bundle_identifier: app_id)
+      update_code_signing_settings(path: "ios/App/App.xcodeproj", targets: ["RutaviaWidget"], use_automatic_signing: false,
+                                   team_id: team, code_sign_identity: "Apple Distribution",
+                                   profile_name: profil_w, bundle_identifier: widget_id)
       build_app(project: "ios/App/App.xcodeproj", scheme: "App", configuration: "Release",
                 export_method: "app-store", output_directory: "build", output_name: "Rutavia.ipa",
                 xcargs: "CURRENT_PROJECT_VERSION=#{nr} MARKETING_VERSION=#{version}",
-                export_options: { provisioningProfiles: { app_id => profil }, signingStyle: "manual" },
+                export_options: { provisioningProfiles: { app_id => profil, widget_id => profil_w }, signingStyle: "manual" },
                 include_symbols: true)
       if ENV["HOCHLADEN"] == "false"
         UI.important("Hochladen übersprungen (HOCHLADEN=false). IPA liegt unter build/Rutavia.ipa")
@@ -70,7 +100,7 @@ platform :ios do
         upload_to_testflight(api_key: key, ipa: "build/Rutavia.ipa", skip_waiting_for_build_processing: true)
       end
     ensure
-      aufraeumen(key, cert_id, profil)
+      aufraeumen(key, cert_id, [profil, profil_w])
     end
   end
 
