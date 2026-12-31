@@ -19,8 +19,9 @@ Die PWA selbst bleibt unverändert: Alle nativen Teile hängen an `NAT = Capacit
 | `package.json`, `capacitor.config.json` | Capacitor-Projekt (Plugins: App, Haptics, Push, Share, Splash, Status-Bar, eigenes Plugin) |
 | `web/baue_www.py` | baut `www/` = PWA aus der Repo-Wurzel + `capacitor.js` + `web/nativ.js` + Texte `web/tr_ios.tsv`. Bricht laut ab, wenn ein Einbau-Anker in `app.js`/`index.html`/`i18n.js` fehlt. |
 | `ios/` | Xcode-Projekt (von `npx cap add ios` erzeugt, von `ios_anpassen.py` angepasst) |
-| `ios_anpassen.py` | idempotent: Info.plist, Erlaubnistexte DE/EN/ES, Privacy Manifest, Push-Entitlement, AppDelegate, Schema, pbxproj |
-| `plugins/rutavia-native/` | eigenes Swift-Plugin: Mediathek (PhotoKit) mit Ort/Datum, in Fotos sichern, Datei-Häppchen, Randwisch, Einstellungen öffnen |
+| `ios_anpassen.py` | idempotent: Info.plist, Erlaubnistexte DE/EN/ES, Privacy Manifest, Push- + App-Group-Entitlement, AppDelegate, Schema, pbxproj, Widget-Ziel |
+| `plugins/rutavia-native/` | eigenes Swift-Plugin: Mediathek (PhotoKit) mit Ort/Datum, in Fotos sichern, Datei-Häppchen, Randwisch, Einstellungen öffnen, `setWidgetData` (Countdown-Widget) |
+| `ios/App/RutaviaWidget/` | Countdown-Widget (WidgetKit, Ziel `RutaviaWidget`, `com.rutavia.app.widget`): klein, mittel, Sperrbildschirm. Daten aus der App Group `group.com.rutavia.app` (nur Titel/Orte/Daten der nächsten Reisen), Tippen → `rutavia://planen`. Info.plist/Entitlements/Privacy Manifest + pbxproj-Ziel erzeugt `ios_anpassen.py`. |
 | `resources/` | Icon und Splash aus dem Logo (`mach_icons.py`, dann `npx @capacitor/assets generate --ios`) |
 | `fastlane/` | Signieren + TestFlight-Upload (Wegwerf-Zertifikat je Lauf, wird danach gelöscht) |
 | `test/` | `test_nativ.cjs`: Web-Schicht in Chrome, einmal als Web-Seite, einmal mit nachgebauter nativer Seite |

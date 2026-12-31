@@ -4,6 +4,7 @@ import Photos
 import PhotosUI
 import CoreLocation
 import AVFoundation
+import WidgetKit
 import Capacitor
 
 /// Rutavia – eigenes kleines Plugin (JS-Name „RutaviaNative“).
@@ -13,8 +14,9 @@ import Capacitor
 /// 2. In Fotos sichern (nur Hinzufügen, eigener Erlaubnistext) für exportierte Videos/Bilder.
 /// 3. Dateien aus der Web-App in Häppchen in den Cache schreiben (für Teilen/Sichern großer Videos).
 /// 4. Randwisch-Zurück: Wischen vom linken Rand meldet „randZurueck“ an die Web-App (s16-Ebenen-Stapel).
+/// 5. Countdown-Widget: kleines JSON (nächste Reisen, keine sensiblen Daten) in die App Group legen + Widget neu laden.
 ///
-/// Keine Required-Reason-APIs (keine Datei-Zeitstempel, kein UserDefaults, kein Speicherplatz, keine Systemlaufzeit).
+/// Required-Reason-API: nur UserDefaults der App Group (Grund 1C8F.1, steht in PrivacyInfo.xcprivacy). Keine Datei-Zeitstempel, kein Speicherplatz, keine Systemlaufzeit.
 @objc(RutaviaNativePlugin)
 public class RutaviaNativePlugin: CAPPlugin, CAPBridgedPlugin, UIGestureRecognizerDelegate {
     public let identifier = "RutaviaNativePlugin"
@@ -29,7 +31,8 @@ public class RutaviaNativePlugin: CAPPlugin, CAPBridgedPlugin, UIGestureRecogniz
         CAPPluginMethod(name: "dateiTeil", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "inFotosSichern", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "randZurueck", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "einstellungen", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "einstellungen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setWidgetData", returnType: CAPPluginReturnPromise)
     ]
 
     private let bildManager = PHCachingImageManager()
@@ -231,6 +234,21 @@ public class RutaviaNativePlugin: CAPPlugin, CAPBridgedPlugin, UIGestureRecogniz
             guard let u = URL(string: UIApplication.openSettingsURLString) else { call.reject("keine URL"); return }
             UIApplication.shared.open(u) { ok in call.resolve(["ok": ok]) }
         }
+    }
+
+    // MARK: - Countdown-Widget (App Group „group.com.rutavia.app“, Schlüssel „widget“)
+
+    /// Optionen: json (String, ≤ 16 KB). Lädt die Widgets nur neu, wenn sich der Inhalt geändert hat (spart Apples Neulade-Budget).
+    @objc func setWidgetData(_ call: CAPPluginCall) {
+        let json = call.getString("json") ?? ""
+        guard json.utf8.count <= 16_384 else { call.reject("zu groß", "GROESSE"); return }
+        guard let ud = UserDefaults(suiteName: "group.com.rutavia.app") else { call.reject("App Group fehlt", "GRUPPE"); return }
+        let neu = ud.string(forKey: "widget") != json
+        if neu {
+            ud.set(json, forKey: "widget")
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        call.resolve(["neu": neu])
     }
 
     // MARK: - Randwisch-Zurück

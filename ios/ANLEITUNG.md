@@ -19,6 +19,11 @@ Dauer für dich: etwa 1 Stunde (wenn das Apple-Konto aktiv ist).
 2. **App-ID anlegen:** *Certificates, Identifiers & Profiles* › *Identifiers* › **+** › *App IDs* › *App*
    - Description: `Rutavia` · Bundle ID: *Explicit* `com.rutavia.app`
    - Bei *Capabilities* **Push Notifications** anhaken › *Continue* › *Register*.
+   - **Für das Countdown-Widget (einmalig):** *Identifiers* › **+** › **App Groups** › Description `Rutavia`, Identifier `group.com.rutavia.app` › *Register*.
+     Dann *Identifiers* › `com.rutavia.app` › **App Groups** anhaken › *Configure* › `group.com.rutavia.app` wählen › *Save*.
+     Die zweite ID `com.rutavia.app.widget` legt der Build beim ersten TestFlight-Lauf selbst an (mit App Groups eingeschaltet).
+     Danach dort ebenfalls *App Groups* › *Configure* › `group.com.rutavia.app` wählen › *Save* (Apple lässt diese Zuordnung nur von Hand zu).
+     Erst dann den TestFlight-Lauf noch einmal starten.
 3. **Push-Schlüssel (für Mitteilungen):** *Keys* › **+** › Name `Rutavia Push` › **Apple Push Notifications service (APNs)** anhaken
    › *Configure*: Environment **Sandbox & Production** › *Continue* › *Register* › **Download** (Datei `AuthKey_XXXXXXXXXX.p8`).
    **Key ID** notieren.
@@ -63,6 +68,7 @@ So sehen wir früh, ob alles kompiliert. Dafür brauchst du noch kein Apple-Kont
 - [ ] Mitteilungen einschalten › *Testen* (erst nach Schritt 4)
 - [ ] Vom linken Rand nach rechts wischen schließt Blätter/Seiten
 - [ ] Moment mit Kamera aufnehmen · Ticket (PDF) öffnen · Sicherung exportieren
+- [ ] Countdown-Widget: Homescreen lange drücken › **+** › *Rutavia* › klein und mittel hinzufügen (zeigt „Kenia · 222 Tage bis zur Reise“, unterwegs „Tag 4 von 17“, ohne Reise „Plane deine nächste Reise“). Sperrbildschirm: lange drücken › *Anpassen* › Widget hinzufügen. Antippen öffnet Planen.
 - [ ] In Safari `rutavia://check` eingeben › Screenshot vom **App-Check** an uns
 
 ## Später, für die Veröffentlichung (wir bereiten vor, du trägst ein)
